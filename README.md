@@ -1,6 +1,10 @@
 # Analisador de fotografia
 
 [![Testes](https://github.com/anac-borba/Analisador-de-Fotografia/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Analisador-de-Fotografia/actions/workflows/testes.yml)
+![JavaScript](https://img.shields.io/badge/JavaScript-sem%20depend%C3%AAncias-F7DF1E)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-555)
+
+*Read in English: [README.en.md](README.en.md)*
 
 Ferramenta para estudar a fotografia de filmes. Você envia um print ou um trecho de vídeo, e ela mostra a proporção de tela, a composição, a paleta, a exposição e a direção da luz. No vídeo, também separa os planos pelos cortes.
 
@@ -78,3 +82,5 @@ tests/         testes com imagens sintéticas
 ## Licença
 
 MIT. Veja [LICENSE](LICENSE).
+
+Quer contribuir? Veja o [CONTRIBUTING.md](CONTRIBUTING.md).

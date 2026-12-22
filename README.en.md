@@ -1,0 +1,55 @@
+# Photography analyzer
+
+[![Tests](https://github.com/anac-borba/Analisador-de-Fotografia/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Analisador-de-Fotografia/actions/workflows/testes.yml)
+
+*Leia em português: [README.md](README.md)*
+
+A tool for studying film cinematography. Upload a still or a short clip and it shows the aspect ratio, composition, palette, exposure and light direction. For video, it also splits the shots at the cuts.
+
+Everything runs in the browser: the file never leaves your computer and there is no server.
+
+**[Open the analyzer](https://anac-borba.github.io/Analisador-de-Fotografia/)**
+
+<img src="docs/print.png" alt="Analysis of a frame: 2.39:1 letterbox, subject on the left third, palette and light coming from the left" width="100%">
+
+## Why I built it
+
+I study film cinematography on my own and wanted a quick way to analyze a shot: how much contrast it uses, where the light comes from, what the palette is. This is the first module of a bigger project that goes from studying references to previewing the scene in 3D.
+
+## What it measures
+
+| Item | How it is computed |
+|---|---|
+| Aspect ratio | Looks for uniform, symmetric black bars at the edges and rounds to the nearest cinema format, such as 1.85 or 2.39 |
+| Subject and composition | Saliency map from center-surround differences in Lab, at two scales; the largest salient region sets rule of thirds, centered or free |
+| Palette | k-means with 5 clusters in Lab space, which separates colors the way the eye does |
+| Exposure | Luminance histogram, low/mid/high key from the median, stops used between the 2nd and 98th percentiles, crushed and clipped areas |
+| Light | Compares brightness on both sides of the subject, using only pixels that differ from the background, and the surrounding background to spot backlight |
+| Tone | Mean midtone color converted to an equivalent temperature (McCamy's formula) |
+| Cuts in video | Color histogram per sample; a cut is a jump far larger than the variation between neighbouring frames, so motion or fades are not mistaken for cuts |
+
+## Decisions
+
+| Decision | Reason | Cost |
+|---|---|---|
+| Classic algorithms instead of a neural network | Run in milliseconds in the browser, no model download, and every number is explainable | More errors on busy scenes where a trained model would find the subject |
+| Everything in the browser | Privacy and zero server cost | Long videos are slow, hence the 3-minute limit |
+| Analysis on a 320 px version of the frame | Fast enough to analyze every shot of a video | Small details disappear |
+| No framework | A single screen that loads instantly | With more screens I would move to React |
+
+## Known limits
+
+- Subject detection can fail on busy scenes or detailed backgrounds.
+- Light from above or below is the least reliable measure, because body shape fools the comparison.
+- The temperature comes from the image's average color after grading, not from the light used on set.
+- A night scene with real black bars and a fully black sky can confuse the aspect ratio.
+- It does not estimate shot size or lens yet.
+
+## Tests and run
+
+```bash
+npm test      # synthetic images with known results: letterbox, subject on a third, side light, backlight, cuts
+npm run dev   # http://localhost:8000 (needs Python 3 only to serve the files)
+```
+
+MIT license.
