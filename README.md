@@ -1,0 +1,80 @@
+# Analisador de fotografia
+
+[![Testes](https://github.com/anac-borba/analisador-de-fotografia/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/analisador-de-fotografia/actions/workflows/testes.yml)
+
+Ferramenta para estudar a fotografia de filmes. Você envia um print ou um trecho de vídeo, e ela mostra a proporção de tela, a composição, a paleta, a exposição e a direção da luz. No vídeo, também separa os planos pelos cortes.
+
+Tudo roda no navegador: o arquivo não sai do computador e não existe servidor.
+
+**[Abrir o analisador](https://anac-borba.github.io/analisador-de-fotografia/)**
+
+<img src="docs/print.png" alt="Análise de um quadro: letterbox 2,39:1, sujeito no terço esquerdo, paleta e luz vindo da esquerda" width="100%">
+
+<img src="docs/trecho.png" alt="Análise de um trecho: faixa de cores, três planos detectados e a ficha do plano escolhido" width="100%">
+
+## Por que fiz
+
+Estudo fotografia de cinema por conta própria e queria um jeito rápido de analisar um plano: quanto contraste ele usa, de onde vem a luz, qual é a paleta. Este é o primeiro módulo de um projeto maior, que vai do estudo de referências à pré-visualização da cena em 3D.
+
+## O que ele mede
+
+| Item | Como é calculado |
+|---|---|
+| Proporção de tela | Procura faixas pretas uniformes e simétricas nas bordas (letterbox e pillarbox) e arredonda para o formato de cinema mais próximo, como 1,85 ou 2,39 |
+| Sujeito e composição | Mapa de saliência por diferença centro-entorno em Lab, em duas escalas, e a maior região de destaque. A posição dela define regra dos terços, centralizada ou livre |
+| Paleta | k-means com 5 grupos no espaço Lab, que separa cores do jeito que o olho percebe |
+| Exposição | Histograma de luminância, chave baixa/média/alta pela mediana, stops usados entre os percentis 2 e 98, áreas pretas e estouradas |
+| Luz | Compara o brilho dos dois lados do sujeito, usando só os pixels que se diferenciam do fundo, e o brilho do fundo em volta para identificar contraluz |
+| Tom | Cor média dos meios-tons, convertida para temperatura equivalente (fórmula de McCamy) |
+| Cortes no vídeo | Histograma de cor de cada amostra. Um corte é um salto muito maior que a variação dos quadros vizinhos, o que evita confundir movimento ou fade com corte |
+
+## Decisões
+
+| Decisão | Motivo | Custo |
+|---|---|---|
+| Algoritmos clássicos em vez de rede neural | Rodam em milissegundos no navegador, sem baixar modelo, e cada número tem explicação | Erram mais em cenas cheias, onde um modelo treinado acertaria o sujeito |
+| Tudo no navegador | Privacidade e custo zero de servidor | Vídeos longos ficam lentos; por isso o limite de 3 minutos |
+| Análise numa versão de 320 px do quadro | Rápida o bastante para analisar cada plano de um vídeo | Detalhes pequenos somem |
+| Sem framework | Uma tela só, carrega na hora | Com mais telas, eu passaria para React |
+
+## Limites conhecidos
+
+- A detecção do sujeito pode falhar em cenas com muitos elementos ou fundo detalhado.
+- Luz de cima ou de baixo é a medida menos confiável, porque o formato do corpo engana a comparação.
+- A temperatura é da cor média da imagem, depois da correção de cor, não da luz usada no set.
+- Uma cena noturna com barras pretas reais e céu totalmente preto pode confundir a proporção.
+- Ainda não estima o tipo de plano nem a lente: é a próxima etapa.
+
+## Testes
+
+```bash
+npm test
+```
+
+Os testes geram imagens sintéticas com resultado conhecido (letterbox, sujeito no terço, luz lateral, contraluz, cortes) e conferem cada medida. Rodam a cada push no GitHub Actions.
+
+## Rodar no computador
+
+```bash
+npm run dev
+```
+
+Abre em http://localhost:8000. Precisa do Python 3, só para servir os arquivos.
+
+## Estrutura
+
+```
+index.html     tela, leitura do arquivo e do vídeo
+analise.js     cálculos, sem dependências (usado pela tela e pelos testes)
+tests/         testes com imagens sintéticas
+```
+
+## Próximos passos
+
+1. Estimar o tipo de plano (detecção de rosto e corpo) e a lente aproximada.
+2. Testar com quadros reais rotulados à mão e publicar o acerto de cada medida.
+3. Botão "recriar este plano", que leva a análise para a pré-visualização 3D.
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).

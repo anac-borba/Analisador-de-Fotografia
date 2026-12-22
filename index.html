@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisador de fotografia</title>
+<meta name="claude:search" content="Ferramenta que analisa a fotografia de um quadro ou de um trecho de filme direto no navegador. Mostra proporção de tela, composição com regra dos terços, paleta de cores, exposição, contraste e direção da luz, e no vídeo separa os planos e desenha a faixa de cores da cena. Visual escuro, inspirado em sala de correção de cor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0E0F11;--panel:#15171A;--line:#23252A;--ink:#E7E6E3;--muted:#9A9CA2;--acc:#E8A54B;--acc-ink:#17120A;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,label.btn{font:500 13px Inter,sans-serif;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid #2E3137;background:#17191C;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,label.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.k{font-size:12px;color:var(--muted)}.v{font-size:18px;font-weight:600;margin-top:4px}.s{font-size:12px;color:var(--muted);margin-top:2px}
+.mono{font-family:var(--mono)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{margin:4px 0 0;font:400 34px/1.05 'Instrument Serif',serif;color:#F1EFEA}
+h1 i{color:#C7C5BF}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<header>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E8A54B" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/></svg>
+    <div>
+      <div class="eyebrow" id="eyebrow">Analisador de fotografia</div>
+      <h1 id="title">Quadro de exemplo</h1>
+    </div>
+  </div>
+  <div class="acts">
+    <label class="btn">Enviar print ou vídeo<input id="file" type="file" accept="image/*,video/*"></label>
+    <button id="copy" class="pri" type="button">Copiar ficha</button>
+  </div>
+</header>
+
+<style>
+#video{display:none;padding:16px 24px 0}
+#video.on{display:block}
+.vhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
+#bar{position:relative;height:44px;border-radius:4px;overflow:hidden;background:#1A1C20}
+#bar canvas{width:100%;height:100%;display:block}
+#bar .cut{position:absolute;top:0;bottom:0;width:2px;background:#0E0F11}
+#bar .sel{position:absolute;top:0;bottom:0;border:2px solid var(--acc);border-radius:3px;pointer-events:none}
+#prog{height:3px;background:#23252A;margin-top:6px;border-radius:2px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--acc)}
+#shots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 4px}
+#shots button{flex:none;scroll-snap-align:start;flex-direction:column;align-items:flex-start;padding:6px;height:auto;width:168px;gap:6px}
+#shots button[aria-pressed=true]{border-color:var(--acc)}
+#shots img{width:154px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#1F2227;display:block}
+#shots span{font:400 11px var(--mono);color:var(--muted)}
+#shots b{font-weight:600;color:var(--ink);font-family:Inter,sans-serif;font-size:12px}
+</style>
+<section id="video" aria-label="Planos do trecho">
+  <div class="vhead"><span id="vinfo">Lendo o vídeo…</span><span id="vstat"></span></div>
+  <div id="bar"><canvas id="barc" width="600" height="1"></canvas></div>
+  <div id="prog"><i></i></div>
+  <div id="shots"></div>
+</section>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:20px 24px 32px;max-width:1400px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:14px}
+#stage{position:relative;border-radius:6px;overflow:hidden;background:#1A1C20}
+#view{display:block;width:100%;height:auto}
+#stage.drag{outline:2px dashed var(--acc);outline-offset:-6px}
+#ov{position:absolute;pointer-events:none}
+#ov .l{position:absolute;border-color:rgba(232,165,75,.5)}
+#box{position:absolute;border:1.5px solid var(--acc);border-radius:4px;display:none}
+#box span{position:absolute;left:-1.5px;bottom:100%;margin-bottom:4px;white-space:nowrap;font:500 11px var(--mono);color:var(--acc-ink);background:var(--acc);padding:2px 6px;border-radius:3px}
+.lb{position:absolute;left:0;right:0;display:flex;align-items:center;padding:0 10px;font:400 11px var(--mono);color:#8E9097}
+#drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(14,15,17,.82);font-size:15px}
+#stage.drag #drop{display:flex}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}}
+#pal{display:flex;height:40px;border-radius:4px;overflow:hidden;margin-top:10px}
+#palt{display:flex;font:400 11px var(--mono);color:#A3A5AB;margin-top:8px}
+#palt span{overflow:hidden;white-space:nowrap;text-overflow:clip;padding-right:6px}
+.note{font-size:12px;color:var(--muted)}
+</style>
+<main>
+  <div class="col">
+    <div id="stage">
+      <canvas id="view" width="1280" height="720" aria-label="Quadro analisado"></canvas>
+      <div id="ov">
+        <div class="l" style="top:0;bottom:0;left:33.333%;border-left:1px dashed"></div>
+        <div class="l" style="top:0;bottom:0;left:66.666%;border-left:1px dashed"></div>
+        <div class="l" style="left:0;right:0;top:33.333%;border-top:1px dashed"></div>
+        <div class="l" style="left:0;right:0;top:66.666%;border-top:1px dashed"></div>
+        <div id="box"><span id="boxl">Sujeito</span></div>
+      </div>
+      <div class="lb" id="lbt"></div>
+      <div id="drop">Solte para analisar</div>
+    </div>
+    <div class="note" id="srcnote">Quadro de exemplo desenhado no navegador. Arraste um print ou um vídeo curto para cima dele.</div>
+    <div class="grid3">
+      <div class="card"><div class="k">Proporção de tela</div><div class="v mono" id="ar"></div><div class="s" id="ars"></div></div>
+      <div class="card"><div class="k">Composição</div><div class="v" id="comp"></div><div class="s" id="comps"></div></div>
+      <div class="card"><div class="k">Exposição</div><div class="v" id="key"></div><div class="s" id="keys"></div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap" class="k"><span>Paleta dominante</span><span id="temp"></span></div>
+      <div id="pal"></div>
+      <div id="palt"></div>
+    </div>
+  </div>
+
+  <style>
+  aside{display:flex;flex-direction:column;gap:16px}
+  #ldiag{width:100%;height:auto;display:block}
+  .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-bottom:1px solid #1F2125}
+  .row span:first-child{color:#A3A5AB}
+  .row span:last-child{text-align:right}
+  #hist{display:flex;align-items:flex-end;gap:1px;height:64px;margin-top:8px}
+  #hist i{flex:1;background:#4A4D54;border-radius:1px 1px 0 0}
+  #hist i.c{background:#D9705B}
+  .hl{display:flex;justify-content:space-between;font:400 11px var(--mono);color:var(--muted);margin-top:4px}
+  </style>
+  <aside class="card">
+    <div class="k">Luz</div>
+    <svg id="ldiag" viewBox="0 0 260 180" role="img" aria-label="Diagrama da direção da luz">
+      <circle cx="130" cy="96" r="16" fill="#E7E6E3"/>
+      <rect x="112" y="150" width="36" height="16" rx="3" fill="none" stroke="#8E9097"/>
+      <text x="130" y="176" fill="#8E9097" font-size="10" text-anchor="middle" font-family="Inter">câmera</text>
+      <g id="lray"><line id="lline" stroke="#E8A54B" stroke-width="2"/><circle id="ldot" r="10" fill="#E8A54B"/><text id="ltxt" fill="#E7E6E3" font-size="11" text-anchor="middle" font-family="Inter">principal</text></g>
+    </svg>
+    <div>
+      <div class="row"><span>Direção</span><span id="ldir"></span></div>
+      <div class="row"><span>Razão no sujeito</span><span class="mono" id="lrat"></span></div>
+      <div class="row"><span>Faixa usada</span><span class="mono" id="lrange"></span></div>
+      <div class="row"><span>Fundo</span><span id="lbg"></span></div>
+    </div>
+    <div>
+      <div class="k">Histograma de luminância</div>
+      <div id="hist"></div>
+      <div class="hl"><span>sombra</span><span id="clip"></span><span>luz</span></div>
+    </div>
+    <p class="note" style="margin:auto 0 0">Tudo é estimado a partir dos pixels do quadro. A razão de luz compara os dois lados do sujeito detectado. Plano e lente entram na próxima etapa.</p>
+  </aside>
+</main>
+
+<video id="vid" muted playsinline preload="auto" style="display:none"></video>
+
+<script src="./analise.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const view = $('view'), vctx = view.getContext('2d', { willReadFrequently: true });
+const fmt = (n, d = 1) => n.toLocaleString('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const tc = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+let last = null; // última análise, para copiar
+
+const { analyzePixels, detectCuts, histDiff } = Analise;
+function analyze(srcW, srcH) {
+  const W = Math.min(320, srcW), H = Math.max(1, Math.round(srcH * W / srcW));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(view, 0, 0, W, H);
+  return analyzePixels(cx.getImageData(0, 0, W, H).data, W, H, srcW, srcH);
+}
+
+/* ---------- Mostrar ---------- */
+function show(r) {
+  last = r;
+  const ok = Math.abs(r.near - r.ratio) / r.near < 0.03;
+  $('ar').textContent = (ok ? fmt(r.near, 2) : fmt(r.ratio, 2)) + ' : 1';
+  $('ars').textContent = r.bars ? 'barras pretas detectadas · arquivo ' + fmt(r.srcW / r.srcH, 2) + ':1' : 'sem barras · ' + r.srcW + '×' + r.srcH;
+  $('comp').textContent = r.comp; $('comps').textContent = r.compS;
+  $('key').textContent = r.key; $('keys').textContent = 'mediana ' + Math.round(r.med * 100) + '% · ' + fmt(r.stops) + ' stops usados';
+  $('temp').textContent = (r.cct ? 'cor média ≈ ' + r.cct.toLocaleString('pt-BR') + ' K · ' : '') + 'tom ' + r.warm;
+  $('pal').innerHTML = r.palette.map((p) => `<div style="flex:${p.share};background:${p.hex}" title="${p.hex}"></div>`).join('');
+  $('palt').innerHTML = r.palette.map((p, i) => `<span style="flex:${p.share}">${p.share > 0.08 ? p.hex + (i ? '' : ' ' + Math.round(p.share * 100) + '%') : ''}</span>`).join('');
+
+  // Sobreposição na área ativa
+  const ov = $('ov'); Object.assign(ov.style, { left: r.act.x * 100 + '%', top: r.act.y * 100 + '%', width: r.act.w * 100 + '%', height: r.act.h * 100 + '%' });
+  const box = $('box');
+  if (r.subj) { Object.assign(box.style, { display: 'block', left: r.subj.x * 100 + '%', top: r.subj.y * 100 + '%', width: r.subj.w * 100 + '%', height: r.subj.h * 100 + '%' }); $('boxl').textContent = 'SUJEITO · ' + r.compS.split(',')[0].replace('sujeito ', ''); }
+  else box.style.display = 'none';
+  const lbt = $('lbt');
+  if (r.bars && r.act.y > 0.04) { lbt.style.top = '0'; lbt.style.height = r.act.y * 100 + '%'; lbt.textContent = 'letterbox · ' + fmt(ok ? r.near : r.ratio, 2) + ':1'; }
+  else lbt.textContent = '';
+
+  // Luz
+  $('ldir').textContent = r.dir; $('lrat').textContent = r.ratioL ? '≈ ' + fmt(Math.round(r.ratioL * 2) / 2) + ' : 1' : '—';
+  $('lrange').textContent = fmt(r.stops) + ' stops'; $('lbg').textContent = r.bg;
+  const flat = r.dir.startsWith('Frontal'), ang = flat ? -Math.PI / 2 : Math.atan2(-(r.dy || 0.0001) * 1.6, -(r.dx || 0.0001));
+  // ang aponta do sujeito para o lado mais claro, onde está a luz
+  const lx = 130 + Math.cos(ang) * 95, ly = 96 + Math.sin(ang) * 70, ex = 130 + Math.cos(ang) * 22, ey = 96 + Math.sin(ang) * 22;
+  const fx = flat ? 130 : lx, fy = flat ? 34 : ly;
+  $('lline').setAttribute('x1', fx); $('lline').setAttribute('y1', fy); $('lline').setAttribute('x2', flat ? 130 : ex); $('lline').setAttribute('y2', flat ? 74 : ey);
+  $('ldot').setAttribute('cx', fx); $('ldot').setAttribute('cy', fy);
+  if (flat) { $('ltxt').setAttribute('x', 180); $('ltxt').setAttribute('y', 38); } else { $('ltxt').setAttribute('x', Math.min(230, Math.max(30, fx))); $('ltxt').setAttribute('y', fy < 40 ? fy + 26 : fy - 16); }
+  const hm = Math.max(...r.hist);
+  $('hist').innerHTML = r.hist.map((v, i) => `<i class="${i === 0 || i === 47 ? 'c' : ''}" style="height:${Math.max(2, (v / hm) * 100)}%"></i>`).join('');
+  $('clip').textContent = Math.round(r.crushed * 100) + '% preto · ' + Math.round(r.clipped * 100) + '% estourado';
+}
+
+function analyzeView() { show(analyze(view.width, view.height)); }
+
+/* ---------- Quadro de exemplo ---------- */
+function drawSample() {
+  view.width = 1280; view.height = 720;
+  const g = vctx, top = 92, h = 536;
+  g.fillStyle = '#000'; g.fillRect(0, 0, 1280, 720);
+  g.save(); g.beginPath(); g.rect(0, top, 1280, h); g.clip();
+  let gr = g.createLinearGradient(0, top, 1280, top); gr.addColorStop(0, '#2a2824'); gr.addColorStop(0.3, '#1d2a33'); gr.addColorStop(1, '#0f171c'); g.fillStyle = gr; g.fillRect(0, top, 1280, h);
+  gr = g.createRadialGradient(60, top + 90, 10, 60, top + 90, 300); gr.addColorStop(0, 'rgba(233,200,150,.35)'); gr.addColorStop(1, 'rgba(233,200,150,0)'); g.fillStyle = gr; g.fillRect(0, top, 1280, h);
+  g.fillStyle = '#2b3d47'; g.fillRect(880, top + 90, 260, 300); g.fillStyle = '#3e5866'; g.fillRect(896, top + 106, 228, 268);
+  g.fillStyle = '#121a1f'; g.fillRect(0, top + 440, 1280, 96);
+  gr = g.createLinearGradient(330, 0, 520, 0); gr.addColorStop(0, '#d6a777'); gr.addColorStop(0.55, '#8a6a4e'); gr.addColorStop(1, '#22313a');
+  g.fillStyle = gr; g.beginPath(); g.ellipse(425, top + 520, 150, 170, 0, Math.PI, 0); g.fill();
+  g.beginPath(); g.arc(425, top + 230, 72, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#1b2329'; g.fillRect(400, top + 290, 50, 70);
+  g.restore();
+  $('title').textContent = 'Quadro de exemplo'; $('eyebrow').textContent = 'Analisador de fotografia · print';
+  $('srcnote').textContent = 'Quadro de exemplo desenhado no navegador. Arraste um print ou um vídeo curto para cima dele.';
+  analyzeView();
+}
+
+/* ---------- Arquivos ---------- */
+function loadImage(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const s = Math.min(1, 1600 / img.naturalWidth); view.width = Math.round(img.naturalWidth * s); view.height = Math.round(img.naturalHeight * s);
+    vctx.drawImage(img, 0, 0, view.width, view.height); URL.revokeObjectURL(url);
+    $('video').classList.remove('on'); setName(file.name, 'print'); $('srcnote').textContent = 'Análise feita no seu navegador. O arquivo não sai do computador.';
+    analyzeView();
+  };
+  img.onerror = () => { $('srcnote').textContent = 'Não consegui abrir essa imagem. Tente JPG, PNG ou WebP.'; };
+  img.src = url;
+}
+function setName(n, kind) { $('title').innerHTML = ''; const base = n.replace(/\.[^.]+$/, ''); $('title').textContent = base; $('eyebrow').textContent = 'Analisador de fotografia · ' + kind; }
+
+const vid = $('vid'); let job = 0, shots = [];
+const seek = (t) => new Promise((res) => { const done = () => { vid.removeEventListener('seeked', done); clearTimeout(to); res(); }; const to = setTimeout(done, 3000); vid.addEventListener('seeked', done); vid.currentTime = t; });
+function grab(maxW) { const s = Math.min(1, maxW / vid.videoWidth); view.width = Math.round(vid.videoWidth * s); view.height = Math.round(vid.videoHeight * s); vctx.drawImage(vid, 0, 0, view.width, view.height); }
+
+async function loadVideo(file) {
+  const my = ++job; shots = [];
+  setName(file.name, 'trecho'); $('video').classList.add('on'); $('shots').innerHTML = ''; $('vstat').textContent = '';
+  $('srcnote').textContent = 'Análise feita no seu navegador. O arquivo não sai do computador.';
+  vid.src = URL.createObjectURL(file);
+  try { await new Promise((res, rej) => { vid.onloadeddata = res; vid.onerror = rej; }); }
+  catch { $('vinfo').textContent = 'Não consegui abrir esse vídeo. Tente MP4 (H.264) ou WebM.'; return; }
+  const dur = Math.min(vid.duration || 0, 180);
+  const stepT = Math.max(0.2, dur / 600), n = Math.max(2, Math.floor(dur / stepT));
+  $('vinfo').textContent = tc(vid.duration) + (vid.duration > 180 ? ' · analisando os 3 primeiros minutos' : '') + ' · ' + vid.videoWidth + '×' + vid.videoHeight;
+  const sc = document.createElement('canvas'); sc.width = 64; sc.height = 36; const sx = sc.getContext('2d', { willReadFrequently: true });
+  const barc = $('barc'); barc.width = n; const bx = barc.getContext('2d');
+  $('bar').querySelectorAll('.cut,.sel').forEach((e) => e.remove()); $('prog').style.visibility = 'visible';
+  let prev = null; const diffs = [], times = [];
+  for (let k = 0; k < n; k++) {
+    if (my !== job) return;
+    const t = k * stepT; await seek(t); sx.drawImage(vid, 0, 0, 64, 36);
+    const d = sx.getImageData(0, 0, 64, 36).data, h = new Float32Array(64); let r = 0, g = 0, b = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; h[(d[i] >> 6) * 16 + (d[i + 1] >> 6) * 4 + (d[i + 2] >> 6)]++; }
+    const m = d.length / 4; bx.fillStyle = `rgb(${r / m | 0},${g / m | 0},${b / m | 0})`; bx.fillRect(k, 0, 1, 1);
+    diffs.push(prev ? histDiff(h, prev, m) : 0); times.push(t); prev = h;
+    if (k % 4 === 0) { $('prog').firstElementChild.style.width = (k / n) * 100 + '%'; $('vstat').textContent = 'lendo quadros · ' + Math.round((k / n) * 100) + '%'; }
+  }
+  // Cortes: salto grande na distribuição de cor em relação à vizinhança
+  shots = detectCuts(diffs, times, dur);
+  shots.slice(1).forEach(({ k }) => { const e = document.createElement('div'); e.className = 'cut'; e.style.left = (k / n) * 100 + '%'; $('bar').appendChild(e); });
+  const avg = dur / shots.length;
+  $('vstat').textContent = shots.length + (shots.length === 1 ? ' plano' : ' planos') + ' · duração média ' + fmt(avg) + ' s';
+  $('prog').style.visibility = 'hidden';
+  // Miniaturas
+  const tcv = document.createElement('canvas'); tcv.width = 320; tcv.height = Math.round(320 * vid.videoHeight / vid.videoWidth); const tx = tcv.getContext('2d');
+  for (let i = 0; i < shots.length; i++) {
+    if (my !== job) return;
+    const s = shots[i]; await seek((s.start + s.end) / 2); tx.drawImage(vid, 0, 0, tcv.width, tcv.height); s.thumb = tcv.toDataURL('image/jpeg', 0.7);
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    const img = document.createElement('img'); img.src = s.thumb; img.alt = '';
+    const lab1 = document.createElement('b'); lab1.textContent = 'Plano ' + (i + 1);
+    const lab2 = document.createElement('span'); lab2.textContent = tc(s.start) + '–' + tc(s.end) + ' · ' + fmt(s.end - s.start) + ' s';
+    b.append(img, lab1, lab2); b.onclick = () => pick(i); $('shots').appendChild(b);
+  }
+  pick(0);
+}
+async function pick(i) {
+  const s = shots[i]; if (!s) return; const my = job;
+  $('shots').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  let sel = $('bar').querySelector('.sel'); if (!sel) { sel = document.createElement('div'); sel.className = 'sel'; $('bar').appendChild(sel); }
+  const dur = Math.min(vid.duration, 180); sel.style.left = (s.start / dur) * 100 + '%'; sel.style.width = ((s.end - s.start) / dur) * 100 + '%';
+  await seek((s.start + s.end) / 2); if (my !== job) return;
+  grab(1600); analyzeView(); last.shot = { n: i + 1, start: s.start, end: s.end };
+  $('srcnote').textContent = 'Plano ' + (i + 1) + ' de ' + shots.length + ', quadro do meio (' + tc((s.start + s.end) / 2) + '). Clique em outro plano para analisar.';
+}
+
+function handle(file) { if (!file) return; job++; if (file.type.startsWith('video/')) loadVideo(file); else if (file.type.startsWith('image/')) loadImage(file); else $('srcnote').textContent = 'Envie uma imagem ou um vídeo.'; }
+$('file').addEventListener('change', (e) => { handle(e.target.files[0]); e.target.value = ''; });
+const stage = $('stage');
+['dragenter', 'dragover'].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); stage.classList.add('drag'); }));
+['dragleave', 'drop'].forEach((t) => document.addEventListener(t, (e) => { e.preventDefault(); if (t === 'drop' || !e.relatedTarget) stage.classList.remove('drag'); }));
+document.addEventListener('drop', (e) => handle(e.dataTransfer.files[0]));
+document.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])][0]; if (f) handle(f); });
+
+$('copy').addEventListener('click', async () => {
+  if (!last) return; const r = last;
+  const txt = [$('title').textContent + (r.shot ? ' · plano ' + r.shot.n + ' (' + tc(r.shot.start) + '–' + tc(r.shot.end) + ')' : ''),
+    'Proporção: ' + $('ar').textContent, 'Composição: ' + r.comp + ' (' + r.compS + ')', 'Exposição: ' + r.key + ', ' + fmt(r.stops) + ' stops usados',
+    'Luz: ' + r.dir + (r.ratioL ? ', razão ≈ ' + fmt(Math.round(r.ratioL * 2) / 2) + ':1' : '') + ', fundo ' + r.bg,
+    'Paleta: ' + r.palette.map((p) => p.hex + ' ' + Math.round(p.share * 100) + '%').join(', '), 'Tom: ' + r.warm + (r.cct ? ' (≈ ' + r.cct + ' K)' : '')].join('\n');
+  try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'Copiado'; } catch { $('copy').textContent = 'Não deu para copiar'; }
+  setTimeout(() => { $('copy').textContent = 'Copiar ficha'; }, 1800);
+});
+
+drawSample();
+}
+</script>
+</body>
+</html>
