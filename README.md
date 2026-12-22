@@ -1,12 +1,12 @@
 # Analisador de fotografia
 
-[![Testes](https://github.com/anac-borba/analisador-de-fotografia/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/analisador-de-fotografia/actions/workflows/testes.yml)
+[![Testes](https://github.com/anac-borba/Analisador-de-Fotografia/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Analisador-de-Fotografia/actions/workflows/testes.yml)
 
 Ferramenta para estudar a fotografia de filmes. Você envia um print ou um trecho de vídeo, e ela mostra a proporção de tela, a composição, a paleta, a exposição e a direção da luz. No vídeo, também separa os planos pelos cortes.
 
 Tudo roda no navegador: o arquivo não sai do computador e não existe servidor.
 
-**[Abrir o analisador](https://anac-borba.github.io/analisador-de-fotografia/)**
+**[Abrir o analisador](https://anac-borba.github.io/Analisador-de-Fotografia/)**
 
 <img src="docs/print.png" alt="Análise de um quadro: letterbox 2,39:1, sujeito no terço esquerdo, paleta e luz vindo da esquerda" width="100%">
 
