@@ -1,6 +1,4 @@
 'use strict';
-// Análise da fotografia de um quadro, sem tela e sem estado: recebe pixels e devolve números.
-// Roda no navegador (window.Analise) e no Node (testes em tests/).
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -31,12 +29,10 @@ function boxBlur(src, w, h, r) {
 
 /* ---------- Análise de um quadro ---------- */
 const RATIOS = [1.33, 1.37, 1.43, 1.5, 1.66, 1.78, 1.85, 2, 2.2, 2.35, 2.39, 2.76];
-// px: pixels RGBA de uma versão reduzida do quadro (W×H). srcW/srcH: tamanho original.
 function analyzePixels(px, W, H, srcW, srcH) {
   const Y = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) Y[i] = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
 
-  // Barras pretas (letterbox / pillarbox)
   const isBarRow = (y) => { let s = 0, q = 0; for (let x = 0; x < W; x++) { const v = Y[y * W + x]; s += v; q += v * v; } const m = s / W; return m < 0.035 && q / W - m * m < 0.0003; };
   const isBarCol = (x, t, b) => { let s = 0, q = 0, n = b - t + 1; for (let y = t; y <= b; y++) { const v = Y[y * W + x]; s += v; q += v * v; } const m = s / n; return m < 0.035 && q / n - m * m < 0.0003; };
   let top = 0, bot = H - 1, lef = 0, rig = W - 1;
@@ -45,7 +41,6 @@ function analyzePixels(px, W, H, srcW, srcH) {
   while (lef < W * 0.3 && isBarCol(lef, top, bot)) lef++;
   while (rig > W * 0.7 && isBarCol(rig, top, bot)) rig--;
   if (top < 2) top = 0; if (H - 1 - bot < 2) bot = H - 1; if (lef < 2) lef = 0; if (W - 1 - rig < 2) rig = W - 1;
-  // Barras de verdade são simétricas; uma faixa escura só em cima (céu noturno) não conta.
   const barT = top, barB = H - 1 - bot, barL = lef, barR = W - 1 - rig;
   if (Math.abs(barT - barB) > Math.max(2, 0.25 * Math.max(barT, barB))) { top = 0; bot = H - 1; }
   if (Math.abs(barL - barR) > Math.max(2, 0.25 * Math.max(barL, barR))) { lef = 0; rig = W - 1; }
@@ -54,7 +49,6 @@ function analyzePixels(px, W, H, srcW, srcH) {
   const near = RATIOS.reduce((a, b) => (Math.abs(b - ratio) < Math.abs(a - ratio) ? b : a));
   const bars = top > 0 || lef > 0 || bot < H - 1 || rig < W - 1;
 
-  // Pixels da área ativa
   const N = aw * ah, L = new Float32Array(N), A = new Float32Array(N), B = new Float32Array(N), Lum = new Float32Array(N);
   let mL = 0, mA = 0, mB = 0;
   for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) {
@@ -65,7 +59,6 @@ function analyzePixels(px, W, H, srcW, srcH) {
   }
   mL /= N; mA /= N; mB /= N;
 
-  // Exposição
   const hist = new Array(48).fill(0); const sortedY = [];
   for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) { const v = Y[(y + top) * W + x + lef]; hist[Math.min(47, Math.floor(v * 48))]++; sortedY.push(v); }
   sortedY.sort((a, b) => a - b);
@@ -76,7 +69,6 @@ function analyzePixels(px, W, H, srcW, srcH) {
   const crushed = sortedY.filter((v) => v < 0.02).length / N, clipped = sortedY.filter((v) => v > 0.98).length / N;
   const key = med < 0.28 ? 'Chave baixa' : med > 0.6 ? 'Chave alta' : 'Chave média';
 
-  // Paleta: k-means em Lab
   const step = Math.max(1, Math.floor(N / 5000)), S = [];
   for (let j = 0; j < N; j += step) S.push(j);
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -97,7 +89,6 @@ function analyzePixels(px, W, H, srcW, srcH) {
   S.forEach((j, n) => { const x = j % aw, y = (j / aw) | 0, i = ((y + top) * W + x + lef) * 4, a = rgbAcc[asg[n]]; a[0] += px[i]; a[1] += px[i + 1]; a[2] += px[i + 2]; a[3]++; });
   const palette = rgbAcc.filter((a) => a[3]).map((a) => ({ hex: hex(a[0] / a[3], a[1] / a[3], a[2] / a[3]), share: a[3] / S.length })).sort((a, b) => b.share - a.share);
 
-  // Tom: cor média dos meios-tons
   let tr = 0, tg = 0, tb = 0, ta = 0, tbb = 0, tn = 0;
   for (let j = 0; j < N; j += step) if (L[j] > 25 && L[j] < 85) { const x = j % aw, y = (j / aw) | 0, i = ((y + top) * W + x + lef) * 4; tr += LIN[px[i]]; tg += LIN[px[i + 1]]; tb += LIN[px[i + 2]]; ta += A[j]; tbb += B[j]; tn++; }
   let cct = null, warm = 'neutro';
@@ -108,8 +99,6 @@ function analyzePixels(px, W, H, srcW, srcH) {
     warm = tbb > 6 ? 'quente' : tbb < -4 ? 'frio' : 'neutro';
   }
 
-  // Sujeito: diferença centro-entorno (cor e brilho em duas escalas), com leve peso no centro.
-  // Gradientes suaves (uma parede iluminada) somem; manchas com borda definida aparecem.
   const r1 = Math.max(2, Math.round(aw / 60)), r2 = Math.max(6, Math.round(aw / 10));
   const Ls = boxBlur(L, aw, ah, r1), As = boxBlur(A, aw, ah, r1), Bs = boxBlur(B, aw, ah, r1);
   const Ll = boxBlur(L, aw, ah, r2), Al = boxBlur(A, aw, ah, r2), Bl = boxBlur(B, aw, ah, r2);
@@ -127,7 +116,6 @@ function analyzePixels(px, W, H, srcW, srcH) {
       for (const k of [j - 1, j + 1, j - aw, j + aw]) if (k >= 0 && k < N && !seen[k] && sal[k] >= thr && Math.abs((k % aw) - x) <= 1) { seen[k] = 1; q.push(k); } }
     comps.push({ sum, x0, x1, y0, y1, sx, sy });
   }
-  // Junta partes vizinhas do mesmo sujeito (ex.: cabeça e ombros separados pelo pescoço escuro)
   comps.sort((a, b) => b.sum - a.sum);
   let best = comps[0] ? { ...comps[0] } : null;
   if (best) {
@@ -142,7 +130,6 @@ function analyzePixels(px, W, H, srcW, srcH) {
   let subj = null;
   if (best) { const area = (best.x1 - best.x0 + 1) * (best.y1 - best.y0 + 1) / N; if (area > 0.004 && area < 0.7) subj = best; }
 
-  // Composição
   const ccx = subj ? subj.cx : 0.5, ccy = subj ? subj.cy : 0.5;
   let comp, compS;
   if (!subj) { comp = 'Sem sujeito claro'; compS = 'atenção espalhada pelo quadro'; }
@@ -153,9 +140,7 @@ function analyzePixels(px, W, H, srcW, srcH) {
     compS = side === 'centro' ? 'sujeito no centro' : 'sujeito à ' + side + ', espaço livre à ' + (side === 'esquerda' ? 'direita' : 'esquerda');
   }
 
-  // Luz: compara os lados do sujeito (ou do quadro todo)
   const bx0 = subj ? subj.x0 : 0, bx1 = subj ? subj.x1 : aw - 1, by0 = subj ? subj.y0 : 0, by1 = subj ? subj.y1 : ah - 1;
-  // Fundo = anel em volta da caixa; sujeito = pixels da caixa que se afastam da cor do fundo
   let out = 0, nout = 0, oL = 0, oA = 0, oB = 0; const pad = Math.round(aw * 0.06);
   for (let y = Math.max(0, by0 - pad); y <= Math.min(ah - 1, by1 + pad); y++) for (let x = Math.max(0, bx0 - pad); x <= Math.min(aw - 1, bx1 + pad); x++) if (x < bx0 || x > bx1 || y < by0 || y > by1) { const j = y * aw + x; out += Lum[j]; oL += L[j]; oA += A[j]; oB += B[j]; nout++; }
   out /= nout || 1; oL /= nout || 1; oA /= nout || 1; oB /= nout || 1;
@@ -180,10 +165,6 @@ function analyzePixels(px, W, H, srcW, srcH) {
     comp, compS, key, med, stops, crushed, clipped, hist, palette, cct, warm, dir, dx, dy, ratioL: subj ? ratioL : null, bg };
 }
 
-// Cortes no vídeo: diffs[k] é a mudança de cor entre a amostra k-1 e k (0 a 1).
-// Um corte é um salto grande em relação à vizinhança, com pelo menos 0,5 s desde o anterior.
-// pix[k] (opcional) é a mudança pixel a pixel. Ela pega o corte entre dois planos escuros, em que
-// o histograma quase não muda porque os tons caem nas mesmas caixas.
 function detectCuts(diffs, times, dur, pix) {
   const cuts = [0];
   for (let k = 1; k < diffs.length; k++) {
@@ -200,14 +181,12 @@ function detectCuts(diffs, times, dur, pix) {
   return cuts.map((k, i) => ({ k, start: times[k], end: i + 1 < cuts.length ? times[cuts[i + 1]] : dur }));
 }
 
-// Diferença entre dois histogramas de cor (64 caixas), normalizada de 0 a 1.
 function histDiff(a, b, total) {
   let d = 0;
   for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]);
   return d / total / 2;
 }
 
-// Mudança média entre dois quadros RGBA do mesmo tamanho, de 0 a 1.
 function pixDiff(a, b) {
   let d = 0;
   for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);

@@ -1,5 +1,4 @@
 'use strict';
-// Uso: npm run eval            (lê eval/rotulos.json, exportado por rotular.html)
 const fs = require('node:fs'), path = require('node:path');
 const { grupo, tabela } = require('../avaliacao.js');
 const arq = process.argv[2] || path.join(__dirname, 'rotulos.json');

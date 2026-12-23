@@ -1,4 +1,3 @@
-// Gera imagens sintéticas (RGBA) para os testes, sem precisar de navegador.
 function image(W, H, paint) {
   const px = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

@@ -95,8 +95,7 @@ body.solta::after{content:"Solte os quadros aqui";position:fixed;inset:12px;bord
 
 <script src="./analise.js"></script>
 <script src="./avaliacao.js"></script>
-<script>
-'use strict';
+<script>'use strict';
 const $ = (i) => document.getElementById(i), A = Avaliacao, CHAVE = 'analisador-rotulos-v1';
 const PERG = [
   ['fundo', 'Fundo, comparado ao sujeito', [['claro', 'Mais claro'], ['parecido', 'Parecido'], ['escuro', 'Mais escuro']]],
@@ -109,7 +108,6 @@ let salvos = {}; try { salvos = JSON.parse(localStorage.getItem(CHAVE)) || {}; }
 let fila = [], pos = 0, avisoT;
 const avisa = (t) => { $('aviso').textContent = t; $('aviso').classList.add('on'); clearTimeout(avisoT); avisoT = setTimeout(() => $('aviso').classList.remove('on'), 3200); };
 const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(salvos)); } catch { avisa('Não consegui salvar neste navegador. Exporte os rótulos antes de sair.'); } };
-// undefined = ainda não respondeu; null = "não sei"
 const completo = (s) => !!s && !!(s.filme || '').trim() && TODAS.every((m) => s.rotulo[m] !== undefined);
 
 /* ---------- Montagem ---------- */
@@ -130,7 +128,6 @@ async function adiciona(arquivos) {
     const id = f.name + '|' + f.size; if (fila.some((q) => q.id === id)) continue;
     const url = URL.createObjectURL(f), im = new Image(); im.src = url;
     try { await im.decode(); } catch { ruins++; URL.revokeObjectURL(url); continue; }
-    // Mesma redução de index.html: até 1600 px e depois 320 px de largura
     const s = Math.min(1, 1600 / im.naturalWidth), w = Math.round(im.naturalWidth * s), h = Math.round(im.naturalHeight * s);
     const g = document.createElement('canvas'); g.width = w; g.height = h; g.getContext('2d').drawImage(im, 0, 0, w, h);
     const W = Math.min(320, w), H = Math.max(1, Math.round(h * W / w)), c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -166,7 +163,6 @@ function pinta() {
   [...$('fita').children].forEach((b, i) => { b.setAttribute('aria-current', i === pos); const ok = completo(salvos[fila[i].id]); b.innerHTML = ok ? '<span class="ok">✓</span>' : ''; });
 }
 function responde(v) { Object.assign(salvos[fila[pos].id].rotulo, v); grava(); pinta(); }
-// A imagem pode sobrar dos lados (object-fit: contain): converte para a área que ela ocupa de fato
 function area() { const b = $('img').getBoundingClientRect(), n = $('img').naturalWidth / $('img').naturalHeight || 1, w = Math.min(b.width, b.height * n), h = w / n; return { x: (b.width - w) / 2, y: (b.height - h) / 2, w, h, b }; }
 function poePonto(p) { const a = area(); $('ponto').style.left = a.x + p.x * a.w + 'px'; $('ponto').style.top = a.y + p.y * a.h + 'px'; }
 $('quadro').onclick = (e) => { const a = area(), x = (e.clientX - a.b.left - a.x) / a.w, y = (e.clientY - a.b.top - a.y) / a.h; if (x < 0 || x > 1 || y < 0 || y > 1) return; responde({ sujeito: { x: +x.toFixed(4), y: +y.toFixed(4) } }); };

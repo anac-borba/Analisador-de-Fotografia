@@ -97,11 +97,11 @@ test('cortes: dois saltos colados contam como um corte só', () => {
 
 test('cortes: acha o corte entre dois planos escuros, em que o histograma quase não muda', () => {
   const times = Array.from({ length: 40 }, (_, i) => i * 0.2);
-  const diffs = times.map((_, i) => (i === 20 ? 0.09 : 0.01)); // valores medidos num corte real de filme
+  const diffs = times.map((_, i) => (i === 20 ? 0.09 : 0.01));
   const pix = times.map((_, i) => (i === 20 ? 0.138 : 0.004));
   assert.equal(detectCuts(diffs, times, 8).length, 1, 'só com o histograma, passa batido');
   assert.deepEqual(detectCuts(diffs, times, 8, pix).map((s) => s.start), [0, 4]);
-  const movimento = times.map((_, i) => (i > 10 && i < 30 ? 0.13 : 0.03)); // câmera rápida não é corte
+  const movimento = times.map((_, i) => (i > 10 && i < 30 ? 0.13 : 0.03));
   assert.equal(detectCuts(diffs.map(() => 0.05), times, 8, movimento).length, 1);
 });
 

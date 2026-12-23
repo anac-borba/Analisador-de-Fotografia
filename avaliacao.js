@@ -1,12 +1,9 @@
 'use strict';
-// Compara a análise automática com os rótulos feitos à mão. Sem tela e sem estado.
-// Roda no navegador (window.Avaliacao, usado por rotular.html) e no Node (eval/medir.js e testes).
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Avaliacao = api;
 })(typeof self !== 'undefined' ? self : this, () => {
-// Formatos que não dá para distinguir a olho ficam na mesma classe.
 const FORMATOS = [['1,33 a 1,37', [1.33, 1.37]], ['1,43 a 1,50', [1.43, 1.5]], ['1,66', [1.66]], ['1,78', [1.78]], ['1,85', [1.85]], ['2,00', [2]], ['2,20', [2.2]], ['2,35 a 2,39', [2.35, 2.39]], ['2,76', [2.76]]];
 const formato = (near) => (FORMATOS.find((f) => f[1].includes(near)) || ['outro'])[0];
 
@@ -20,12 +17,10 @@ const MEDIDAS = [
   { id: 'tom', nome: 'Tom' }
 ];
 
-// Resultado de analyzePixels -> as mesmas respostas que uma pessoa pode dar.
 function resposta(r) {
   const s = r.subj, a = r.act;
   return {
     formato: formato(r.near),
-    // caixa do sujeito em relação ao quadro inteiro, contando as barras
     sujeito: s ? { x: a.x + s.x * a.w, y: a.y + s.y * a.h, w: s.w * a.w, h: s.h * a.h } : null,
     lado: /esquerda/.test(r.dir) ? 'esquerda' : /direita/.test(r.dir) ? 'direita' : 'nenhum',
     altura: /cima/.test(r.dir) ? 'cima' : /baixo/.test(r.dir) ? 'baixo' : 'nenhuma',
@@ -35,8 +30,6 @@ function resposta(r) {
   };
 }
 
-// O ponto marcado precisa cair na caixa, e a caixa precisa estar centrada perto dele:
-// sem a segunda regra, uma caixa enorme acertaria quase sempre.
 function acertou(id, rotulo, pred) {
   if (id !== 'sujeito') return rotulo === pred;
   if (rotulo === 'nenhum' || !pred) return rotulo === 'nenhum' && !pred;
@@ -44,15 +37,12 @@ function acertou(id, rotulo, pred) {
   return dentro && Math.abs(pred.x + pred.w / 2 - rotulo.x) <= 0.2;
 }
 
-// Intervalo de Wilson de 95%: com poucos quadros, mostra o quanto o número pode variar.
 function intervalo(ok, n) {
   if (!n) return [0, 0];
   const z = 1.96, p = ok / n, d = 1 + z * z / n, c = p + z * z / (2 * n), m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
   return [Math.max(0, (c - m) / d), Math.min(1, (c + m) / d)];
 }
 
-// Quadros do mesmo filme ficam sempre no mesmo grupo. Cerca de 40% dos filmes vão para o teste,
-// que não deve ser usado para ajustar o algoritmo.
 function grupo(filme) {
   let h = 2166136261;
   for (const c of String(filme).trim().toLowerCase()) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
@@ -60,7 +50,6 @@ function grupo(filme) {
   return (h >>> 0) % 5 < 2 ? 'teste' : 'ajuste';
 }
 
-// itens: [{ filme, rotulo: {medida: valor}, pred }]. Medida sem rótulo ("não sei") fica fora da conta.
 function medir(itens) {
   return MEDIDAS.map((m) => {
     const us = itens.filter((i) => i.pred && i.rotulo && i.rotulo[m.id] != null);

@@ -153,13 +153,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:20p
 <video id="vid" muted playsinline preload="auto" style="display:none"></video>
 
 <script src="./analise.js"></script>
-<script>
-{
+<script>{
 const $ = (id) => document.getElementById(id);
 const view = $('view'), vctx = view.getContext('2d', { willReadFrequently: true });
 const fmt = (n, d = 1) => n.toLocaleString('pt-BR', { maximumFractionDigits: d, minimumFractionDigits: 0 });
 const tc = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-let last = null; // última análise, para copiar
+let last = null;
 
 const { analyzePixels, detectCuts, histDiff, pixDiff } = Analise;
 function analyze(srcW, srcH) {
@@ -181,7 +180,6 @@ function show(r) {
   $('pal').innerHTML = r.palette.map((p) => `<div style="flex:${p.share};background:${p.hex}" title="${p.hex}"></div>`).join('');
   $('palt').innerHTML = r.palette.map((p, i) => `<span style="flex:${p.share}">${p.share > 0.08 ? p.hex + (i ? '' : ' ' + Math.round(p.share * 100) + '%') : ''}</span>`).join('');
 
-  // Sobreposição na área ativa
   const ov = $('ov'); Object.assign(ov.style, { left: r.act.x * 100 + '%', top: r.act.y * 100 + '%', width: r.act.w * 100 + '%', height: r.act.h * 100 + '%' });
   const box = $('box');
   if (r.subj) { Object.assign(box.style, { display: 'block', left: r.subj.x * 100 + '%', top: r.subj.y * 100 + '%', width: r.subj.w * 100 + '%', height: r.subj.h * 100 + '%' }); $('boxl').textContent = 'SUJEITO · ' + r.compS.split(',')[0].replace('sujeito ', ''); }
@@ -190,11 +188,9 @@ function show(r) {
   if (r.bars && r.act.y > 0.04) { lbt.style.top = '0'; lbt.style.height = r.act.y * 100 + '%'; lbt.textContent = 'letterbox · ' + fmt(ok ? r.near : r.ratio, 2) + ':1'; }
   else lbt.textContent = '';
 
-  // Luz
   $('ldir').textContent = r.dir; $('lrat').textContent = r.ratioL ? '≈ ' + fmt(Math.round(r.ratioL * 2) / 2) + ' : 1' : '—';
   $('lrange').textContent = fmt(r.stops) + ' stops'; $('lbg').textContent = r.bg;
   const flat = r.dir.startsWith('Frontal'), ang = flat ? -Math.PI / 2 : Math.atan2(-(r.dy || 0.0001) * 1.6, -(r.dx || 0.0001));
-  // ang aponta do sujeito para o lado mais claro, onde está a luz
   const lx = 130 + Math.cos(ang) * 95, ly = 96 + Math.sin(ang) * 70, ex = 130 + Math.cos(ang) * 22, ey = 96 + Math.sin(ang) * 22;
   const fx = flat ? 130 : lx, fy = flat ? 34 : ly;
   $('lline').setAttribute('x1', fx); $('lline').setAttribute('y1', fy); $('lline').setAttribute('x2', flat ? 130 : ex); $('lline').setAttribute('y2', flat ? 74 : ey);
@@ -268,13 +264,11 @@ async function loadVideo(file) {
     diffs.push(prev ? histDiff(h, prev, m) : 0); pix.push(prevPx ? pixDiff(d, prevPx) : 0); times.push(t); prev = h; prevPx = d;
     if (k % 4 === 0) { $('prog').firstElementChild.style.width = (k / n) * 100 + '%'; $('vstat').textContent = 'lendo quadros · ' + Math.round((k / n) * 100) + '%'; }
   }
-  // Cortes: salto grande na cor ou na imagem em relação à vizinhança
   shots = detectCuts(diffs, times, dur, pix);
   shots.slice(1).forEach(({ k }) => { const e = document.createElement('div'); e.className = 'cut'; e.style.left = (k / n) * 100 + '%'; $('bar').appendChild(e); });
   const avg = dur / shots.length;
   $('vstat').textContent = shots.length + (shots.length === 1 ? ' plano' : ' planos') + ' · duração média ' + fmt(avg) + ' s';
   $('prog').style.visibility = 'hidden';
-  // Miniaturas
   const tcv = document.createElement('canvas'); tcv.width = 320; tcv.height = Math.round(320 * vid.videoHeight / vid.videoWidth); const tx = tcv.getContext('2d');
   for (let i = 0; i < shots.length; i++) {
     if (my !== job) return;
