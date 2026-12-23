@@ -22,6 +22,16 @@ Estudo fotografia de cinema por conta própria e queria um jeito rápido de anal
 
 ## O que ele mede
 
+```mermaid
+flowchart LR
+  in["Quadro ou trecho de vídeo"] --> canvas["Pixels no canvas"]
+  canvas --> prop["Proporção de tela"]
+  canvas --> sal["Saliência em Lab"] --> comp["Sujeito e composição"] --> luz["Direção da luz"]
+  canvas --> pal["Paleta<br/>k-means em Lab"]
+  canvas --> exp["Exposição e tom"]
+  canvas --> cortes["Cortes no vídeo"]
+```
+
 | Item | Como é calculado |
 |---|---|
 | Proporção de tela | Procura faixas pretas uniformes e simétricas nas bordas (letterbox e pillarbox) e arredonda para o formato de cinema mais próximo, como 1,85 ou 2,39 |
