@@ -145,9 +145,9 @@ $('form').addEventListener('submit', (e) => {
 
 $('exemplo').addEventListener('click', () => {
   const p = obterProjeto();
-  if (p.filmes.some((f) => f.titulo === 'Morangos Silvestres')) return;
+  if (p.filmes.some((f) => f.titulo === 'Morangos Silvestres' || f.titulo === 'Wild Strawberries')) return;
   atualizarProjeto(addToProject(p, 'filmes', {
-    id: novoId('filme'), titulo: 'Morangos Silvestres', diretor: 'Ingmar Bergman', ano: 1957, fotografia: 'Gunnar Fischer',
+    id: novoId('filme'), titulo: idiomaAtual() === 'pt' ? 'Morangos Silvestres' : 'Wild Strawberries', diretor: 'Ingmar Bergman', ano: 1957, fotografia: 'Gunnar Fischer',
     tags: idiomaAtual() === 'pt' ? ['memória', 'luz do verão', 'rostos', 'sonho'] : ['memory', 'summer light', 'faces', 'dream'],
     notas: '', criadoEm: new Date().toISOString(),
   }));
