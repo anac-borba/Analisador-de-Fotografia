@@ -55,6 +55,16 @@ flowchart LR
 - A night scene with real black bars and a fully black sky can confuse the aspect ratio.
 - It does not estimate shot size or lens yet.
 
+## Measuring with real films
+
+Synthetic images show that the math is right, not that it works on cinema. The [labeling page](https://anac-borba.github.io/Analisador-de-Fotografia/rotular.html) (in Portuguese) covers that: you answer what you see in each frame, without seeing what the analyzer measured, and it computes the accuracy of every measure.
+
+- Frames from the same film always stay in the same group. About 40% of the films go to the **test** group, which is never used to tune the algorithm.
+- Each accuracy comes with its 95% interval and with the score of always guessing the most common answer.
+- Only the labels go into the repository (`eval/rotulos.json`). The frames belong to the films and are not published.
+
+Results will be added here once the first 50 frames are labeled.
+
 ## Tests and run
 
 ```bash
