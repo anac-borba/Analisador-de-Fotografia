@@ -1,9 +1,19 @@
-import { addToProject, novoId, type Projeto, type Filme } from 'cor-cinema';
-import { iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, type Dicionario } from '../lumiere-ui/ui';
-import { ESCALAS, CORES_ESCALA, type Escala } from './escala';
+import { addToProject, removeFromProject, saveToBrowser, novoId, type Projeto, type Filme } from 'cor-cinema';
+import { iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, miniatura, type Dicionario } from '../lumiere-ui/ui';
+import { ESCALAS, type Escala } from './escala';
 import { PAISES, SUGESTOES, decada } from './catalogo';
 
+const CORES_ESCALA: Record<Escala, string> = { pp: '#17181a', close: '#3f4246', mc: '#676b70', medio: '#8f9398', americano: '#b7babe', geral: '#fafbfb' };
+
 const TEXTOS: Dicionario = {
+  porFoto: { pt: 'Colocar foto do filme', en: 'Add a photo from the film' },
+  maisFotos: { pt: 'Colocar mais fotos', en: 'Add more photos' },
+  soltarFoto: { pt: 'Arraste fotos ou prints do filme para cá. Elas ficam só neste navegador.', en: 'Drag photos or screenshots from the film here. They stay in this browser only.' },
+  usarAbertura: { pt: 'Usar {n} na abertura', en: 'Use {n} as the opening photo' },
+  tirarFoto: { pt: 'Tirar {n}', en: 'Remove {n}' },
+  confirmarFoto: { pt: 'Tirar "{n}" do projeto?', en: 'Remove "{n}" from the project?' },
+  fotoRuim: { pt: 'Não consegui abrir {n}. Use JPG, PNG ou WebP.', en: 'Could not open {n}. Use JPG, PNG or WebP.' },
+  fotoGrande: { pt: 'O navegador ficou sem espaço para {n}. Salve o projeto num arquivo ou tire outras fotos.', en: 'The browser ran out of space for {n}. Save the project to a file or remove other photos.' },
   titulo: { pt: 'Caderno de cinema', en: 'Cinema notebook' },
   sub: { pt: 'Os filmes que você estuda, com os quadros, as paletas, o ritmo e os silêncios que salvou nas ferramentas.', en: 'The films you study, with the frames, palettes, rhythm and silences you saved in the tools.' },
   novoFilme: { pt: 'Novo filme', en: 'New film' },
@@ -93,9 +103,15 @@ function resumoDoFilme(p: Projeto, f: Filme) {
 function cartao(p: Projeto, f: Filme): string {
   const r = resumoDoFilme(p, f);
   const linha = [f.diretor, f.ano, f.pais ? nomePais(f.pais) : '', f.fotografia ? `${t('fot')} ${f.fotografia}` : ''].filter(Boolean).map((x) => esc(String(x))).join(' · ');
-  const quadros = r.refs.length
-    ? `<div class="quadros">${r.refs.slice(0, 8).map((q) => `<figure><img src="${q.imagem}" alt="" loading="lazy"><figcaption>${esc(q.nome)}</figcaption></figure>`).join('')}</div>`
-    : `<p class="dica">${t('semQuadros')}</p>`;
+  const escolher = (texto: string, classe: string) => `<label class="${classe}"><input type="file" accept="image/*" multiple data-fotos>${texto}</label>`;
+  const capa = r.refs[0];
+  const abertura = capa
+    ? `<div class="abertura"><img src="${capa.imagem}" alt="${esc(capa.nome)}"></div>`
+    : `<div class="abertura sem-foto">${escolher(t('porFoto'), 'por-foto')}<p>${t('soltarFoto')}</p></div>`;
+  const quadros = capa
+    ? `<div class="quadros">${r.refs.map((q) => `<figure><button type="button" data-abertura="${q.id}" aria-label="${esc(t('usarAbertura', { n: q.nome }))}" aria-pressed="${q === capa}"><img src="${q.imagem}" alt="" loading="lazy"></button><figcaption><span>${esc(q.nome)}</span><button type="button" data-tirar="${q.id}" aria-label="${esc(t('tirarFoto', { n: q.nome }))}">×</button></figcaption></figure>`).join('')}</div>${escolher(t('maisFotos'), 'mais-fotos')}`
+    : '';
+  const zonas = r.zonas ? `<div class="regua"><small>${t('zonas')}</small><div>${r.zonas.map((z, i) => `<i style="background:rgb(${Array(3).fill(Math.round(8 + i * 24.4)).join()});color:${i < 5 ? '#fff' : '#000'}">${Math.round(z * 100)}%</i>`).join('')}</div></div>` : '';
   const paleta = r.paleta.length ? `<div class="paleta">${r.paleta.map((c) => `<i style="background:${esc(c)}" title="${esc(c)}"></i>`).join('')}</div>` : '';
   const numeros = [
     r.asl ? `<div><small>${t('ritmo')}</small><b>${fmt(r.asl)} s</b></div>` : '',
@@ -108,12 +124,13 @@ function cartao(p: Projeto, f: Filme): string {
     ? `<div class="escalas">${ESCALAS.filter((e) => r.escalas![e] > 0.01).map((e) => `<div style="flex:${r.escalas![e]};background:${CORES_ESCALA[e]}" title="${t(`esc-${e}`)} ${Math.round(r.escalas![e] * 100)}%"></div>`).join('')}</div>
        <div class="legenda">${ESCALAS.filter((e) => r.escalas![e] > 0.01).map((e) => `<span><i style="background:${CORES_ESCALA[e]}"></i>${t(`esc-${e}`)} ${Math.round(r.escalas![e] * 100)}%</span>`).join('')}</div>`
     : '';
-  const tags = f.tags?.length ? `<div class="tags">${f.tags.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+  const tags = f.tags?.length ? `<div class="tags">${f.tags.map((x, i) => esc(i ? x : x[0].toUpperCase() + x.slice(1))).join(', ')}</div>` : '';
   return `<article class="filme" data-id="${f.id}">
-    <header><div><h2>${esc(f.titulo)}</h2><p class="linha">${linha}</p></div>
+    ${abertura}
+    <div class="ficha"><header><h2>${esc(f.titulo)}</h2><p class="linha">${linha}</p>${tags}
       <div class="mini-acoes"><button class="pequeno" data-acao="editar">${t('editar')}</button><button class="pequeno" data-acao="remover">${t('remover')}</button></div></header>
-    ${tags}${quadros}${paleta}<div class="numeros">${numeros}</div>${escalas}
-    <label class="notas"><span>${t('notas')}</span><textarea data-notas rows="4" placeholder="${t('notasDica')}">${esc(f.notas ?? '')}</textarea></label>
+    <label class="notas"><span>${t('notas')}</span><textarea data-notas rows="4" placeholder="${t('notasDica')}">${esc(f.notas ?? '')}</textarea></label></div>
+    ${quadros}${zonas}${paleta}<div class="numeros">${numeros}</div>${escalas}
   </article>`;
 }
 
@@ -255,6 +272,39 @@ $('filmes').addEventListener('click', (e) => {
     const solta = <T extends { filme?: string }>(l: T[]) => l.map((x) => (x.filme === id ? { ...x, filme: undefined } : x));
     atualizarProjeto({ ...p, filmes: p.filmes.filter((x) => x.id !== id), referencias: solta(p.referencias), analises: solta(p.analises), looks: solta(p.looks), comparacoes: solta(p.comparacoes), atualizadoEm: new Date().toISOString() });
   }
+});
+
+async function porFotos(filme: string, arquivos: File[]) {
+  for (const arq of arquivos) {
+    const nome = arq.name.replace(/\.[^.]+$/, '');
+    let foto: ImageBitmap;
+    try { foto = await createImageBitmap(arq); } catch { avisar(t('fotoRuim', { n: arq.name }), 6000); continue; }
+    const imagem = miniatura(foto, foto.width, foto.height, 1280, 0.82), antes = obterProjeto();
+    foto.close();
+    const depois = addToProject(antes, 'referencias', { id: novoId('ref'), filme, nome, imagem, origem: 'caderno' });
+    if (!saveToBrowser(depois)) { saveToBrowser(antes); avisar(t('fotoGrande', { n: arq.name }), 8000); return; }
+    atualizarProjeto(depois);
+  }
+}
+
+$('filmes').addEventListener('change', (e) => {
+  const campo = e.target as HTMLInputElement;
+  if (campo.dataset.fotos === undefined) return;
+  void porFotos(campo.closest<HTMLElement>('.filme')!.dataset.id!, [...campo.files!]);
+});
+$('filmes').addEventListener('dragover', (e) => { if ((e.target as HTMLElement).closest('.filme')) e.preventDefault(); });
+$('filmes').addEventListener('drop', (e) => {
+  const filme = (e.target as HTMLElement).closest<HTMLElement>('.filme');
+  if (!filme || !e.dataTransfer?.files.length) return;
+  e.preventDefault();
+  void porFotos(filme.dataset.id!, [...e.dataTransfer.files]);
+});
+$('filmes').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-abertura],button[data-tirar]');
+  if (!b) return;
+  const p = obterProjeto(), id = b.dataset.abertura ?? b.dataset.tirar!, ref = p.referencias.find((x) => x.id === id)!;
+  if (b.dataset.tirar) { if (confirm(t('confirmarFoto', { n: ref.nome }))) atualizarProjeto(removeFromProject(p, 'referencias', id)); return; }
+  atualizarProjeto({ ...p, referencias: [ref, ...p.referencias.filter((x) => x !== ref)], atualizadoEm: new Date().toISOString() });
 });
 
 let espera = 0;

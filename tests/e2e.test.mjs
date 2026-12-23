@@ -83,6 +83,15 @@ test('caderno: cria o filme de exemplo, liga um quadro do Analisador e exporta',
     const projeto = JSON.parse(await p.evaluate(() => localStorage.getItem('lumiere:projeto')));
     assert.equal(projeto.filmes[0].notas, 'A luz do verão nos sonhos.');
     assert.equal(projeto.referencias[0].filme, projeto.filmes[0].id);
+    await p.locator('.filme textarea').blur();
+    await p.waitForTimeout(500);
+    await p.setInputFiles('.filme [data-fotos]', 'docs/print.png');
+    await p.waitForFunction(() => document.querySelectorAll('.filme .quadros img').length === 2);
+    await p.click('.filme .quadros figure:nth-child(2) [data-abertura]');
+    await p.waitForFunction(() => document.querySelector('.filme .abertura img').alt === 'print');
+    p.once('dialog', (d) => d.accept());
+    await p.click('.filme .quadros figure:nth-child(1) [data-tirar]');
+    await p.waitForFunction(() => document.querySelectorAll('.filme .quadros img').length === 1);
     await p.click('[data-aba="sugestoes"]');
     await p.selectOption('#sPais', 'JP');
     assert.equal(await p.locator('#sugestoes li').count(), 4);

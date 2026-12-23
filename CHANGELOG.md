@@ -2,6 +2,13 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.4.0 — 2026-12-23
+
+- Caderno com visual novo, em preto, branco e cinza, com um quadro grande abrindo cada filme.
+- Fotos do filme direto no caderno: escolher ou arrastar, trocar a abertura e tirar.
+- Zonas de exposição de cada filme em uma régua de cinzas.
+- O modo offline agora se atualiza quando só o caderno muda.
+
 ## 2.3.0 — 2026-12-23
 
 - Falsa cor, zonas e estatísticas de exposição.
