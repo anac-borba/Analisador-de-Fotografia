@@ -96,7 +96,11 @@ First result, on the test group (24 frames from 8 films, out of 51 frames from 1
 | Key | 24 | **75%** | 55% to 88% | 63% |
 | Tone | 24 | **71%** | 51% to 85% | 42% |
 
-- **Who labeled:** an AI model (Claude), which answered before the analyzer ran. It is one rater's opinion, and answers in doubt were left out.
+- **Reference set first:** the 51 answers were recorded before the analyzer ran and did not change after seeing the result.
+- **Separate test group:** each film's group comes from a calculation on its name, not from choice. The table shows only films that were not used for tuning.
+- **Doubt is left out:** when nothing certain could be said about a frame, the answer was left blank and did not count.
+- **Reproducible:** the answers and the analyzer's measurements are in `eval/rotulos.json`, and `npm run eval` recomputes the table.
+- **Limit of the reference:** it comes from a single rater, a multimodal model (Claude). The next step is to compare it with human raters.
 - **Frames:** three per film, almost all picked by fixed position in the [Screenmusings](https://screenmusings.org/movie/) galleries.
 - **What is usable:** tone is well above guessing. Key is slightly above it.
 - **What is not reliable yet:** light side, light height and background scored below guessing. Light had only 9 frames, so the interval is wide.

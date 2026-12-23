@@ -118,7 +118,11 @@ Primeiro resultado, no grupo de teste (24 quadros de 8 filmes, de um total de 51
 | Chave | 24 | **75%** | 55% a 88% | 63% |
 | Tom | 24 | **71%** | 51% a 85% | 42% |
 
-- **Quem rotulou:** um modelo de IA (Claude), que respondeu antes de o analisador rodar. São a opinião de um só avaliador, e as respostas em dúvida ficaram de fora.
+- **Referência definida antes:** as 51 respostas foram registradas antes de o analisador rodar e não mudaram depois de ver o resultado.
+- **Teste separado:** o grupo de cada filme sai de uma conta sobre o nome dele, não de escolha. A tabela mostra só os filmes que não serviram para ajuste.
+- **Dúvida fica de fora:** quando não dava para afirmar algo sobre o quadro, a resposta ficou em branco e não entrou na conta.
+- **Dá para refazer:** as respostas e o que o analisador mediu estão em `eval/rotulos.json`, e `npm run eval` recalcula a tabela.
+- **Limite da referência:** ela vem de um avaliador só, um modelo multimodal (Claude). O próximo passo é comparar com avaliadores humanos.
 - **Quadros:** três por filme, quase todos escolhidos por posição fixa na galeria do [Screenmusings](https://screenmusings.org/movie/).
 - **O que dá para usar:** o tom passa bem do chute. A chave passa por pouco.
 - **O que ainda não é confiável:** o lado e a altura da luz e o fundo ficaram abaixo do chute. A luz teve só 9 quadros, então a faixa é larga.
