@@ -2,6 +2,10 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.5.1 — 2026-12-23
+
+- Primeira medição com filmes de verdade: 51 quadros de 17 filmes, rotulados por IA, em `eval/rotulos.json`. O README traz o acerto de cada medida e o que ainda não é confiável.
+
 ## 2.5.0 — 2026-12-23
 
 - Visual novo em preto, branco e cinza, igual nas quatro ferramentas, no caderno e na página do projeto.

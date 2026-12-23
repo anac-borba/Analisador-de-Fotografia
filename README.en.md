@@ -85,7 +85,23 @@ Synthetic images show that the math is right, not that it works on cinema. The [
 - Each accuracy comes with its 95% interval and with the score of always guessing the most common answer.
 - Only the labels go into the repository (`eval/rotulos.json`). The frames belong to the films and are not published.
 
-Results will be added here once the first 50 frames are labeled.
+First result, on the test group (24 frames from 8 films, out of 51 frames from 17 films):
+
+| Measure | Frames | Accuracy | 95% interval | Always guessing the most common |
+|---|---|---|---|---|
+| Subject | 23 | **39%** | 22% to 59% | - |
+| Light: side | 9 | **22%** | 6% to 55% | 44% |
+| Light: height | 9 | **33%** | 12% to 65% | 56% |
+| Background | 19 | **47%** | 27% to 68% | 53% |
+| Key | 24 | **75%** | 55% to 88% | 63% |
+| Tone | 24 | **71%** | 51% to 85% | 42% |
+
+- **Who labeled:** an AI model (Claude), which answered before the analyzer ran. It is one rater's opinion, and answers in doubt were left out.
+- **Frames:** three per film, almost all picked by fixed position in the [Screenmusings](https://screenmusings.org/movie/) galleries.
+- **What is usable:** tone is well above guessing. Key is slightly above it.
+- **What is not reliable yet:** light side, light height and background scored below guessing. Light had only 9 frames, so the interval is wide.
+- **What I tried:** changing the light and background thresholds, using only the tuning films, gained 2 or 3 frames. That is too little to tell improvement from luck, so the math did not change.
+- Aspect ratio is not in the table: the label would come from the file itself, so a match would prove nothing.
 
 ## Tests and run
 

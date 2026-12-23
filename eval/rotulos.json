@@ -1,0 +1,1505 @@
+{
+ "versao": 1,
+ "rotulador": "IA (Claude)",
+ "fonte": "screenmusings.org",
+ "quadros": [
+  {
+   "id": "paris-texas-020.png|1629573",
+   "filme": "Paris, Texas",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4437,
+     "y": 0.507
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.240625,
+     "y": 0.04145077720207254,
+     "w": 0.384375,
+     "h": 0.6632124352331606
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "paris-texas-050.png|1185372",
+   "filme": "Paris, Texas",
+   "rotulo": {
+    "sujeito": "nenhum",
+    "lado": null,
+    "altura": null,
+    "fundo": null,
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.278125,
+     "y": 0.46632124352331605,
+     "w": 0.55625,
+     "h": 0.45595854922279794
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "paris-texas-080.png|1918136",
+   "filme": "Paris, Texas",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.3787,
+     "y": 0.545
+    },
+    "lado": "direita",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": null,
+    "lado": "direita",
+    "altura": "nenhuma",
+    "fundo": "sem sujeito",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "o-farol-020.png|652415",
+   "filme": "O Farol",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5386,
+     "y": 0.4436
+    },
+    "lado": "direita",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,33 a 1,37",
+    "sujeito": {
+     "x": 0.415625,
+     "y": 0.20224719101123595,
+     "w": 0.290625,
+     "h": 0.5168539325842697
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "o-farol-050.png|915727",
+   "filme": "O Farol",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4646,
+     "y": 0.7098
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,33 a 1,37",
+    "sujeito": {
+     "x": 0,
+     "y": 0,
+     "w": 0.54375,
+     "h": 0.32209737827715357
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "o-farol-080.png|732129",
+   "filme": "O Farol",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.454,
+     "y": 0.4943
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,33 a 1,37",
+    "sujeito": {
+     "x": 0.203125,
+     "y": 0.14606741573033707,
+     "w": 0.346875,
+     "h": 0.5880149812734082
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "midsommar-020.png|802671",
+   "filme": "Midsommar",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4813,
+     "y": 0.7301
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,00",
+    "sujeito": {
+     "x": 0.409375,
+     "y": 0.00625,
+     "w": 0.275,
+     "h": 0.50625
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "frio"
+   }
+  },
+  {
+   "id": "midsommar-050.png|1481139",
+   "filme": "Midsommar",
+   "rotulo": {
+    "sujeito": "nenhum",
+    "lado": null,
+    "altura": null,
+    "fundo": null,
+    "chave": "alta",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,00",
+    "sujeito": {
+     "x": 0,
+     "y": 0.26875,
+     "w": 0.80625,
+     "h": 0.65625
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "midsommar-080.png|1776128",
+   "filme": "Midsommar",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4977,
+     "y": 0.6252
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "escuro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,00",
+    "sujeito": {
+     "x": 0.2375,
+     "y": 0.425,
+     "w": 0.66875,
+     "h": 0.38125
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "media",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "o-grande-hotel-budapeste-020.png|1632516",
+   "filme": "O Grande Hotel Budapeste",
+   "rotulo": {
+    "sujeito": null,
+    "lado": null,
+    "altura": null,
+    "fundo": null,
+    "chave": "alta",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.371875,
+     "y": 0.6521739130434783,
+     "w": 0.26875,
+     "h": 0.34782608695652173
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "alta",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "o-grande-hotel-budapeste-050.png|1031692",
+   "filme": "O Grande Hotel Budapeste",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5062,
+     "y": 0.5323
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,33 a 1,37",
+    "sujeito": {
+     "x": 0.159375,
+     "y": 0.34854771784232363,
+     "w": 0.440625,
+     "h": 0.3983402489626556
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "o-grande-hotel-budapeste-080.png|1107749",
+   "filme": "O Grande Hotel Budapeste",
+   "rotulo": {
+    "sujeito": "nenhum",
+    "lado": null,
+    "altura": null,
+    "fundo": null,
+    "chave": "baixa",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,33 a 1,37",
+    "sujeito": {
+     "x": 0.340625,
+     "y": 0.42738589211618255,
+     "w": 0.303125,
+     "h": 0.5186721991701245
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "blade-runner-2049-0913.png|810533",
+   "filme": "Blade Runner 2049",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4781,
+     "y": 0.4614
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.0875,
+     "y": 0.21804511278195488,
+     "w": 0.10625,
+     "h": 0.6992481203007519
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "blade-runner-2049-1248.png|966367",
+   "filme": "Blade Runner 2049",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.6614,
+     "y": 0.5873
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.615625,
+     "y": 0.15789473684210525,
+     "w": 0.284375,
+     "h": 0.8421052631578947
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "blade-runner-2049-1503.png|711804",
+   "filme": "Blade Runner 2049",
+   "rotulo": {
+    "sujeito": null,
+    "lado": null,
+    "altura": null,
+    "fundo": null,
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0,
+     "y": 0.06015037593984962,
+     "w": 0.3,
+     "h": 0.9398496240601504
+    },
+    "lado": "direita",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "frio"
+   }
+  },
+  {
+   "id": "o-espelho-020.png|978821",
+   "filme": "O Espelho",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.32,
+     "y": 0.6337
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,43 a 1,50",
+    "sujeito": {
+     "x": 0.11875,
+     "y": 0.13004484304932734,
+     "w": 0.665625,
+     "h": 0.7713004484304933
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "o-espelho-050.png|696656",
+   "filme": "O Espelho",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4483,
+     "y": 0.6337
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,43 a 1,50",
+    "sujeito": {
+     "x": 0.09375,
+     "y": 0.16143497757847533,
+     "w": 0.228125,
+     "h": 0.7309417040358744
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "o-espelho-080.png|1033708",
+   "filme": "O Espelho",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.3908,
+     "y": 0.7098
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,43 a 1,50",
+    "sujeito": {
+     "x": 0.26875,
+     "y": 0.3542600896860987,
+     "w": 0.30625,
+     "h": 0.47085201793721976
+    },
+    "lado": "direita",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "media",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "o-poderoso-chefao-020.png|565246",
+   "filme": "O Poderoso Chefão",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4094,
+     "y": 0.512
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,78",
+    "sujeito": {
+     "x": 0.615625,
+     "y": 0.3259668508287293,
+     "w": 0.16875,
+     "h": 0.6077348066298343
+    },
+    "lado": "direita",
+    "altura": "baixo",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "o-poderoso-chefao-050.png|720351",
+   "filme": "O Poderoso Chefão",
+   "rotulo": {
+    "sujeito": "nenhum",
+    "lado": null,
+    "altura": null,
+    "fundo": null,
+    "chave": "media",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,78",
+    "sujeito": {
+     "x": 0.590625,
+     "y": 0.5303867403314917,
+     "w": 0.4,
+     "h": 0.4696132596685083
+    },
+    "lado": "esquerda",
+    "altura": "cima",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "o-poderoso-chefao-080.png|308967",
+   "filme": "O Poderoso Chefão",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.6559,
+     "y": 0.4683
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,78",
+    "sujeito": {
+     "x": 0.0125,
+     "y": 0.6187845303867403,
+     "w": 0.24062499999999998,
+     "h": 0.24861878453038674
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "moonlight-020.png|1132494",
+   "filme": "Moonlight",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4912,
+     "y": 0.3996
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.10625,
+     "y": 0,
+     "w": 0.596875,
+     "h": 0.7851851851851852
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "media",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "moonlight-050.png|1503744",
+   "filme": "Moonlight",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4519,
+     "y": 0.6175
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.3375,
+     "y": 0.3333333333333333,
+     "w": 0.240625,
+     "h": 0.6666666666666666
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "moonlight-080.png|1200230",
+   "filme": "Moonlight",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4859,
+     "y": 0.5086
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "claro",
+    "chave": "alta",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.3625,
+     "y": 0.06666666666666667,
+     "w": 0.21875,
+     "h": 0.6222222222222222
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "alta",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "parasita-020.png|1109585",
+   "filme": "Parasita",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4519,
+     "y": 0.5086
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.040625,
+     "y": 0,
+     "w": 0.1,
+     "h": 1
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "parasita-050.png|1066102",
+   "filme": "Parasita",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.7466,
+     "y": 0.5558
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.2625,
+     "y": 0.10526315789473684,
+     "w": 0.521875,
+     "h": 0.849624060150376
+    },
+    "lado": "direita",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "frio"
+   }
+  },
+  {
+   "id": "parasita-080.png|931044",
+   "filme": "Parasita",
+   "rotulo": {
+    "sujeito": "nenhum",
+    "lado": null,
+    "altura": null,
+    "fundo": null,
+    "chave": "baixa",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.38125,
+     "y": 0.05263157894736842,
+     "w": 0.428125,
+     "h": 0.9473684210526315
+    },
+    "lado": "direita",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "nostalgia-020.png|869179",
+   "filme": "Nostalgia",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.3762,
+     "y": 0.4816
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.096875,
+     "y": 0,
+     "w": 0.29375,
+     "h": 0.6335078534031413
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "nostalgia-050.png|1436587",
+   "filme": "Nostalgia",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5466,
+     "y": 0.6591
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.240625,
+     "y": 0.11518324607329843,
+     "w": 0.209375,
+     "h": 0.5654450261780105
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "nostalgia-080.png|1154907",
+   "filme": "Nostalgia",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4633,
+     "y": 0.5577
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.275,
+     "y": 0.05759162303664921,
+     "w": 0.428125,
+     "h": 0.7277486910994765
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "a-infancia-de-ivan-020.png|399406",
+   "filme": "A Infância de Ivan",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4954,
+     "y": 0.335
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,33 a 1,37",
+    "sujeito": {
+     "x": 0.328125,
+     "y": 0.44166666666666665,
+     "w": 0.671875,
+     "h": 0.37083333333333335
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "a-infancia-de-ivan-050.png|519222",
+   "filme": "A Infância de Ivan",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.3382,
+     "y": 0.5096
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,33 a 1,37",
+    "sujeito": {
+     "x": 0.4625,
+     "y": 0,
+     "w": 0.353125,
+     "h": 0.36666666666666664
+    },
+    "lado": "direita",
+    "altura": "baixo",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "a-infancia-de-ivan-080.png|874569",
+   "filme": "A Infância de Ivan",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4365,
+     "y": 0.7803
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,33 a 1,37",
+    "sujeito": {
+     "x": 0.38125,
+     "y": 0.5541666666666667,
+     "w": 0.165625,
+     "h": 0.425
+    },
+    "lado": "direita",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "harakiri-020.png|1384029",
+   "filme": "Harakiri",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5953,
+     "y": 0.7462
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "escuro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.346875,
+     "y": 0.5661764705882353,
+     "w": 0.653125,
+     "h": 0.375
+    },
+    "lado": "esquerda",
+    "altura": "baixo",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "harakiri-050.png|1385265",
+   "filme": "Harakiri",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4505,
+     "y": 0.6354
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.496875,
+     "y": 0.1323529411764706,
+     "w": 0.41875,
+     "h": 0.40441176470588236
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "harakiri-080.png|1527304",
+   "filme": "Harakiri",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5583,
+     "y": 0.5087
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "parecido",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.1375,
+     "y": 0.45588235294117646,
+     "w": 0.28125,
+     "h": 0.41911764705882354
+    },
+    "lado": "esquerda",
+    "altura": "baixo",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "cinzas-no-paraiso-020.png|600301",
+   "filme": "Cinzas no Paraíso",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4833,
+     "y": 0.4901
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "parecido",
+    "chave": "media",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,78",
+    "sujeito": {
+     "x": 0.178125,
+     "y": 0.24444444444444444,
+     "w": 0.515625,
+     "h": 0.5222222222222223
+    },
+    "lado": "direita",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "cinzas-no-paraiso-050.png|605065",
+   "filme": "Cinzas no Paraíso",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.7927,
+     "y": 0.4681
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,78",
+    "sujeito": {
+     "x": 0.15625,
+     "y": 0,
+     "w": 0.503125,
+     "h": 0.4666666666666667
+    },
+    "lado": "esquerda",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "cinzas-no-paraiso-080.png|296998",
+   "filme": "Cinzas no Paraíso",
+   "rotulo": {
+    "sujeito": "nenhum",
+    "lado": null,
+    "altura": null,
+    "fundo": null,
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,78",
+    "sujeito": {
+     "x": 0.415625,
+     "y": 0.48333333333333334,
+     "w": 0.415625,
+     "h": 0.2777777777777778
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "amor-a-flor-da-pele-020.png|1062918",
+   "filme": "Amor à Flor da Pele",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5806,
+     "y": 0.5323
+    },
+    "lado": "esquerda",
+    "altura": "cima",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.353125,
+     "y": 0.031413612565445025,
+     "w": 0.328125,
+     "h": 0.6649214659685864
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "amor-a-flor-da-pele-050.png|1353585",
+   "filme": "Amor à Flor da Pele",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5806,
+     "y": 0.4816
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.35,
+     "y": 0,
+     "w": 0.425,
+     "h": 1
+    },
+    "lado": "esquerda",
+    "altura": "baixo",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "neutro"
+   }
+  },
+  {
+   "id": "amor-a-flor-da-pele-080.png|1243326",
+   "filme": "Amor à Flor da Pele",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5693,
+     "y": 0.5323
+    },
+    "lado": "esquerda",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.271875,
+     "y": 0,
+     "w": 0.35625,
+     "h": 1
+    },
+    "lado": "esquerda",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "frio"
+   }
+  },
+  {
+   "id": "1917-020.png|1318749",
+   "filme": "1917",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5566,
+     "y": 0.6505
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0,
+     "y": 0.08270676691729323,
+     "w": 0.409375,
+     "h": 0.5112781954887218
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "media",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "1917-050.png|1152490",
+   "filme": "1917",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.3209,
+     "y": 0.5559
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "alta",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.26875,
+     "y": 0.09022556390977443,
+     "w": 0.196875,
+     "h": 0.48120300751879697
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "alta",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "1917-080.png|1250269",
+   "filme": "1917",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5239,
+     "y": 0.3984
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "media",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "2,35 a 2,39",
+    "sujeito": {
+     "x": 0.221875,
+     "y": 0.015037593984962405,
+     "w": 0.4875,
+     "h": 0.9398496240601504
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "amores-expressos-020.png|689699",
+   "filme": "Amores Expressos",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.6849,
+     "y": 0.4747
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.346875,
+     "y": 0.3697916666666667,
+     "w": 0.278125,
+     "h": 0.3385416666666667
+    },
+    "lado": "direita",
+    "altura": "baixo",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "amores-expressos-050.png|609368",
+   "filme": "Amores Expressos",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.7164,
+     "y": 0.5096
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.359375,
+     "y": 0.09375,
+     "w": 0.38125,
+     "h": 0.90625
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "frio"
+   }
+  },
+  {
+   "id": "amores-expressos-080.png|622211",
+   "filme": "Amores Expressos",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.6074,
+     "y": 0.1603
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,66",
+    "sujeito": {
+     "x": 0.503125,
+     "y": 0.6302083333333334,
+     "w": 0.215625,
+     "h": 0.3697916666666667
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "escuro",
+    "chave": "baixa",
+    "tom": "frio"
+   }
+  },
+  {
+   "id": "carol-020.png|961973",
+   "filme": "Carol",
+   "rotulo": {
+    "sujeito": null,
+    "lado": null,
+    "altura": null,
+    "fundo": null,
+    "chave": "baixa",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,85",
+    "sujeito": {
+     "x": 0.14375,
+     "y": 0.27906976744186046,
+     "w": 0.853125,
+     "h": 0.6569767441860465
+    },
+    "lado": "direita",
+    "altura": "baixo",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "carol-050.png|1254311",
+   "filme": "Carol",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5146,
+     "y": 0.5323
+    },
+    "lado": null,
+    "altura": null,
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,85",
+    "sujeito": {
+     "x": 0.30625,
+     "y": 0,
+     "w": 0.278125,
+     "h": 1
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  },
+  {
+   "id": "carol-080.png|1130982",
+   "filme": "Carol",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.358,
+     "y": 0.4182
+    },
+    "lado": "direita",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "quente",
+    "formato": null
+   },
+   "pred": {
+    "formato": "1,85",
+    "sujeito": {
+     "x": 0.434375,
+     "y": 0.12209302325581395,
+     "w": 0.15625,
+     "h": 0.877906976744186
+    },
+    "lado": "direita",
+    "altura": "nenhuma",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "quente"
+   }
+  }
+ ]
+}

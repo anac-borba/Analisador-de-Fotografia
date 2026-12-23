@@ -107,7 +107,23 @@ Imagem sintética mostra que a conta está certa, não que ela funciona em cinem
 npm run eval
 ```
 
-Os resultados entram aqui quando os primeiros 50 quadros estiverem rotulados.
+Primeiro resultado, no grupo de teste (24 quadros de 8 filmes, de um total de 51 quadros de 17 filmes):
+
+| Medida | Quadros | Acerto | Faixa provável (95%) | Chutar sempre o mais comum |
+|---|---|---|---|---|
+| Sujeito | 23 | **39%** | 22% a 59% | - |
+| Luz: lado | 9 | **22%** | 6% a 55% | 44% |
+| Luz: altura | 9 | **33%** | 12% a 65% | 56% |
+| Fundo | 19 | **47%** | 27% a 68% | 53% |
+| Chave | 24 | **75%** | 55% a 88% | 63% |
+| Tom | 24 | **71%** | 51% a 85% | 42% |
+
+- **Quem rotulou:** um modelo de IA (Claude), que respondeu antes de o analisador rodar. São a opinião de um só avaliador, e as respostas em dúvida ficaram de fora.
+- **Quadros:** três por filme, quase todos escolhidos por posição fixa na galeria do [Screenmusings](https://screenmusings.org/movie/).
+- **O que dá para usar:** o tom passa bem do chute. A chave passa por pouco.
+- **O que ainda não é confiável:** o lado e a altura da luz e o fundo ficaram abaixo do chute. A luz teve só 9 quadros, então a faixa é larga.
+- **O que tentei:** mexer nos limiares de luz e fundo, só com os filmes de ajuste, rendeu 2 ou 3 quadros a mais. É pouco para separar melhora de sorte, então o cálculo não mudou.
+- A proporção de tela não entra na tabela: o rótulo sairia do próprio arquivo e o acerto não provaria nada.
 
 ## Rodar no computador
 
@@ -134,7 +150,7 @@ tests/            testes com imagens sintéticas e teste de ponta a ponta
 ## Próximos passos
 
 1. Estimar o tipo de plano (detecção de rosto e corpo) e a lente aproximada.
-2. Testar com quadros reais rotulados à mão e publicar o acerto de cada medida.
+2. Melhorar a direção da luz e o fundo, que ficaram abaixo do chute nos quadros reais, e ampliar os rótulos com mais avaliadores.
 
 ## Licença
 
