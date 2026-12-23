@@ -1,10 +1,11 @@
-import { addToProject, novoId } from 'cor-cinema';
+import { addToProject, novoId, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
+import { carregarDetector, escalaDoQuadro, distribuicao, ESCALAS, CORES_ESCALA, type Escala, type Rosto } from './escala';
 import { iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
 import { analyzePixels, detectCuts, histDiff, pixDiff } from './analise';
 import { TEXTOS, traduzirAnalise } from './textos';
 
 type Analise = ReturnType<typeof analyzePixels> & { shot?: { n: number; start: number; end: number } };
-interface Plano { k: number; start: number; end: number; thumb?: string; cor?: string }
+interface Plano { k: number; start: number; end: number; thumb?: string; cor?: string; escala?: Escala; silencio?: number }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const view = $<HTMLCanvasElement>('view');
@@ -19,8 +20,10 @@ let tipo: 'exemplo' | 'print' | 'trecho' = 'exemplo';
 let planos: Plano[] = [];
 let coresAmostra: string[] = [];
 let duracao = 0;
+let audio: AnaliseDeAudio | null = null;
+const BASE_ROSTOS = new URL('./rostos/', location.href).href;
 
-iniciar({ ferramenta: 'analisador', titulo: { pt: 'Analisador de fotografia', en: 'Cinematography analyzer' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { atualizarTitulo(); if (ultima) mostrar(ultima); desenharRoteiro(); } });
+iniciar({ ferramenta: 'analisador', titulo: { pt: 'Analisador de fotografia', en: 'Cinematography analyzer' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { atualizarTitulo(); if (ultima) mostrar(ultima); desenharRoteiro(); mostrarRitmo(); atualizarRotulos(); } });
 
 function analisar(srcW: number, srcH: number): Analise {
   const W = Math.min(320, srcW), H = Math.max(1, Math.round((srcH * W) / srcW));
@@ -99,7 +102,7 @@ function abrirImagem(f: File) {
     const s = Math.min(1, 1600 / img.naturalWidth);
     view.width = Math.round(img.naturalWidth * s); view.height = Math.round(img.naturalHeight * s);
     vctx.drawImage(img, 0, 0, view.width, view.height); URL.revokeObjectURL(url);
-    $('video').classList.remove('on'); planos = []; coresAmostra = [];
+    $('video').classList.remove('on'); planos = []; coresAmostra = []; limparRostos(); $('escala').textContent = '—';
     definirNome(f.name, 'print'); $('srcnote').textContent = t('notaLocal');
     analisarVisor();
   };
@@ -117,7 +120,9 @@ const buscar = (s: number) => new Promise<void>((ok) => {
 function capturar(maxW: number) { const s = Math.min(1, maxW / vid.videoWidth); view.width = Math.round(vid.videoWidth * s); view.height = Math.round(vid.videoHeight * s); vctx.drawImage(vid, 0, 0, view.width, view.height); }
 
 async function abrirVideo(f: File) {
-  const meu = ++trabalho; planos = []; coresAmostra = [];
+  const meu = ++trabalho; planos = []; coresAmostra = []; audio = null;
+  $('ritmoCaixa').hidden = true; $('som').hidden = true; $('escalas').hidden = true; limparRostos();
+  const lendoAudio = lerAudio(f);
   definirNome(f.name, 'trecho'); $('video').classList.add('on'); $('shots').innerHTML = ''; $('vstat').textContent = ''; $('roteiro').innerHTML = '';
   $('srcnote').textContent = t('notaLocal');
   vid.src = URL.createObjectURL(f);
@@ -156,6 +161,10 @@ async function abrirVideo(f: File) {
   $('vstat').textContent = t('planos', { n: planos.length, m: fmt(duracao / planos.length) });
   $('prog').style.visibility = 'hidden';
   desenharRoteiro();
+  audio = await lendoAudio;
+  if (meu !== trabalho) return;
+  planos.forEach((p) => { p.silencio = audio ? silenceIn(audio, { inicio: p.start, fim: p.end }) : undefined; });
+  desenharSom(); mostrarRitmo();
   const tcv = document.createElement('canvas'); tcv.width = 320; tcv.height = Math.round((320 * vid.videoHeight) / vid.videoWidth);
   const tx = tcv.getContext('2d')!;
   for (let i = 0; i < planos.length; i++) {
@@ -165,10 +174,114 @@ async function abrirVideo(f: File) {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
     const img = document.createElement('img'); img.src = p.thumb; img.alt = '';
     const l1 = document.createElement('b'); l1.textContent = t('plano', { n: i + 1 });
-    const l2 = document.createElement('span'); l2.textContent = tc(p.start) + '–' + tc(p.end) + ' · ' + fmt(p.end - p.start) + ' s';
+    const l2 = document.createElement('span'); l2.textContent = rotuloPlano(p);
     b.append(img, l1, l2); b.onclick = () => escolher(i); $('shots').appendChild(b);
   }
   escolher(0);
+}
+
+function rotuloPlano(p: Plano) {
+  const partes = [tc(p.start) + '–' + tc(p.end), fmt(p.end - p.start) + ' s'];
+  if (p.silencio !== undefined && p.silencio > 0.5) partes.push(t('silencioPlano', { p: Math.round(p.silencio * 100) }));
+  if (p.escala) partes.push(t(`esc-${p.escala}`));
+  return partes.join(' · ');
+}
+
+function atualizarRotulos() {
+  $('shots').querySelectorAll('button span').forEach((s, i) => { if (planos[i]) s.textContent = rotuloPlano(planos[i]); });
+}
+
+async function lerAudio(f: File): Promise<AnaliseDeAudio | null> {
+  try {
+    const taxa = 16000;
+    const buf = await new OfflineAudioContext(1, taxa, taxa).decodeAudioData(await f.arrayBuffer());
+    const n = Math.min(buf.length, Math.round(buf.sampleRate * 180)), mono = new Float32Array(n);
+    for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / buf.numberOfChannels; }
+    return analyzeAudio(mono, buf.sampleRate);
+  } catch { return null; }
+}
+
+function desenharSom() {
+  $('som').hidden = !audio;
+  if (!audio) return;
+  const c = $<HTMLCanvasElement>('somc'), n = audio.niveis.length;
+  c.width = n;
+  const g = c.getContext('2d')!;
+  const acento = getComputedStyle(document.documentElement).getPropertyValue('--acento').trim() || '#d8b46a';
+  audio.niveis.forEach((db, i) => { g.globalAlpha = Math.max(0.06, Math.min(1, (db + 70) / 60)); g.fillStyle = acento; g.fillRect(i, 0, 1, 1); });
+  g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,.35)';
+  audio.silencios.forEach((s) => g.fillRect(s.inicio / audio!.janela, 0, (s.fim - s.inicio) / audio!.janela, 1));
+}
+
+function ritmoAtual() { return rhythmStats(planos.map((p) => Math.min(p.end, duracao) - p.start)); }
+
+function mostrarRitmo() {
+  if (!planos.length) { $('ritmoCaixa').hidden = true; return; }
+  $('ritmoCaixa').hidden = false;
+  const r = ritmoAtual();
+  $('rMedia').textContent = t('segundos', { n: fmt(r.duracaoMedia) });
+  $('rMediana').textContent = t('segundos', { n: fmt(r.mediana) });
+  $('rLongo').textContent = t('segundos', { n: fmt(r.maisLongo) });
+  $('rSilencio').textContent = audio ? Math.round(audio.fracaoDeSilencio * 100) + '%' : t('semAudio');
+  const max = Math.max(...planos.map((p) => p.end - p.start));
+  $('duracoes').innerHTML = planos.map((p) => `<i class="${(p.silencio ?? 0) > 0.6 ? 'sil' : ''}" style="height:${Math.max(4, ((p.end - p.start) / max) * 100)}%"></i>`).join('');
+  listarComparacoes();
+  mostrarEscalas();
+}
+
+function listarComparacoes() {
+  const sel = $<HTMLSelectElement>('compararCom'), atual = sel.value;
+  const outras = obterProjeto().analises.filter((a) => a.ritmo?.duracaoMedia);
+  sel.innerHTML = `<option value="">${t('compararNada')}</option>` + outras.map((a) => `<option value="${a.id}">${a.nome}</option>`).join('');
+  sel.value = outras.some((a) => a.id === atual) ? atual : '';
+  sel.hidden = !outras.length;
+  compararRitmo();
+}
+
+function compararRitmo() {
+  const a = obterProjeto().analises.find((x) => x.id === $<HTMLSelectElement>('compararCom').value);
+  if (!planos.length) return;
+  if (!a?.ritmo) { $('comparacao').textContent = $<HTMLSelectElement>('compararCom').hidden ? t('semComparar') : ''; return; }
+  const c = compareRhythm(ritmoAtual(), { ...a.ritmo, desvio: 0, maisCurto: 0, maisLongo: 0, variacao: 0 });
+  const r = fmt(c.razao >= 1 ? c.razao : 1 / c.razao);
+  $('comparacao').textContent = t(c.maisLento === 'igual' ? 'ritmoIgual' : c.maisLento === 'a' ? 'maisLento' : 'maisRapido', { r, n: a.nome });
+}
+
+function mostrarEscalas() {
+  if (!planos.some((p) => p.escala)) { $('escalas').hidden = true; return; }
+  $('escalas').hidden = false;
+  const d = distribuicao(planos.map((p) => ({ duracao: p.end - p.start, escala: p.escala })));
+  $('escalasBarra').innerHTML = ESCALAS.filter((e) => d[e] > 0).map((e) => `<div style="flex:${d[e]};background:${CORES_ESCALA[e]}" title="${t(`esc-${e}`)}"></div>`).join('');
+  $('escalasLegenda').innerHTML = ESCALAS.filter((e) => d[e] > 0).map((e) => `<span><i style="background:${CORES_ESCALA[e]}"></i>${t(`esc-${e}`)} ${Math.round(d[e] * 100)}%</span>`).join('');
+}
+
+function limparRostos() { palcoEl().querySelectorAll('.rostoBox').forEach((e) => e.remove()); }
+const palcoEl = () => $('stage');
+
+async function detector() {
+  avisar(t('carregandoModelo'));
+  try { return await carregarDetector(BASE_ROSTOS); } catch { avisar(t('erroModelo'), 5000); return null; }
+}
+
+function quadroParaDeteccao(): HTMLCanvasElement {
+  const e = Math.min(1, 720 / view.width), c = document.createElement('canvas');
+  c.width = Math.round(view.width * e); c.height = Math.round(view.height * e);
+  c.getContext('2d')!.drawImage(view, 0, 0, c.width, c.height);
+  return c;
+}
+
+function mostrarRostos(rostos: Rosto[]) {
+  limparRostos();
+  for (const r of rostos) {
+    const b = document.createElement('div'); b.className = 'rostoBox';
+    Object.assign(b.style, { left: r.x * 100 + '%', top: r.y * 100 + '%', width: r.w * 100 + '%', height: r.h * 100 + '%' });
+    palcoEl().appendChild(b);
+  }
+  const area = ultima ? { y: ultima.act.y, h: ultima.act.h } : { y: 0, h: 1 };
+  const esc = escalaDoQuadro(rostos, area);
+  $('escala').textContent = t(`esc-${esc}`);
+  $('escalas2').textContent = rostos.length ? t('rostos', { n: rostos.length, p: Math.round((Math.max(...rostos.map((r) => r.h)) / area.h) * 100) }) : t('semRostos');
+  return esc;
 }
 
 function media(cores: string[]): string {
@@ -204,6 +317,8 @@ async function escolher(i: number) {
   sel.style.left = (p.start / duracao) * 100 + '%'; sel.style.width = ((p.end - p.start) / duracao) * 100 + '%';
   await buscar((p.start + p.end) / 2); if (meu !== trabalho) return;
   capturar(1600); analisarVisor(); ultima!.shot = { n: i + 1, start: p.start, end: p.end };
+  limparRostos();
+  $('escala').textContent = p.escala ? t(`esc-${p.escala}`) : '—';
   $('srcnote').textContent = t('notaPlano', { n: i + 1, total: planos.length, t: tc((p.start + p.end) / 2) });
 }
 
@@ -239,28 +354,59 @@ $('copy').addEventListener('click', async () => {
 
 $('salvar').addEventListener('click', () => {
   if (!ultima) return;
-  const r = ultima, plano = $<HTMLSelectElement>('planoProjeto').value || undefined;
+  const r = ultima, plano = $<HTMLSelectElement>('planoProjeto').value || undefined, filme = $<HTMLSelectElement>('filmeProjeto').value || undefined;
   const nome = (tipo === 'exemplo' ? t('quadroExemplo') : nomeArquivo) + (r.shot ? ` · ${t('plano', { n: r.shot.n })}` : '');
   const e = Math.min(1, 640 / view.width), cv = document.createElement('canvas');
   cv.width = Math.round(view.width * e); cv.height = Math.round(view.height * e);
   cv.getContext('2d')!.drawImage(view, 0, 0, cv.width, cv.height);
   let p = obterProjeto();
-  p = addToProject(p, 'referencias', { id: novoId('ref'), plano, nome, imagem: cv.toDataURL('image/jpeg', 0.85), origem: 'analisador' });
+  p = addToProject(p, 'referencias', { id: novoId('ref'), plano, filme, nome, imagem: cv.toDataURL('image/jpeg', 0.85), origem: 'analisador' });
   p = addToProject(p, 'analises', {
-    id: novoId('analise'), plano, nome,
+    id: novoId('analise'), plano, filme, nome,
     proporcao: $('ar').textContent ?? undefined,
     paleta: r.palette.map((x: { hex: string }) => x.hex),
     luz: r.dir,
     cortes: planos.length ? planos.map((x) => +x.start.toFixed(2)) : undefined,
     faixaDeCor: planos.length ? planos.map((x) => x.cor!) : undefined,
+    ritmo: planos.length ? (({ planos: n, duracaoMedia, mediana }) => ({ planos: n, duracaoMedia, mediana }))(ritmoAtual()) : undefined,
+    silencio: audio ? +audio.fracaoDeSilencio.toFixed(3) : undefined,
+    escalas: planos.some((x) => x.escala) ? distribuicao(planos.map((x) => ({ duracao: x.end - x.start, escala: x.escala }))) : undefined,
   });
   atualizarProjeto(p);
   avisar(t('salvo'));
 });
 
+$('compararCom').addEventListener('change', compararRitmo);
+$('detectar').addEventListener('click', async () => {
+  const d = await detector(); if (!d) return;
+  mostrarRostos(await d.detectar(quadroParaDeteccao()));
+});
+$('detectarTodos').addEventListener('click', async () => {
+  const d = await detector(); if (!d || !planos.length) return;
+  const meu = trabalho, botao = $<HTMLButtonElement>('detectarTodos');
+  botao.disabled = true;
+  const area = ultima ? { y: ultima.act.y, h: ultima.act.h } : { y: 0, h: 1 };
+  for (let i = 0; i < planos.length; i++) {
+    if (meu !== trabalho) break;
+    const p = planos[i];
+    await buscar((p.start + p.end) / 2); capturar(720);
+    p.escala = escalaDoQuadro(await d.detectar(quadroParaDeteccao()), area);
+    botao.textContent = `${i + 1}/${planos.length}`;
+  }
+  botao.disabled = false; botao.textContent = t('detectarTodos');
+  atualizarRotulos(); mostrarEscalas();
+  const sel = $('shots').querySelector('[aria-pressed=true]');
+  escolher(sel ? [...$('shots').children].indexOf(sel) : 0);
+});
+
 $('baixarRoteiro').addEventListener('click', () => baixar(roteiroPng(), `${nomeArquivo || 'trecho'}-color-script.png`));
 
 aoMudarProjeto((p) => {
+  if (planos.length) listarComparacoes();
+  const sf = $<HTMLSelectElement>('filmeProjeto'), af = sf.value;
+  sf.innerHTML = `<option value="">${t('semFilme')}</option>` + (p.filmes ?? []).map((x) => `<option value="${x.id}">${x.titulo.replace(/</g, '&lt;')}</option>`).join('');
+  sf.value = (p.filmes ?? []).some((x) => x.id === af) ? af : '';
+  sf.hidden = !(p.filmes ?? []).length;
   const sel = $<HTMLSelectElement>('planoProjeto'), atual = sel.value;
   sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${x.id}">${x.nome}</option>`).join('');
   sel.value = p.planos.some((x) => x.id === atual) ? atual : '';

@@ -34,11 +34,56 @@ test('analisa o quadro de exemplo, lê um trecho com 3 planos, gera o color scri
     assert.equal(projeto.analises.length, 1);
     assert.equal(projeto.analises[0].faixaDeCor.length, 3);
     assert.equal(projeto.referencias[0].origem, 'analisador');
+    await p.click('#detectar');
+    await p.waitForFunction(() => document.querySelector('#escala').textContent !== '—', null, { timeout: 60000 });
+    assert.equal(await p.textContent('#escala'), 'Plano geral ou sem rosto');
+    await p.setInputFiles('#file', 'tests/fixtures/com-som.webm');
+    await p.waitForFunction(() => !document.querySelector('#ritmoCaixa').hidden && document.querySelectorAll('#shots button').length === 3, null, { timeout: 60000 });
+    assert.match(await p.textContent('#rMedia'), /^2 s$/);
+    const silencio = parseInt(await p.textContent('#rSilencio'));
+    assert.ok(silencio > 25 && silencio < 42, `silêncio ${silencio}%`);
+    assert.match(await p.textContent('#shots button:nth-child(2) span'), /silêncio/);
+    await p.selectOption('#compararCom', { index: 1 });
+    assert.match(await p.textContent('#comparacao'), /mais devagar|mais rápido|parecido/);
     await p.click('#lm-idioma');
     assert.equal(await p.textContent('[data-t="proporcao"]'), 'Aspect ratio');
     assert.deepEqual(erros, []);
   } finally {
     await b.close();
     servidor.close();
+  }
+});
+
+test('caderno: cria o filme de exemplo, liga um quadro do Analisador e exporta', async () => {
+  const servidor = await servir('site');
+  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' });
+  try {
+    const p = await b.newPage({ locale: 'pt-BR' });
+    const erros = [];
+    p.on('pageerror', (e) => erros.push(e.message));
+    const base = `http://localhost:${servidor.address().port}/`;
+    await p.goto(base + 'caderno.html');
+    await p.waitForSelector('html[data-pronto]');
+    assert.equal(await p.isVisible('#vazio'), true);
+    await p.click('#exemplo');
+    await p.waitForSelector('.filme h2');
+    assert.equal(await p.textContent('.filme h2'), 'Morangos Silvestres');
+    await p.goto(base);
+    await p.waitForSelector('html[data-pronto]');
+    await p.selectOption('#filmeProjeto', { index: 1 });
+    await p.click('#salvar');
+    await p.goto(base + 'caderno.html');
+    await p.waitForSelector('.filme .quadros img');
+    assert.match(await p.textContent('.filme .numeros'), /Quadros\s*1/);
+    await p.fill('.filme textarea', 'A luz do verão nos sonhos.');
+    await p.waitForTimeout(600);
+    const projeto = JSON.parse(await p.evaluate(() => localStorage.getItem('lumiere:projeto')));
+    assert.equal(projeto.filmes[0].notas, 'A luz do verão nos sonhos.');
+    assert.equal(projeto.referencias[0].filme, projeto.filmes[0].id);
+    const [download] = await Promise.all([p.waitForEvent('download'), p.click('#baixarMd')]);
+    assert.equal(download.suggestedFilename(), 'caderno-de-cinema.md');
+    assert.deepEqual(erros, []);
+  } finally {
+    await b.close(); servidor.close();
   }
 });

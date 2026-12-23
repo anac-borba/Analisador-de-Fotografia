@@ -2,6 +2,13 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.2.0 — 2026-12-23
+
+- Ritmo da montagem e comparação entre trechos.
+- Leitura do áudio, silêncios por plano.
+- Detecção de rostos e escala do plano.
+- Caderno de cinema, com filmes ligados ao projeto.
+
 ## 2.0.0 — 2026-12-23
 
 - Color script: a cor média de cada plano do trecho, na duração dele, com exportação em PNG.

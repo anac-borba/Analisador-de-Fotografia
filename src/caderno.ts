@@ -1,0 +1,206 @@
+import { addToProject, novoId, type Projeto, type Filme } from 'cor-cinema';
+import { iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, type Dicionario } from '../lumiere-ui/ui';
+import { ESCALAS, CORES_ESCALA, type Escala } from './escala';
+
+const TEXTOS: Dicionario = {
+  titulo: { pt: 'Caderno de cinema', en: 'Cinema notebook' },
+  sub: { pt: 'Os filmes que você estuda, com os quadros, as paletas, o ritmo e os silêncios que salvou nas ferramentas.', en: 'The films you study, with the frames, palettes, rhythm and silences you saved in the tools.' },
+  novoFilme: { pt: 'Novo filme', en: 'New film' },
+  exemplo: { pt: 'Exemplo', en: 'Example' },
+  baixarMd: { pt: 'Baixar (.md)', en: 'Download (.md)' },
+  imprimir: { pt: 'Imprimir', en: 'Print' },
+  fTitulo: { pt: 'Título', en: 'Title' },
+  fDiretor: { pt: 'Direção', en: 'Director' },
+  fAno: { pt: 'Ano', en: 'Year' },
+  fFotografia: { pt: 'Direção de fotografia', en: 'Cinematography' },
+  fTags: { pt: 'Etiquetas', en: 'Tags' },
+  fTagsDica: { pt: 'separadas por vírgula: luz natural, rostos, memória', en: 'comma separated: natural light, faces, memory' },
+  guardar: { pt: 'Guardar', en: 'Save' },
+  cancelar: { pt: 'Cancelar', en: 'Cancel' },
+  editar: { pt: 'Editar', en: 'Edit' },
+  remover: { pt: 'Remover', en: 'Remove' },
+  confirmarRemover: { pt: 'Remover "{t}" do caderno? Os quadros e as análises continuam no projeto, só deixam de estar ligados ao filme.', en: 'Remove "{t}" from the notebook? Frames and analyses stay in the project, they are just unlinked from the film.' },
+  notas: { pt: 'Anotações', en: 'Notes' },
+  notasDica: { pt: 'O que você observou: luz, enquadramento, o que o silêncio faz numa cena…', en: 'What you noticed: light, framing, what silence does in a scene…' },
+  vazio: { pt: 'Nenhum filme ainda. Crie um ou use o exemplo; depois, no Analisador, escolha o filme antes de salvar um quadro ou um trecho.', en: 'No films yet. Create one or use the example; then, in the Analyzer, pick the film before saving a frame or a clip.' },
+  semQuadros: { pt: 'Nenhum quadro ligado. Salve quadros no Analisador escolhendo este filme, ou ligue os soltos abaixo.', en: 'No frames linked. Save frames in the Analyzer with this film selected, or link the loose ones below.' },
+  semFilme: { pt: 'Sem filme', en: 'Without a film' },
+  semFilmeDica: { pt: 'Quadros e análises do projeto que ainda não estão em nenhum filme.', en: 'Project frames and analyses not linked to any film yet.' },
+  ligarA: { pt: 'Ligar a…', en: 'Link to…' },
+  ritmo: { pt: 'Duração média do plano', en: 'Average shot length' },
+  silencio: { pt: 'Silêncio', en: 'Silence' },
+  quadros: { pt: 'Quadros', en: 'Frames' },
+  analises: { pt: 'Análises', en: 'Analyses' },
+  fot: { pt: 'fot.', en: 'DP' },
+  salvo: { pt: 'Filme guardado.', en: 'Film saved.' },
+  'esc-pp': { pt: 'Primeiríssimo plano', en: 'Extreme close-up' },
+  'esc-close': { pt: 'Close', en: 'Close-up' },
+  'esc-mc': { pt: 'Meio primeiro plano', en: 'Medium close-up' },
+  'esc-medio': { pt: 'Plano médio', en: 'Medium shot' },
+  'esc-americano': { pt: 'Plano americano', en: 'Cowboy shot' },
+  'esc-geral': { pt: 'Plano geral ou sem rosto', en: 'Wide or no face' },
+};
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const fmt = (n: number, d = 1) => n.toLocaleString(idiomaAtual() === 'pt' ? 'pt-BR' : 'en-US', { maximumFractionDigits: d });
+
+iniciar({ ferramenta: 'caderno', titulo: { pt: 'Caderno de cinema', en: 'Cinema notebook' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => desenhar(obterProjeto()) });
+
+function resumoDoFilme(p: Projeto, f: Filme) {
+  const refs = p.referencias.filter((r) => r.filme === f.id);
+  const analises = p.analises.filter((a) => a.filme === f.id);
+  const comRitmo = analises.filter((a) => a.ritmo?.duracaoMedia);
+  const totalPlanos = comRitmo.reduce((s, a) => s + a.ritmo!.planos, 0);
+  const asl = totalPlanos ? comRitmo.reduce((s, a) => s + a.ritmo!.duracaoMedia * a.ritmo!.planos, 0) / totalPlanos : 0;
+  const comSom = analises.filter((a) => typeof a.silencio === 'number');
+  const silencio = comSom.length ? comSom.reduce((s, a) => s + a.silencio!, 0) / comSom.length : null;
+  const escalas = Object.fromEntries(ESCALAS.map((e) => [e, 0])) as Record<Escala, number>;
+  const comEscala = analises.filter((a) => a.escalas);
+  comEscala.forEach((a) => ESCALAS.forEach((e) => { escalas[e] += (a.escalas![e] ?? 0) / comEscala.length; }));
+  const paleta = analises.flatMap((a) => (a.paleta ?? []).slice(0, 4));
+  return { refs, analises, asl, silencio, escalas: comEscala.length ? escalas : null, paleta };
+}
+
+function cartao(p: Projeto, f: Filme): string {
+  const r = resumoDoFilme(p, f);
+  const linha = [f.diretor, f.ano, f.fotografia ? `${t('fot')} ${f.fotografia}` : ''].filter(Boolean).map((x) => esc(String(x))).join(' · ');
+  const quadros = r.refs.length
+    ? `<div class="quadros">${r.refs.slice(0, 8).map((q) => `<figure><img src="${q.imagem}" alt="" loading="lazy"><figcaption>${esc(q.nome)}</figcaption></figure>`).join('')}</div>`
+    : `<p class="dica">${t('semQuadros')}</p>`;
+  const paleta = r.paleta.length ? `<div class="paleta">${r.paleta.map((c) => `<i style="background:${esc(c)}" title="${esc(c)}"></i>`).join('')}</div>` : '';
+  const numeros = [
+    r.asl ? `<div><small>${t('ritmo')}</small><b>${fmt(r.asl)} s</b></div>` : '',
+    r.silencio !== null ? `<div><small>${t('silencio')}</small><b>${Math.round(r.silencio * 100)}%</b></div>` : '',
+    `<div><small>${t('quadros')}</small><b>${r.refs.length}</b></div>`,
+    `<div><small>${t('analises')}</small><b>${r.analises.length}</b></div>`,
+  ].join('');
+  const escalas = r.escalas
+    ? `<div class="escalas">${ESCALAS.filter((e) => r.escalas![e] > 0.01).map((e) => `<div style="flex:${r.escalas![e]};background:${CORES_ESCALA[e]}" title="${t(`esc-${e}`)} ${Math.round(r.escalas![e] * 100)}%"></div>`).join('')}</div>
+       <div class="legenda">${ESCALAS.filter((e) => r.escalas![e] > 0.01).map((e) => `<span><i style="background:${CORES_ESCALA[e]}"></i>${t(`esc-${e}`)} ${Math.round(r.escalas![e] * 100)}%</span>`).join('')}</div>`
+    : '';
+  const tags = f.tags?.length ? `<div class="tags">${f.tags.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+  return `<article class="filme" data-id="${f.id}">
+    <header><div><h2>${esc(f.titulo)}</h2><p class="linha">${linha}</p></div>
+      <div class="mini-acoes"><button class="pequeno" data-acao="editar">${t('editar')}</button><button class="pequeno" data-acao="remover">${t('remover')}</button></div></header>
+    ${tags}${quadros}${paleta}<div class="numeros">${numeros}</div>${escalas}
+    <label class="notas"><span>${t('notas')}</span><textarea data-notas rows="4" placeholder="${t('notasDica')}">${esc(f.notas ?? '')}</textarea></label>
+  </article>`;
+}
+
+function desenhar(p: Projeto) {
+  const filmes = p.filmes ?? [];
+  $('vazio').hidden = filmes.length > 0;
+  const foco = document.activeElement as HTMLTextAreaElement | null;
+  const focoId = foco?.dataset?.notas !== undefined ? foco.closest<HTMLElement>('.filme')?.dataset.id : null;
+  if (focoId) return;
+  $('filmes').innerHTML = filmes.map((f) => cartao(p, f)).join('');
+  const soltos = [
+    ...p.referencias.filter((r) => !r.filme).map((r) => ({ tipo: 'referencias' as const, id: r.id, nome: r.nome, img: r.imagem })),
+    ...p.analises.filter((a) => !a.filme && !p.referencias.some((r) => r.nome === a.nome)).map((a) => ({ tipo: 'analises' as const, id: a.id, nome: a.nome, img: '' })),
+  ];
+  $('soltos').hidden = !soltos.length || !filmes.length;
+  const opcoes = `<option value="">${t('ligarA')}</option>` + filmes.map((f) => `<option value="${f.id}">${esc(f.titulo)}</option>`).join('');
+  $('soltosLista').innerHTML = soltos.map((s) => `<div class="solto">${s.img ? `<img src="${s.img}" alt="">` : '<div class="sem-img"></div>'}<span>${esc(s.nome)}</span><select data-tipo="${s.tipo}" data-id="${s.id}">${opcoes}</select></div>`).join('');
+}
+
+function ligar(p: Projeto, tipo: 'referencias' | 'analises', id: string, filme: string): Projeto {
+  const nome = p[tipo].find((x) => x.id === id)?.nome;
+  const marcar = <T extends { id: string; nome: string; filme?: string }>(lista: T[]) => lista.map((x) => (x.id === id || (nome && x.nome === nome && !x.filme) ? { ...x, filme } : x));
+  return { ...p, referencias: marcar(p.referencias), analises: marcar(p.analises), atualizadoEm: new Date().toISOString() };
+}
+
+function abrirForm(f?: Filme) {
+  $('form').hidden = false;
+  $<HTMLInputElement>('fId').value = f?.id ?? '';
+  $<HTMLInputElement>('fTitulo').value = f?.titulo ?? '';
+  $<HTMLInputElement>('fDiretor').value = f?.diretor ?? '';
+  $<HTMLInputElement>('fAno').value = f?.ano ? String(f.ano) : '';
+  $<HTMLInputElement>('fFotografia').value = f?.fotografia ?? '';
+  $<HTMLInputElement>('fTags').value = (f?.tags ?? []).join(', ');
+  $<HTMLInputElement>('fTitulo').focus();
+}
+
+$('novo').addEventListener('click', () => abrirForm());
+$('cancelar').addEventListener('click', () => { $('form').hidden = true; });
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const id = $<HTMLInputElement>('fId').value;
+  const dados: Filme = {
+    id: id || novoId('filme'),
+    titulo: $<HTMLInputElement>('fTitulo').value.trim(),
+    diretor: $<HTMLInputElement>('fDiretor').value.trim() || undefined,
+    ano: +$<HTMLInputElement>('fAno').value || undefined,
+    fotografia: $<HTMLInputElement>('fFotografia').value.trim() || undefined,
+    tags: $<HTMLInputElement>('fTags').value.split(',').map((x) => x.trim()).filter(Boolean),
+    criadoEm: new Date().toISOString(),
+  };
+  let p = obterProjeto();
+  if (id) p = { ...p, filmes: p.filmes.map((f) => (f.id === id ? { ...f, ...dados, notas: f.notas, criadoEm: f.criadoEm } : f)), atualizadoEm: new Date().toISOString() };
+  else p = addToProject(p, 'filmes', dados);
+  atualizarProjeto(p);
+  $('form').hidden = true;
+  avisar(t('salvo'));
+});
+
+$('exemplo').addEventListener('click', () => {
+  const p = obterProjeto();
+  if (p.filmes.some((f) => f.titulo === 'Morangos Silvestres')) return;
+  atualizarProjeto(addToProject(p, 'filmes', {
+    id: novoId('filme'), titulo: 'Morangos Silvestres', diretor: 'Ingmar Bergman', ano: 1957, fotografia: 'Gunnar Fischer',
+    tags: idiomaAtual() === 'pt' ? ['memória', 'luz do verão', 'rostos', 'sonho'] : ['memory', 'summer light', 'faces', 'dream'],
+    notas: '', criadoEm: new Date().toISOString(),
+  }));
+});
+
+$('filmes').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-acao]');
+  if (!b) return;
+  const id = b.closest<HTMLElement>('.filme')!.dataset.id!, p = obterProjeto(), f = p.filmes.find((x) => x.id === id)!;
+  if (b.dataset.acao === 'editar') abrirForm(f);
+  else if (confirm(t('confirmarRemover', { t: f.titulo }))) {
+    const solta = <T extends { filme?: string }>(l: T[]) => l.map((x) => (x.filme === id ? { ...x, filme: undefined } : x));
+    atualizarProjeto({ ...p, filmes: p.filmes.filter((x) => x.id !== id), referencias: solta(p.referencias), analises: solta(p.analises), looks: solta(p.looks), comparacoes: solta(p.comparacoes), atualizadoEm: new Date().toISOString() });
+  }
+});
+
+let espera = 0;
+$('filmes').addEventListener('input', (e) => {
+  const area = e.target as HTMLTextAreaElement;
+  if (area.dataset.notas === undefined) return;
+  const id = area.closest<HTMLElement>('.filme')!.dataset.id!;
+  clearTimeout(espera);
+  espera = window.setTimeout(() => {
+    const p = obterProjeto();
+    atualizarProjeto({ ...p, filmes: p.filmes.map((f) => (f.id === id ? { ...f, notas: area.value } : f)), atualizadoEm: new Date().toISOString() });
+  }, 400);
+});
+$('filmes').addEventListener('focusout', () => setTimeout(() => desenhar(obterProjeto()), 450));
+
+$('soltosLista').addEventListener('change', (e) => {
+  const s = e.target as HTMLSelectElement;
+  if (s.value) atualizarProjeto(ligar(obterProjeto(), s.dataset.tipo as 'referencias', s.dataset.id!, s.value));
+});
+
+function markdown(p: Projeto): string {
+  const partes = [`# ${t('titulo')} · ${p.titulo}`, ''];
+  for (const f of p.filmes) {
+    const r = resumoDoFilme(p, f);
+    partes.push(`## ${f.titulo}${f.ano ? ` (${f.ano})` : ''}`, '');
+    const meta = [f.diretor && `${t('fDiretor')}: ${f.diretor}`, f.fotografia && `${t('fFotografia')}: ${f.fotografia}`, f.tags?.length && `${t('fTags')}: ${f.tags.join(', ')}`].filter(Boolean);
+    if (meta.length) partes.push(meta.map((m) => `- ${m}`).join('\n'), '');
+    const num = [r.asl && `- ${t('ritmo')}: ${fmt(r.asl)} s`, r.silencio !== null && `- ${t('silencio')}: ${Math.round(r.silencio * 100)}%`, r.paleta.length && `- Paleta: ${r.paleta.join(' ')}`].filter(Boolean);
+    if (num.length) partes.push(num.join('\n'), '');
+    if (r.escalas) partes.push(ESCALAS.filter((e) => r.escalas![e] > 0.01).map((e) => `- ${t(`esc-${e}`)}: ${Math.round(r.escalas![e] * 100)}%`).join('\n'), '');
+    if (f.notas?.trim()) partes.push(f.notas.trim(), '');
+    if (r.refs.length) partes.push(`${t('quadros')}: ${r.refs.map((q) => q.nome).join('; ')}`, '');
+  }
+  return partes.join('\n');
+}
+
+$('baixarMd').addEventListener('click', () => baixar(new Blob([markdown(obterProjeto())], { type: 'text/markdown' }), 'caderno-de-cinema.md'));
+$('imprimir').addEventListener('click', () => window.print());
+
+aoMudarProjeto(desenhar);
+desenhar(obterProjeto());
+document.documentElement.dataset.pronto = idiomaAtual();

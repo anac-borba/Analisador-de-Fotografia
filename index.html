@@ -19,6 +19,7 @@
   <div class="acts">
     <label class="botao"><span data-t="enviar"></span><input id="file" type="file" accept="image/*,video/*"></label>
     <button id="copy" type="button" data-t="copiar"></button>
+    <select id="filmeProjeto" aria-label="Filme"></select>
     <select id="planoProjeto" aria-label="Plano"></select>
     <button id="salvar" class="primario" type="button" disabled data-t="salvarProjeto"></button>
   </div>
@@ -26,8 +27,24 @@
 <section id="video">
   <div class="vhead"><span id="vinfo" data-t="lendoVideo"></span><span id="vstat"></span></div>
   <div id="bar"><canvas id="barc" width="600" height="1"></canvas></div>
+  <div id="som" hidden><canvas id="somc" width="600" height="1"></canvas></div>
   <div id="prog"><i></i></div>
   <div id="shots"></div>
+  <div id="ritmoCaixa" hidden>
+    <div class="ritmo-num">
+      <div><small data-t="duracaoMedia"></small><b id="rMedia"></b></div>
+      <div><small data-t="medianaPlano"></small><b id="rMediana"></b></div>
+      <div><small data-t="maisLongo"></small><b id="rLongo"></b></div>
+      <div><small data-t="silencio"></small><b id="rSilencio">—</b></div>
+    </div>
+    <div id="duracoes" aria-hidden="true"></div>
+    <div class="ritmo-acoes">
+      <select id="compararCom" aria-label="Comparar"></select>
+      <span id="comparacao"></span>
+      <button class="pequeno" id="detectarTodos" type="button" data-t="detectarTodos"></button>
+    </div>
+    <div id="escalas" hidden><div id="escalasBarra"></div><div id="escalasLegenda"></div></div>
+  </div>
   <div id="roteiroCaixa" hidden>
     <div class="vhead"><span data-t="roteiro"></span><button class="pequeno" id="baixarRoteiro" type="button" data-t="baixarRoteiro"></button></div>
     <div id="roteiro"></div>
@@ -53,6 +70,7 @@
       <div class="card"><div class="k" data-t="composicao"></div><div class="v" id="comp"></div><div class="s" id="comps"></div></div>
       <div class="card"><div class="k" data-t="exposicao"></div><div class="v" id="key"></div><div class="s" id="keys"></div></div>
     </div>
+    <div class="card rostos"><div><div class="k" data-t="escalaPlano"></div><div class="v" id="escala">—</div><div class="s" id="escalas2" data-t="escalaDica"></div></div><button class="pequeno" id="detectar" type="button" data-t="detectar"></button></div>
     <div class="card">
       <div class="k linha"><span data-t="paleta"></span><span id="temp"></span></div>
       <div id="pal"></div>

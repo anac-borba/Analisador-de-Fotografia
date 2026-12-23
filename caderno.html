@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caderno de cinema · Projeto Lumière</title>
+<meta name="description" content="Caderno de estudo de cinema: os filmes que você analisa, com quadros, paletas, ritmo de montagem, silêncio e escala dos planos salvos nas ferramentas do Projeto Lumière.">
+<meta name="theme-color" content="#15141d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="caderno.css">
+</head>
+<body>
+<main class="caderno">
+  <header class="cab">
+    <div>
+      <h1 data-t="titulo"></h1>
+      <p class="sub" data-t="sub"></p>
+    </div>
+    <div class="acoes">
+      <button class="primario" id="novo" type="button" data-t="novoFilme"></button>
+      <button id="exemplo" type="button" data-t="exemplo"></button>
+      <button id="baixarMd" type="button" data-t="baixarMd"></button>
+      <button id="imprimir" type="button" data-t="imprimir"></button>
+    </div>
+  </header>
+
+  <form id="form" hidden>
+    <input type="hidden" id="fId">
+    <label><span data-t="fTitulo"></span><input id="fTitulo" required maxlength="120"></label>
+    <label><span data-t="fDiretor"></span><input id="fDiretor" maxlength="80"></label>
+    <label class="curto"><span data-t="fAno"></span><input id="fAno" type="number" min="1888" max="2100"></label>
+    <label><span data-t="fFotografia"></span><input id="fFotografia" maxlength="80"></label>
+    <label class="largo"><span data-t="fTags"></span><input id="fTags" maxlength="200" data-t-placeholder="fTagsDica"></label>
+    <div class="largo botoes"><button class="primario" type="submit" data-t="guardar"></button><button type="button" id="cancelar" data-t="cancelar"></button></div>
+  </form>
+
+  <p class="vazio" id="vazio" data-t="vazio" hidden></p>
+  <section id="filmes" class="filmes"></section>
+
+  <section id="soltos" hidden>
+    <h2 data-t="semFilme"></h2>
+    <p class="sub" data-t="semFilmeDica"></p>
+    <div id="soltosLista" class="soltos"></div>
+  </section>
+</main>
+<script type="module" src="caderno.js"></script>
+</body>
+</html>

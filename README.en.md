@@ -15,6 +15,13 @@ Everything runs in the browser: the file never leaves your computer and there is
 
 Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
 
+## New in 2.2
+
+- Editing rhythm: average and median shot length, the longest shot and a chart with each shot's duration. The rhythm can be compared with other clips saved to the project.
+- Sound and silence: the clip's audio is read in the browser, silences show up in a strip under the timeline and each shot shows how much of it is silent.
+- Faces and shot size: a face detector (face-api with the Tiny Face Detector model, loaded only when you ask) estimates each shot's size from the largest face, from extreme close-up to wide.
+- Cinema notebook (`caderno.html`): the films you study, with the frames, palettes, rhythm, silence and shot sizes saved in the tools, plus notes. Exports to Markdown and prints.
+
 ## New in 2.0
 
 - **Color script.** The average color of each shot in the clip, at its length, exportable as PNG.

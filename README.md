@@ -19,6 +19,13 @@ Tudo roda no navegador: o arquivo não sai do computador e não existe servidor.
 
 Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
 
+## Novo na versão 2.2
+
+- Ritmo da montagem: duração média e mediana dos planos, o plano mais longo e um gráfico com a duração de cada um. Dá para comparar o ritmo com outros trechos salvos no projeto.
+- Som e silêncio: o áudio do trecho é lido no navegador, os silêncios aparecem numa faixa embaixo da linha do tempo e cada plano mostra quanto dele é silêncio.
+- Rostos e escala do plano: um detector de rostos (face-api, com o modelo Tiny Face Detector, carregado só quando você pede) estima a escala de cada plano pelo tamanho do maior rosto, do primeiríssimo plano ao plano geral.
+- Caderno de cinema (`caderno.html`): os filmes que você estuda, com os quadros, as paletas, o ritmo, o silêncio e as escalas salvos nas ferramentas, além de anotações. Exporta em Markdown e imprime.
+
 ## Novo na versão 2.0
 
 - **Color script.** A cor média de cada plano do trecho, na duração dele, com exportação em PNG.
