@@ -12,6 +12,15 @@ Everything runs in the browser: the file never leaves your computer and there is
 
 <img src="docs/print.png" alt="Analysis of a frame: 2.39:1 letterbox, subject on the left third, palette and light coming from the left" width="100%">
 
+
+Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
+
+## New in 2.0
+
+- **Color script.** The average color of each shot in the clip, at its length, exportable as PNG.
+- **Lumière project.** Saves the frame and the analysis (palette, light, aspect ratio, cuts and color script) to the project; the LUT Generator uses the frame as a reference.
+- **Synthetic benchmark.** On 400 frames generated with known values: aspect ratio, subject, key and background above 99%, light side 86% ([`eval/sintetico.md`](eval/sintetico.md), `npm run sintetico`). The benchmark exposed a background bug (67%), now fixed.
+
 ## Why I built it
 
 I study film cinematography on my own and wanted a quick way to analyze a shot: how much contrast it uses, where the light comes from, what the palette is. This is the first module of a bigger project that goes from studying references to previewing the scene in 3D.

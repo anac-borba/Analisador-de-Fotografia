@@ -16,6 +16,15 @@ Tudo roda no navegador: o arquivo não sai do computador e não existe servidor.
 
 <img src="docs/trecho.png" alt="Análise de um trecho: faixa de cores, três planos detectados e a ficha do plano escolhido" width="100%">
 
+
+Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
+
+## Novo na versão 2.0
+
+- **Color script.** A cor média de cada plano do trecho, na duração dele, com exportação em PNG.
+- **Projeto Lumière.** Salva o quadro e a análise (paleta, luz, proporção, cortes e color script) no projeto; o Gerador de LUT usa o quadro como referência.
+- **Medição sintética.** Em 400 quadros gerados com valores conhecidos: proporção de tela, sujeito, chave e fundo acima de 99%, lado da luz 86% ([`eval/sintetico.md`](eval/sintetico.md), `npm run sintetico`). A medição revelou um erro no fundo (67%), já corrigido.
+
 ## Por que fiz
 
 Estudo fotografia de cinema por conta própria e queria um jeito rápido de analisar um plano: quanto contraste ele usa, de onde vem a luz, qual é a paleta. Este é o primeiro módulo de um projeto maior, que vai do estudo de referências à pré-visualização da cena em 3D.
@@ -90,7 +99,9 @@ Os resultados entram aqui quando os primeiros 50 quadros estiverem rotulados.
 ## Rodar no computador
 
 ```bash
-npm run dev
+npm ci
+npm run build && python3 -m http.server 8000 -d site   # abre em http://localhost:8000
+npm test                                                # testes, tipos e teste de ponta a ponta no Chrome
 ```
 
 Abre em http://localhost:8000. Precisa do Python 3, só para servir os arquivos.
@@ -98,19 +109,19 @@ Abre em http://localhost:8000. Precisa do Python 3, só para servir os arquivos.
 ## Estrutura
 
 ```
-index.html     tela, leitura do arquivo e do vídeo
-analise.js     cálculos, sem dependências (usado pela tela e pelos testes)
-rotular.html   página para rotular quadros e medir o acerto
-avaliacao.js   comparação entre rótulos e análise
-eval/          rótulos exportados e script de medição
-tests/         testes com imagens sintéticas
+index.html        tela
+src/app.ts        leitura do arquivo e do vídeo, color script e projeto
+src/analise.ts    cálculos, sem dependências (usado pela tela e pelos testes)
+src/avaliacao.ts  comparação entre rótulos e análise
+rotular.html      página para rotular quadros e medir o acerto
+eval/             medição sintética e script para rótulos reais
+tests/            testes com imagens sintéticas e teste de ponta a ponta
 ```
 
 ## Próximos passos
 
 1. Estimar o tipo de plano (detecção de rosto e corpo) e a lente aproximada.
 2. Testar com quadros reais rotulados à mão e publicar o acerto de cada medida.
-3. Botão "recriar este plano", que leva a análise para a pré-visualização 3D.
 
 ## Licença
 
