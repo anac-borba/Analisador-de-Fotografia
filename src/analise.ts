@@ -1,14 +1,7 @@
-'use strict';
-(function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.Analise = api;
-})(typeof self !== 'undefined' ? self : this, () => {
-/* ---------- Cor ---------- */
 const LIN = new Float32Array(256);
 for (let i = 0; i < 256; i++) { const c = i / 255; LIN[i] = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }
 const fLab = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-function lab(r, g, b) {
+export function lab(r, g, b) {
   const R = LIN[r], G = LIN[g], B = LIN[b];
   const x = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047, y = 0.2126 * R + 0.7152 * G + 0.0722 * B, z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883;
   const fx = fLab(x), fy = fLab(y), fz = fLab(z);
@@ -16,7 +9,7 @@ function lab(r, g, b) {
 }
 const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
 
-function boxBlur(src, w, h, r) {
+export function boxBlur(src, w, h, r) {
   const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
   for (let y = 0; y < h; y++) { let s = 0; const o = y * w;
     for (let x = -r; x <= r; x++) s += src[o + Math.min(w - 1, Math.max(0, x))];
@@ -27,9 +20,8 @@ function boxBlur(src, w, h, r) {
   return out;
 }
 
-/* ---------- Análise de um quadro ---------- */
 const RATIOS = [1.33, 1.37, 1.43, 1.5, 1.66, 1.78, 1.85, 2, 2.2, 2.35, 2.39, 2.76];
-function analyzePixels(px, W, H, srcW, srcH) {
+export function analyzePixels(px, W, H, srcW, srcH) {
   const Y = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) Y[i] = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
 
@@ -59,7 +51,7 @@ function analyzePixels(px, W, H, srcW, srcH) {
   }
   mL /= N; mA /= N; mB /= N;
 
-  const hist = new Array(48).fill(0); const sortedY = [];
+  const hist: number[] = new Array(48).fill(0); const sortedY: number[] = [];
   for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) { const v = Y[(y + top) * W + x + lef]; hist[Math.min(47, Math.floor(v * 48))]++; sortedY.push(v); }
   sortedY.sort((a, b) => a - b);
   const pct = (arr, p) => arr[Math.min(arr.length - 1, Math.floor(p * arr.length))];
@@ -69,7 +61,7 @@ function analyzePixels(px, W, H, srcW, srcH) {
   const crushed = sortedY.filter((v) => v < 0.02).length / N, clipped = sortedY.filter((v) => v > 0.98).length / N;
   const key = med < 0.28 ? 'Chave baixa' : med > 0.6 ? 'Chave alta' : 'Chave média';
 
-  const step = Math.max(1, Math.floor(N / 5000)), S = [];
+  const step = Math.max(1, Math.floor(N / 5000)), S: number[] = [];
   for (let j = 0; j < N; j += step) S.push(j);
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const d2 = (j, c) => (L[j] - c[0]) ** 2 + (A[j] - c[1]) ** 2 + (B[j] - c[2]) ** 2;
@@ -91,7 +83,7 @@ function analyzePixels(px, W, H, srcW, srcH) {
 
   let tr = 0, tg = 0, tb = 0, ta = 0, tbb = 0, tn = 0;
   for (let j = 0; j < N; j += step) if (L[j] > 25 && L[j] < 85) { const x = j % aw, y = (j / aw) | 0, i = ((y + top) * W + x + lef) * 4; tr += LIN[px[i]]; tg += LIN[px[i + 1]]; tb += LIN[px[i + 2]]; ta += A[j]; tbb += B[j]; tn++; }
-  let cct = null, warm = 'neutro';
+  let cct: number | null = null, warm = 'neutro';
   if (tn > 50) {
     tr /= tn; tg /= tn; tb /= tn; ta /= tn; tbb /= tn;
     const X = 0.4124 * tr + 0.3576 * tg + 0.1805 * tb, Yy = 0.2126 * tr + 0.7152 * tg + 0.0722 * tb, Z = 0.0193 * tr + 0.1192 * tg + 0.9505 * tb, sum = X + Yy + Z;
@@ -107,11 +99,11 @@ function analyzePixels(px, W, H, srcW, srcH) {
     sal[j] = Math.sqrt(0.5 * (Ls[j] - Ll[j]) ** 2 + (As[j] - Al[j]) ** 2 + (Bs[j] - Bl[j]) ** 2) * (0.75 + 0.25 * (1 - 2 * (dx * dx + dy * dy))); }
   sal = boxBlur(sal, aw, ah, r1);
   const thr = Array.from(sal).sort((a, b) => a - b)[Math.floor(N * 0.86)];
-  const seen = new Uint8Array(N), comps = [];
+  const seen = new Uint8Array(N), comps: any[] = [];
   for (let s0 = 0; s0 < N; s0++) {
     if (seen[s0] || sal[s0] < thr) continue;
     const q = [s0]; seen[s0] = 1; let sum = 0, x0 = aw, x1 = 0, y0 = ah, y1 = 0, n = 0, sx = 0, sy = 0;
-    while (q.length) { const j = q.pop(), x = j % aw, y = (j / aw) | 0; sum += sal[j]; n++; sx += x * sal[j]; sy += y * sal[j];
+    while (q.length) { const j = q.pop()!, x = j % aw, y = (j / aw) | 0; sum += sal[j]; n++; sx += x * sal[j]; sy += y * sal[j];
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       for (const k of [j - 1, j + 1, j - aw, j + aw]) if (k >= 0 && k < N && !seen[k] && sal[k] >= thr && Math.abs((k % aw) - x) <= 1) { seen[k] = 1; q.push(k); } }
     comps.push({ sum, x0, x1, y0, y1, sx, sy });
@@ -127,7 +119,7 @@ function analyzePixels(px, W, H, srcW, srcH) {
           best.x0 = Math.min(best.x0, o.x0); best.x1 = Math.max(best.x1, o.x1); best.y0 = Math.min(best.y0, o.y0); best.y1 = Math.max(best.y1, o.y1); } } }
     best.cx = best.sx / best.sum / aw; best.cy = best.sy / best.sum / ah;
   }
-  let subj = null;
+  let subj: any = null;
   if (best) { const area = (best.x1 - best.x0 + 1) * (best.y1 - best.y0 + 1) / N; if (area > 0.004 && area < 0.7) subj = best; }
 
   const ccx = subj ? subj.cx : 0.5, ccy = subj ? subj.cy : 0.5;
@@ -154,6 +146,12 @@ function analyzePixels(px, W, H, srcW, srcH) {
   let le = 0, ri = 0, to = 0, bo = 0, nl = 0, nr = 0, nt = 0, nb = 0, inS = 0, nin = 0;
   for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { if (!mask[(y - by0) * bw + x - bx0]) continue; const v = Lum[y * aw + x]; if (x < mid) { le += v; nl++; } else { ri += v; nr++; } if (y < midy) { to += v; nt++; } else { bo += v; nb++; } inS += v; nin++; }
   le /= nl || 1; ri /= nr || 1; to /= nt || 1; bo /= nb || 1; inS /= nin || 1;
+  if (subj) {
+    let soma = 0, n = 0;
+    const qx = Math.round(bw * 0.25), qy = Math.round((by1 - by0 + 1) * 0.25);
+    for (let y = by0 + qy; y <= by1 - qy; y++) for (let x = bx0 + qx; x <= bx1 - qx; x++) { soma += Lum[y * aw + x]; n++; }
+    if (n) inS = soma / n;
+  }
   const dx = (le - ri) / (le + ri + 1e-6), dy = (to - bo) / (to + bo + 1e-6);
   const ratioL = Math.max(le, ri) / Math.max(1e-4, Math.min(le, ri));
   let dir;
@@ -165,7 +163,7 @@ function analyzePixels(px, W, H, srcW, srcH) {
     comp, compS, key, med, stops, crushed, clipped, hist, palette, cct, warm, dir, dx, dy, ratioL: subj ? ratioL : null, bg };
 }
 
-function detectCuts(diffs, times, dur, pix) {
+export function detectCuts(diffs, times, dur, pix) {
   const cuts = [0];
   for (let k = 1; k < diffs.length; k++) {
     const win = diffs.slice(Math.max(1, k - 8), k).concat(diffs.slice(k + 1, k + 9));
@@ -181,17 +179,14 @@ function detectCuts(diffs, times, dur, pix) {
   return cuts.map((k, i) => ({ k, start: times[k], end: i + 1 < cuts.length ? times[cuts[i + 1]] : dur }));
 }
 
-function histDiff(a, b, total) {
+export function histDiff(a, b, total) {
   let d = 0;
   for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]);
   return d / total / 2;
 }
 
-function pixDiff(a, b) {
+export function pixDiff(a, b) {
   let d = 0;
   for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
   return d / (a.length / 4 * 3) / 255;
 }
-
-  return { analyzePixels, detectCuts, histDiff, pixDiff, lab, boxBlur };
-});

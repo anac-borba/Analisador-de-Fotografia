@@ -1,13 +1,7 @@
-'use strict';
-(function (root, factory) {
-  const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.Avaliacao = api;
-})(typeof self !== 'undefined' ? self : this, () => {
-const FORMATOS = [['1,33 a 1,37', [1.33, 1.37]], ['1,43 a 1,50', [1.43, 1.5]], ['1,66', [1.66]], ['1,78', [1.78]], ['1,85', [1.85]], ['2,00', [2]], ['2,20', [2.2]], ['2,35 a 2,39', [2.35, 2.39]], ['2,76', [2.76]]];
+export const FORMATOS: [string, number[]][] = [['1,33 a 1,37', [1.33, 1.37]], ['1,43 a 1,50', [1.43, 1.5]], ['1,66', [1.66]], ['1,78', [1.78]], ['1,85', [1.85]], ['2,00', [2]], ['2,20', [2.2]], ['2,35 a 2,39', [2.35, 2.39]], ['2,76', [2.76]]];
 const formato = (near) => (FORMATOS.find((f) => f[1].includes(near)) || ['outro'])[0];
 
-const MEDIDAS = [
+export const MEDIDAS = [
   { id: 'formato', nome: 'Proporção de tela' },
   { id: 'sujeito', nome: 'Sujeito' },
   { id: 'lado', nome: 'Luz: lado' },
@@ -17,7 +11,7 @@ const MEDIDAS = [
   { id: 'tom', nome: 'Tom' }
 ];
 
-function resposta(r) {
+export function resposta(r) {
   const s = r.subj, a = r.act;
   return {
     formato: formato(r.near),
@@ -30,33 +24,33 @@ function resposta(r) {
   };
 }
 
-function acertou(id, rotulo, pred) {
+export function acertou(id, rotulo, pred) {
   if (id !== 'sujeito') return rotulo === pred;
   if (rotulo === 'nenhum' || !pred) return rotulo === 'nenhum' && !pred;
   const dentro = rotulo.x >= pred.x && rotulo.x <= pred.x + pred.w && rotulo.y >= pred.y && rotulo.y <= pred.y + pred.h;
   return dentro && Math.abs(pred.x + pred.w / 2 - rotulo.x) <= 0.2;
 }
 
-function intervalo(ok, n) {
+export function intervalo(ok, n) {
   if (!n) return [0, 0];
   const z = 1.96, p = ok / n, d = 1 + z * z / n, c = p + z * z / (2 * n), m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
   return [Math.max(0, (c - m) / d), Math.min(1, (c + m) / d)];
 }
 
-function grupo(filme) {
+export function grupo(filme) {
   let h = 2166136261;
   for (const c of String(filme).trim().toLowerCase()) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
   h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
   return (h >>> 0) % 5 < 2 ? 'teste' : 'ajuste';
 }
 
-function medir(itens) {
+export function medir(itens) {
   return MEDIDAS.map((m) => {
     const us = itens.filter((i) => i.pred && i.rotulo && i.rotulo[m.id] != null);
     const ok = us.filter((i) => acertou(m.id, i.rotulo[m.id], i.pred[m.id])).length;
     let base = null; const confusao = {};
     if (m.id !== 'sujeito') {
-      const cont = {};
+      const cont: Record<string, number> = {};
       us.forEach((i) => { const r = i.rotulo[m.id], p = i.pred[m.id]; cont[r] = (cont[r] || 0) + 1; (confusao[r] = confusao[r] || {})[p] = (confusao[r][p] || 0) + 1; });
       base = us.length ? Math.max(...Object.values(cont)) / us.length : null;
     }
@@ -64,11 +58,8 @@ function medir(itens) {
   });
 }
 
-const pc = (v) => (v == null ? '-' : Math.round(v * 100) + '%');
-function tabela(itens) {
+export const pc = (v) => (v == null ? '-' : Math.round(v * 100) + '%');
+export function tabela(itens) {
   const linhas = medir(itens).map((m) => `| ${m.nome} | ${m.n} | ${m.n ? '**' + pc(m.acerto) + '**' : '-'} | ${m.n ? pc(m.faixa[0]) + ' a ' + pc(m.faixa[1]) : '-'} | ${pc(m.base)} |`);
   return ['| Medida | Quadros | Acerto | Faixa provável (95%) | Chutar sempre o mais comum |', '|---|---|---|---|---|', ...linhas].join('\n');
 }
-
-return { FORMATOS, MEDIDAS, resposta, acertou, intervalo, grupo, medir, tabela, pc };
-});

@@ -1,7 +1,6 @@
-'use strict';
-const fs = require('node:fs'), path = require('node:path');
-const { grupo, tabela } = require('../avaliacao.js');
-const arq = process.argv[2] || path.join(__dirname, 'rotulos.json');
+import fs from 'node:fs';
+import { grupo, tabela } from '../src/avaliacao.ts';
+const arq = process.argv[2] || new URL('./rotulos.json', import.meta.url).pathname;
 if (!fs.existsSync(arq)) { console.error('Ainda não há rótulos. Rotule os quadros em rotular.html, exporte e salve em eval/rotulos.json.'); process.exit(1); }
 const { quadros } = JSON.parse(fs.readFileSync(arq, 'utf8'));
 for (const g of ['teste', 'ajuste']) {

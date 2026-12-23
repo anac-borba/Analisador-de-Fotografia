@@ -1,7 +1,7 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { analyzePixels, detectCuts, histDiff, pixDiff } = require('../analise.js');
-const { image, inside } = require('./helpers.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzePixels, detectCuts, histDiff, pixDiff } from '../src/analise.ts';
+import { image, inside } from './helpers.ts';
 
 const W = 320, H = 180;
 const run = (paint, w = W, h = H) => analyzePixels(image(w, h, paint), w, h, w * 4, h * 4);

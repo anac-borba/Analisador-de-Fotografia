@@ -2,6 +2,15 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.0.0 — 2026-12-23
+
+- Color script: a cor média de cada plano do trecho, na duração dele, com exportação em PNG.
+- Salva o quadro e a análise (paleta, luz, proporção, cortes e color script) no projeto Lumière; o Gerador de LUT usa o quadro como referência.
+- Medição num conjunto sintético de 400 quadros com valores conhecidos (`npm run sintetico`).
+- Correção: o fundo era classificado como "mais claro" quando o sujeito tinha brilho parecido com o fundo (acerto de 67% para 100% no conjunto sintético).
+- Interface em português e inglês, modo claro e escuro, funciona offline.
+- Código em TypeScript; teste de ponta a ponta com um vídeo de três planos.
+
 ## Ainda não lançado
 
 - Cortes entre planos escuros agora são detectados: além do histograma de cor, o analisador compara pixel a pixel. Em dois trechos conferidos com o PySceneDetect, foi de 17 para 26 dos 26 cortes secos.

@@ -1,0 +1,78 @@
+import type { Dicionario, Idioma } from '../lumiere-ui/ui';
+
+export const TEXTOS: Dicionario = {
+  enviar: { pt: 'Enviar print ou vídeo', en: 'Upload a still or video' },
+  copiar: { pt: 'Copiar ficha', en: 'Copy summary' },
+  salvarProjeto: { pt: 'Salvar no projeto', en: 'Save to project' },
+  semPlano: { pt: 'Sem plano', en: 'No shot' },
+  'tipo-exemplo': { pt: 'exemplo', en: 'example' },
+  'tipo-print': { pt: 'print', en: 'still' },
+  'tipo-trecho': { pt: 'trecho', en: 'clip' },
+  quadroExemplo: { pt: 'Quadro de exemplo', en: 'Sample frame' },
+  notaExemplo: { pt: 'Quadro de exemplo desenhado no navegador. Arraste um print ou um vídeo curto para cima dele.', en: 'Sample frame drawn in the browser. Drop a still or a short video on it.' },
+  notaLocal: { pt: 'Análise feita no seu navegador. O arquivo não sai do computador.', en: 'Analyzed in your browser. The file never leaves your computer.' },
+  notaPlano: { pt: 'Plano {n} de {total}, quadro do meio ({t}). Clique em outro plano para analisar.', en: 'Shot {n} of {total}, middle frame ({t}). Click another shot to analyze it.' },
+  erroImagem: { pt: 'Não consegui abrir essa imagem. Tente JPG, PNG ou WebP.', en: "Couldn't open that image. Try JPG, PNG or WebP." },
+  erroVideo: { pt: 'Não consegui abrir esse vídeo. Tente MP4 (H.264) ou WebM.', en: "Couldn't open that video. Try MP4 (H.264) or WebM." },
+  envieArquivo: { pt: 'Envie uma imagem ou um vídeo.', en: 'Send an image or a video.' },
+  lendoVideo: { pt: 'Lendo o vídeo…', en: 'Reading the video…' },
+  tresMinutos: { pt: 'analisando os 3 primeiros minutos', en: 'analyzing the first 3 minutes' },
+  lendo: { pt: 'lendo quadros · {p}%', en: 'reading frames · {p}%' },
+  planos: { pt: '{n} planos · duração média {m} s', en: '{n} shots · average length {m} s' },
+  plano: { pt: 'Plano {n}', en: 'Shot {n}' },
+  roteiro: { pt: 'Color script: a cor de cada plano, na duração dele', en: 'Color script: each shot’s color, at its length' },
+  baixarRoteiro: { pt: 'Baixar color script (.png)', en: 'Download color script (.png)' },
+  solte: { pt: 'Solte para analisar', en: 'Drop to analyze' },
+  proporcao: { pt: 'Proporção de tela', en: 'Aspect ratio' },
+  composicao: { pt: 'Composição', en: 'Composition' },
+  exposicao: { pt: 'Exposição', en: 'Exposure' },
+  paleta: { pt: 'Paleta dominante', en: 'Dominant palette' },
+  luz: { pt: 'Luz', en: 'Light' },
+  direcao: { pt: 'Direção', en: 'Direction' },
+  razao: { pt: 'Razão no sujeito', en: 'Ratio on subject' },
+  faixa: { pt: 'Faixa usada', en: 'Range used' },
+  fundo: { pt: 'Fundo', en: 'Background' },
+  histograma: { pt: 'Histograma de luminância', en: 'Luminance histogram' },
+  sombra: { pt: 'sombra', en: 'shadow' },
+  luzAlta: { pt: 'luz', en: 'light' },
+  camera: { pt: 'câmera', en: 'camera' },
+  principal: { pt: 'principal', en: 'key' },
+  notaLuz: { pt: 'Tudo é estimado a partir dos pixels do quadro. A razão de luz compara os dois lados do sujeito detectado.', en: 'Everything is estimated from the frame’s pixels. The light ratio compares both sides of the detected subject.' },
+  sujeito: { pt: 'Sujeito', en: 'Subject' },
+  barras: { pt: 'barras pretas detectadas · arquivo {p}:1', en: 'black bars detected · file {p}:1' },
+  semBarras: { pt: 'sem barras · {w}×{h}', en: 'no bars · {w}×{h}' },
+  mediana: { pt: 'mediana {m}% · {s} stops usados', en: 'median {m}% · {s} stops used' },
+  corMedia: { pt: 'cor média ≈ {k} K', en: 'average color ≈ {k} K' },
+  tom: { pt: 'tom {t}', en: '{t} tone' },
+  cortados: { pt: '{p}% preto · {e}% estourado', en: '{p}% crushed · {e}% clipped' },
+  fichaProporcao: { pt: 'Proporção', en: 'Aspect ratio' },
+  fichaComposicao: { pt: 'Composição', en: 'Composition' },
+  fichaExposicao: { pt: 'Exposição', en: 'Exposure' },
+  fichaLuz: { pt: 'Luz', en: 'Light' },
+  fichaPaleta: { pt: 'Paleta', en: 'Palette' },
+  fichaTom: { pt: 'Tom', en: 'Tone' },
+  copiado: { pt: 'Ficha copiada.', en: 'Summary copied.' },
+  naoCopiou: { pt: 'Não deu para copiar.', en: "Couldn't copy." },
+  salvo: { pt: 'Quadro e análise salvos no projeto. O Gerador de LUT já pode usar este quadro como referência.', en: 'Frame and analysis saved to the project. The LUT Generator can now use this frame as a reference.' },
+  noProjeto: { pt: 'No projeto', en: 'In the project' },
+};
+
+const EN: [RegExp, string][] = [
+  [/^Sem sujeito claro$/, 'No clear subject'], [/^atenção espalhada pelo quadro$/, 'attention spread across the frame'],
+  [/^Regra dos terços$/, 'Rule of thirds'], [/^Centralizada$/, 'Centered'], [/^Livre$/, 'Free'],
+  [/^sujeito no centro$/, 'subject in the center'],
+  [/^sujeito à (esquerda|direita), espaço livre à (esquerda|direita)$/, 'subject on the $1, lead room on the $2'],
+  [/^à (esquerda|direita)$/, 'on the $1'], [/^no centro$/, 'in the center'],
+  [/^Chave alta$/, 'High key'], [/^Chave baixa$/, 'Low key'], [/^Chave média$/, 'Mid key'],
+  [/^Frontal ou uniforme$/, 'Frontal or even'],
+  [/^De (cima|baixo), à (esquerda|direita)$/, 'From $1, $2'], [/^De (cima|baixo)$/, 'From $1'], [/^Da (esquerda|direita)$/, 'From the $1'],
+  [/^mais claro \(contraluz\)$/, 'brighter (backlight)'], [/^mais escuro que o sujeito$/, 'darker than the subject'], [/^parecido com o sujeito$/, 'similar to the subject'],
+  [/^quente$/, 'warm'], [/^frio$/, 'cool'], [/^neutro$/, 'neutral'],
+];
+const PALAVRAS: Record<string, string> = { esquerda: 'left', direita: 'right', cima: 'above', baixo: 'below' };
+
+export function traduzirAnalise(s: string, idioma: Idioma): string {
+  if (idioma === 'pt' || !s) return s;
+  for (const [re, en] of EN) if (re.test(s)) return s.replace(re, en).replace(/\b(esquerda|direita|cima|baixo)\b/g, (p) => PALAVRAS[p]);
+  return s;
+}
