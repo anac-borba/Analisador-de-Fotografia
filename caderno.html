@@ -25,16 +25,20 @@
     </div>
   </header>
 
+  <nav class="abas" role="tablist"><button role="tab" data-aba="filmes" aria-selected="true" data-t="abaFilmes"></button><button role="tab" data-aba="comparar" aria-selected="false" data-t="abaComparar"></button><button role="tab" data-aba="sugestoes" aria-selected="false" data-t="abaSugestoes"></button></nav>
+
   <form id="form" hidden>
     <input type="hidden" id="fId">
     <label><span data-t="fTitulo"></span><input id="fTitulo" required maxlength="120"></label>
     <label><span data-t="fDiretor"></span><input id="fDiretor" maxlength="80"></label>
     <label class="curto"><span data-t="fAno"></span><input id="fAno" type="number" min="1888" max="2100"></label>
     <label><span data-t="fFotografia"></span><input id="fFotografia" maxlength="80"></label>
+    <label><span data-t="fPais"></span><select id="fPais"></select></label>
     <label class="largo"><span data-t="fTags"></span><input id="fTags" maxlength="200" data-t-placeholder="fTagsDica"></label>
     <div class="largo botoes"><button class="primario" type="submit" data-t="guardar"></button><button type="button" id="cancelar" data-t="cancelar"></button></div>
   </form>
 
+  <div data-painel="filmes">
   <p class="vazio" id="vazio" data-t="vazio" hidden></p>
   <section id="filmes" class="filmes"></section>
 
@@ -43,6 +47,19 @@
     <p class="sub" data-t="semFilmeDica"></p>
     <div id="soltosLista" class="soltos"></div>
   </section>
+  </div>
+
+  <div data-painel="comparar" hidden>
+    <div class="filtros"><label><span data-t="agruparPor"></span><select id="agrupar"><option value="fotografia" data-t="porFotografia"></option><option value="pais" data-t="porPais"></option><option value="decada" data-t="porDecada"></option><option value="diretor" data-t="porDiretor"></option></select></label></div>
+    <p class="sub" data-t="compararDica"></p>
+    <section id="grupos" class="grupos"></section>
+  </div>
+
+  <div data-painel="sugestoes" hidden>
+    <div class="filtros"><label><span data-t="fPais"></span><select id="sPais"></select></label><label><span data-t="decada"></span><select id="sDecada"></select></label></div>
+    <p class="sub" data-t="sugestoesDica"></p>
+    <ul id="sugestoes" class="sugestoes"></ul>
+  </div>
 </main>
 <script type="module" src="caderno.js"></script>
 </body>

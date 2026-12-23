@@ -2,6 +2,11 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.3.0 — 2026-12-23
+
+- Falsa cor, zonas e estatísticas de exposição.
+- Caderno: comparação por fotógrafo, país, década e direção; sugestões de filmes.
+
 ## 2.2.0 — 2026-12-23
 
 - Ritmo da montagem e comparação entre trechos.

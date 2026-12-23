@@ -1,6 +1,6 @@
 {
   "name": "analisador-de-fotografia",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "type": "module",
   "description": "Analisa a fotografia de quadros e trechos de filme no navegador.",

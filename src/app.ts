@@ -1,4 +1,4 @@
-import { addToProject, novoId, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
+import { addToProject, novoId, exposureStats, falseColor, zone, luma, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
 import { carregarDetector, escalaDoQuadro, distribuicao, ESCALAS, CORES_ESCALA, type Escala, type Rosto } from './escala';
 import { iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
 import { analyzePixels, detectCuts, histDiff, pixDiff } from './analise';
@@ -68,7 +68,36 @@ function mostrar(r: Analise) {
   ($('salvar') as HTMLButtonElement).disabled = false;
 }
 
-const analisarVisor = () => mostrar(analisar(view.width, view.height));
+let expoAtual: ReturnType<typeof exposureStats> | null = null;
+const ROMANOS = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+function analisarExposicao() {
+  const r = ultima, g = view.getContext('2d')!;
+  const x = r ? Math.round(r.act.x * view.width) : 0, y = r ? Math.round(r.act.y * view.height) : 0;
+  const w = r ? Math.max(1, Math.round(r.act.w * view.width)) : view.width, h = r ? Math.max(1, Math.round(r.act.h * view.height)) : view.height;
+  expoAtual = exposureStats(g.getImageData(x, y, w, h).data, 3);
+  const max = Math.max(...expoAtual.zonas, 0.001);
+  $('zonasBarras').innerHTML = expoAtual.zonas.map((z, i) => `<i data-z="${ROMANOS[i]}" style="height:${(z / max) * 100}%;opacity:${0.35 + (i / 10) * 0.65}"></i>`).join('');
+  $('zonasTexto').textContent = t('zonasResumo', { c: Math.round(expoAtual.contraste * 100), b: fmt(expoAtual.cortadoBaixo * 100, 1), a: fmt(expoAtual.cortadoAlto * 100, 1) });
+  desenharExposicao();
+}
+
+function desenharExposicao() {
+  const modo = $<HTMLSelectElement>('verExpo').value, c = $<HTMLCanvasElement>('expo');
+  c.hidden = !modo;
+  if (!modo) return;
+  c.width = view.width; c.height = view.height;
+  const src = view.getContext('2d')!.getImageData(0, 0, view.width, view.height), d = src.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const y = luma(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
+    if (modo === 'zonas') { const v = (zone(y) / 10) * 255; d[i] = d[i + 1] = d[i + 2] = v; continue; }
+    const f = falseColor(y);
+    if (f.cor[0] + f.cor[1] + f.cor[2] === 0) { const v = y * 230; d[i] = d[i + 1] = d[i + 2] = v; } else { d[i] = f.cor[0]; d[i + 1] = f.cor[1]; d[i + 2] = f.cor[2]; }
+  }
+  c.getContext('2d')!.putImageData(src, 0, 0);
+}
+
+const analisarVisor = () => { mostrar(analisar(view.width, view.height)); analisarExposicao(); };
 
 function atualizarTitulo() {
   $('eyebrow').textContent = `${t('titulo-ferramenta')} · ${t('tipo-' + tipo)}`;
@@ -368,6 +397,7 @@ $('salvar').addEventListener('click', () => {
     luz: r.dir,
     cortes: planos.length ? planos.map((x) => +x.start.toFixed(2)) : undefined,
     faixaDeCor: planos.length ? planos.map((x) => x.cor!) : undefined,
+    exposicao: expoAtual ? { media: +expoAtual.media.toFixed(3), contraste: +expoAtual.contraste.toFixed(3), zonas: expoAtual.zonas.map((z) => +z.toFixed(3)) } : undefined,
     ritmo: planos.length ? (({ planos: n, duracaoMedia, mediana }) => ({ planos: n, duracaoMedia, mediana }))(ritmoAtual()) : undefined,
     silencio: audio ? +audio.fracaoDeSilencio.toFixed(3) : undefined,
     escalas: planos.some((x) => x.escala) ? distribuicao(planos.map((x) => ({ duracao: x.end - x.start, escala: x.escala }))) : undefined,
@@ -377,6 +407,7 @@ $('salvar').addEventListener('click', () => {
 });
 
 $('compararCom').addEventListener('change', compararRitmo);
+$('verExpo').addEventListener('change', desenharExposicao);
 $('detectar').addEventListener('click', async () => {
   const d = await detector(); if (!d) return;
   mostrarRostos(await d.detectar(quadroParaDeteccao()));

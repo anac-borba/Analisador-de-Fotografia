@@ -15,6 +15,12 @@ Everything runs in the browser: the file never leaves your computer and there is
 
 Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
 
+## New in 2.3
+
+- False color and Ansel Adams zones over the frame, with the zone histogram, contrast and the share of crushed blacks and clipped whites.
+- In the Notebook, comparison by cinematographer, country, decade or director, with each group's palette, rhythm, silence, contrast, zones and shot sizes.
+- Suggestions of films known for their cinematography, from many countries and eras, to start comparing.
+
 ## New in 2.2
 
 - Editing rhythm: average and median shot length, the longest shot and a chart with each shot's duration. The rhythm can be compared with other clips saved to the project.

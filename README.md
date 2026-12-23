@@ -19,6 +19,12 @@ Tudo roda no navegador: o arquivo não sai do computador e não existe servidor.
 
 Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
 
+## Novo na versão 2.3
+
+- Falsa cor e zonas de Ansel Adams sobre o quadro, com o histograma das zonas, o contraste e a porcentagem de pretos cortados e brancos estourados.
+- No Caderno, comparação por direção de fotografia, país, década ou direção, com paleta, ritmo, silêncio, contraste, zonas e escalas de cada grupo.
+- Sugestões de filmes conhecidos pela fotografia, de vários países e épocas, para começar a comparação.
+
 ## Novo na versão 2.2
 
 - Ritmo da montagem: duração média e mediana dos planos, o plano mais longo e um gráfico com a duração de cada um. Dá para comparar o ritmo com outros trechos salvos no projeto.

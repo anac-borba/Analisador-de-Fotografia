@@ -54,6 +54,7 @@
   <div class="col">
     <div id="stage">
       <canvas id="view" width="1280" height="720"></canvas>
+      <canvas id="expo" hidden></canvas>
       <div id="ov">
         <div class="l" style="top:0;bottom:0;left:33.333%;border-left:1px dashed"></div>
         <div class="l" style="top:0;bottom:0;left:66.666%;border-left:1px dashed"></div>
@@ -65,11 +66,13 @@
       <div id="drop" data-t="solte"></div>
     </div>
     <div class="note" id="srcnote"></div>
+    <div class="ver-expo"><label for="verExpo" data-t="ver"></label><select id="verExpo"><option value="" data-t="verImagem"></option><option value="falsaCor" data-t="verFalsaCor"></option><option value="zonas" data-t="verZonas"></option></select></div>
     <div class="grid3">
       <div class="card"><div class="k" data-t="proporcao"></div><div class="v mono" id="ar"></div><div class="s" id="ars"></div></div>
       <div class="card"><div class="k" data-t="composicao"></div><div class="v" id="comp"></div><div class="s" id="comps"></div></div>
       <div class="card"><div class="k" data-t="exposicao"></div><div class="v" id="key"></div><div class="s" id="keys"></div></div>
     </div>
+    <div class="card zonas"><div class="k" data-t="zonasTitulo"></div><div id="zonasBarras" aria-hidden="true"></div><div class="s" id="zonasTexto"></div></div>
     <div class="card rostos"><div><div class="k" data-t="escalaPlano"></div><div class="v" id="escala">—</div><div class="s" id="escalas2" data-t="escalaDica"></div></div><button class="pequeno" id="detectar" type="button" data-t="detectar"></button></div>
     <div class="card">
       <div class="k linha"><span data-t="paleta"></span><span id="temp"></span></div>

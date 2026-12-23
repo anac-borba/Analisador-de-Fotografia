@@ -40,6 +40,25 @@
 .solto{display:flex;flex-direction:column;gap:6px;font-size:12px}
 .solto img,.solto .sem-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--painel2)}
 .solto select{font:inherit;color:var(--texto);background:var(--painel2);border:1px solid var(--linha);border-radius:6px;padding:5px}
+
+.abas{display:flex;gap:4px;margin-bottom:22px;border-bottom:1px solid var(--linha)}
+.abas button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 14px;color:var(--suave);font:inherit;cursor:pointer}
+.abas button[aria-selected=true]{color:var(--texto);border-bottom-color:var(--acento)}
+[data-painel][hidden]{display:none}
+.filtros{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px}
+.filtros label,#form label{font-size:12px;color:var(--suave)}
+.filtros label{display:flex;flex-direction:column;gap:5px}
+.filtros select,#form select{font:inherit;font-size:14px;color:var(--texto);background:var(--painel2);border:1px solid var(--linha);border-radius:8px;padding:8px 10px}
+.grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;margin-top:18px}
+.grupo{background:var(--painel);border:1px solid var(--linha);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.grupo h3{font:400 26px/1.1 'Instrument Serif',Georgia,serif;font-style:italic;margin:0}
+.grupo .titulos{font-size:12px;color:var(--suave);margin:0}
+.mini-zonas{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;align-items:end;height:34px}
+.mini-zonas i{background:var(--acento);border-radius:2px 2px 0 0;min-height:1px}
+.sugestoes{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.sugestoes li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--painel)}
+.sugestoes b{font:400 19px 'Instrument Serif',Georgia,serif;font-style:italic;display:block}
+.sugestoes small{color:var(--suave);font-size:12px}
 @media (max-width:720px){.filmes{grid-template-columns:1fr}#form{grid-template-columns:1fr 1fr}.cab h1{font-size:38px}.numeros{grid-template-columns:repeat(2,1fr)}}
 @media print{.lm-topo,.acoes,#form,#soltos,.mini-acoes{display:none!important}body{background:#fff;color:#111}.filme{break-inside:avoid;border-color:#ccc;background:#fff}.filmes{grid-template-columns:1fr 1fr}}
 #form[hidden]{display:none}

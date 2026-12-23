@@ -1,6 +1,7 @@
 import { addToProject, novoId, type Projeto, type Filme } from 'cor-cinema';
 import { iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, type Dicionario } from '../lumiere-ui/ui';
 import { ESCALAS, CORES_ESCALA, type Escala } from './escala';
+import { PAISES, SUGESTOES, decada } from './catalogo';
 
 const TEXTOS: Dicionario = {
   titulo: { pt: 'Caderno de cinema', en: 'Cinema notebook' },
@@ -13,6 +14,30 @@ const TEXTOS: Dicionario = {
   fDiretor: { pt: 'Direção', en: 'Director' },
   fAno: { pt: 'Ano', en: 'Year' },
   fFotografia: { pt: 'Direção de fotografia', en: 'Cinematography' },
+  fPais: { pt: 'País', en: 'Country' },
+  semPais: { pt: '—', en: '—' },
+  decada: { pt: 'Década', en: 'Decade' },
+  todos: { pt: 'Todos', en: 'All' },
+  todas: { pt: 'Todas', en: 'All' },
+  anos: { pt: 'anos {d}', en: '{d}s' },
+  abaFilmes: { pt: 'Filmes', en: 'Films' },
+  abaComparar: { pt: 'Comparar', en: 'Compare' },
+  abaSugestoes: { pt: 'Sugestões', en: 'Suggestions' },
+  agruparPor: { pt: 'Agrupar por', en: 'Group by' },
+  porFotografia: { pt: 'Direção de fotografia', en: 'Cinematographer' },
+  porPais: { pt: 'País', en: 'Country' },
+  porDecada: { pt: 'Década', en: 'Decade' },
+  porDiretor: { pt: 'Direção', en: 'Director' },
+  compararDica: { pt: 'Os números juntam as análises salvas no Analisador para os filmes de cada grupo. Um grupo sem análises mostra só os filmes.', en: 'The numbers combine the analyses saved in the Analyzer for the films in each group. A group without analyses only lists the films.' },
+  semGrupo: { pt: 'Sem informação', en: 'Unknown' },
+  nenhumGrupo: { pt: 'Adicione filmes ao caderno para comparar.', en: 'Add films to the notebook to compare.' },
+  filmesN: { pt: '{n} filme(s)', en: '{n} film(s)' },
+  semAnalises: { pt: 'Ainda sem análises. Salve quadros ou trechos desses filmes no Analisador.', en: 'No analyses yet. Save frames or clips from these films in the Analyzer.' },
+  contraste: { pt: 'Contraste', en: 'Contrast' },
+  zonas: { pt: 'Zonas de exposição (0 a X)', en: 'Exposure zones (0 to X)' },
+  sugestoesDica: { pt: 'Filmes conhecidos pela fotografia, de vários países e épocas, para começar a comparação.', en: 'Films known for their cinematography, from many countries and eras, to start comparing.' },
+  adicionar: { pt: 'Adicionar', en: 'Add' },
+  noCaderno: { pt: 'No caderno', en: 'In notebook' },
   fTags: { pt: 'Etiquetas', en: 'Tags' },
   fTagsDica: { pt: 'separadas por vírgula: luz natural, rostos, memória', en: 'comma separated: natural light, faces, memory' },
   guardar: { pt: 'Guardar', en: 'Save' },
@@ -45,7 +70,7 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const fmt = (n: number, d = 1) => n.toLocaleString(idiomaAtual() === 'pt' ? 'pt-BR' : 'en-US', { maximumFractionDigits: d });
 
-iniciar({ ferramenta: 'caderno', titulo: { pt: 'Caderno de cinema', en: 'Cinema notebook' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => desenhar(obterProjeto()) });
+iniciar({ ferramenta: 'caderno', titulo: { pt: 'Caderno de cinema', en: 'Cinema notebook' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { preencherFiltros(); desenhar(obterProjeto()); } });
 
 function resumoDoFilme(p: Projeto, f: Filme) {
   const refs = p.referencias.filter((r) => r.filme === f.id);
@@ -59,12 +84,15 @@ function resumoDoFilme(p: Projeto, f: Filme) {
   const comEscala = analises.filter((a) => a.escalas);
   comEscala.forEach((a) => ESCALAS.forEach((e) => { escalas[e] += (a.escalas![e] ?? 0) / comEscala.length; }));
   const paleta = analises.flatMap((a) => (a.paleta ?? []).slice(0, 4));
-  return { refs, analises, asl, silencio, escalas: comEscala.length ? escalas : null, paleta };
+  const comExpo = analises.filter((a) => a.exposicao);
+  const contraste = comExpo.length ? comExpo.reduce((s, a) => s + a.exposicao!.contraste, 0) / comExpo.length : null;
+  const zonas = comExpo.length ? Array.from({ length: 11 }, (_, i) => comExpo.reduce((s, a) => s + (a.exposicao!.zonas[i] ?? 0), 0) / comExpo.length) : null;
+  return { refs, analises, asl, silencio, escalas: comEscala.length ? escalas : null, paleta, contraste, zonas, planos: totalPlanos };
 }
 
 function cartao(p: Projeto, f: Filme): string {
   const r = resumoDoFilme(p, f);
-  const linha = [f.diretor, f.ano, f.fotografia ? `${t('fot')} ${f.fotografia}` : ''].filter(Boolean).map((x) => esc(String(x))).join(' · ');
+  const linha = [f.diretor, f.ano, f.pais ? nomePais(f.pais) : '', f.fotografia ? `${t('fot')} ${f.fotografia}` : ''].filter(Boolean).map((x) => esc(String(x))).join(' · ');
   const quadros = r.refs.length
     ? `<div class="quadros">${r.refs.slice(0, 8).map((q) => `<figure><img src="${q.imagem}" alt="" loading="lazy"><figcaption>${esc(q.nome)}</figcaption></figure>`).join('')}</div>`
     : `<p class="dica">${t('semQuadros')}</p>`;
@@ -72,6 +100,7 @@ function cartao(p: Projeto, f: Filme): string {
   const numeros = [
     r.asl ? `<div><small>${t('ritmo')}</small><b>${fmt(r.asl)} s</b></div>` : '',
     r.silencio !== null ? `<div><small>${t('silencio')}</small><b>${Math.round(r.silencio * 100)}%</b></div>` : '',
+    r.contraste !== null ? `<div><small>${t('contraste')}</small><b>${Math.round(r.contraste * 100)}%</b></div>` : '',
     `<div><small>${t('quadros')}</small><b>${r.refs.length}</b></div>`,
     `<div><small>${t('analises')}</small><b>${r.analises.length}</b></div>`,
   ].join('');
@@ -88,7 +117,69 @@ function cartao(p: Projeto, f: Filme): string {
   </article>`;
 }
 
+const nomePais = (c: string) => PAISES[c]?.[idiomaAtual()] ?? c;
+
+function chaveDoGrupo(f: Filme, por: string): string {
+  if (por === 'pais') return f.pais ? nomePais(f.pais) : '';
+  if (por === 'decada') return decada(f.ano) ? t('anos', { d: decada(f.ano)! }) : '';
+  if (por === 'diretor') return f.diretor ?? '';
+  return f.fotografia ?? '';
+}
+
+function desenharGrupos(p: Projeto) {
+  const por = $<HTMLSelectElement>('agrupar').value;
+  const grupos = new Map<string, Filme[]>();
+  for (const f of p.filmes ?? []) { const k = chaveDoGrupo(f, por) || t('semGrupo'); grupos.set(k, [...(grupos.get(k) ?? []), f]); }
+  const ordem = [...grupos.keys()].sort((a, b) => (por === 'decada' ? a.localeCompare(b, undefined, { numeric: true }) : a.localeCompare(b)));
+  if (!ordem.length) { $('grupos').innerHTML = `<p class="vazio">${t('nenhumGrupo')}</p>`; return; }
+  $('grupos').innerHTML = ordem.map((k) => {
+    const filmes = grupos.get(k)!, rs = filmes.map((f) => resumoDoFilme(p, f));
+    const planos = rs.reduce((s, r) => s + r.planos, 0);
+    const asl = planos ? rs.reduce((s, r) => s + r.asl * r.planos, 0) / planos : 0;
+    const comSil = rs.filter((r) => r.silencio !== null), comCon = rs.filter((r) => r.contraste !== null), comZ = rs.filter((r) => r.zonas), comE = rs.filter((r) => r.escalas);
+    const paleta = rs.flatMap((r) => r.paleta.slice(0, 6));
+    const zonas = comZ.length ? Array.from({ length: 11 }, (_, i) => comZ.reduce((s, r) => s + r.zonas![i], 0) / comZ.length) : null;
+    const escalas = comE.length ? Object.fromEntries(ESCALAS.map((e) => [e, comE.reduce((s, r) => s + r.escalas![e], 0) / comE.length])) as Record<Escala, number> : null;
+    const temDados = asl || comSil.length || comCon.length || paleta.length || escalas;
+    const nums = [
+      asl ? `<div><small>${t('ritmo')}</small><b>${fmt(asl)} s</b></div>` : '',
+      comSil.length ? `<div><small>${t('silencio')}</small><b>${Math.round((comSil.reduce((s, r) => s + r.silencio!, 0) / comSil.length) * 100)}%</b></div>` : '',
+      comCon.length ? `<div><small>${t('contraste')}</small><b>${Math.round((comCon.reduce((s, r) => s + r.contraste!, 0) / comCon.length) * 100)}%</b></div>` : '',
+    ].join('');
+    const mz = zonas ? Math.max(...zonas, 0.001) : 1;
+    return `<article class="grupo"><h3>${esc(k)}</h3><p class="titulos">${t('filmesN', { n: filmes.length })}: ${filmes.map((f) => esc(f.titulo) + (f.ano ? ` (${f.ano})` : '')).join(', ')}</p>
+      ${paleta.length ? `<div class="paleta">${paleta.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>` : ''}
+      ${nums ? `<div class="numeros">${nums}</div>` : ''}
+      ${zonas ? `<div class="mini-zonas" title="${t('zonas')}">${zonas.map((z, i) => `<i style="height:${(z / mz) * 100}%;opacity:${0.35 + i * 0.065}"></i>`).join('')}</div>` : ''}
+      ${escalas ? `<div class="escalas">${ESCALAS.filter((e) => escalas[e] > 0.01).map((e) => `<div style="flex:${escalas[e]};background:${CORES_ESCALA[e]}" title="${t(`esc-${e}`)}"></div>`).join('')}</div>` : ''}
+      ${temDados ? '' : `<p class="dica">${t('semAnalises')}</p>`}</article>`;
+  }).join('');
+}
+
+function desenharSugestoes(p: Projeto) {
+  const fp = $<HTMLSelectElement>('sPais').value, fd = $<HTMLSelectElement>('sDecada').value;
+  const lingua = idiomaAtual();
+  const ja = new Set((p.filmes ?? []).map((f) => `${f.ano}|${f.diretor}`));
+  const lista = SUGESTOES.filter((s) => (!fp || s.pais === fp) && (!fd || String(decada(s.ano)) === fd));
+  $('sugestoes').innerHTML = lista.map((s) => {
+    const i = SUGESTOES.indexOf(s), tem = ja.has(`${s.ano}|${s.diretor}`) && (p.filmes ?? []).some((f) => f.titulo === s.pt || f.titulo === s.en);
+    return `<li><div><b>${esc(s[lingua])}</b><small>${esc(s.diretor)} · ${s.ano} · ${nomePais(s.pais)} · ${t('fot')} ${esc(s.fotografia)}</small></div><button class="pequeno" data-sugestao="${i}" ${tem ? 'disabled' : ''}>${tem ? t('noCaderno') : t('adicionar')}</button></li>`;
+  }).join('');
+}
+
+function preencherFiltros() {
+  const lingua = idiomaAtual();
+  const opcoesPais = (vazio: string) => `<option value="">${vazio}</option>` + Object.entries(PAISES).sort((a, b) => a[1][lingua].localeCompare(b[1][lingua])).map(([c, n]) => `<option value="${c}">${n[lingua]}</option>`).join('');
+  const fp = $<HTMLSelectElement>('fPais').value, sp = $<HTMLSelectElement>('sPais').value, sd = $<HTMLSelectElement>('sDecada').value;
+  $('fPais').innerHTML = opcoesPais(t('semPais'));
+  const paisesSug = [...new Set(SUGESTOES.map((s) => s.pais))];
+  $('sPais').innerHTML = `<option value="">${t('todos')}</option>` + paisesSug.map((c) => [c, nomePais(c)]).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
+  $('sDecada').innerHTML = `<option value="">${t('todas')}</option>` + [...new Set(SUGESTOES.map((s) => decada(s.ano)!))].sort().map((d) => `<option value="${d}">${t('anos', { d })}</option>`).join('');
+  $<HTMLSelectElement>('fPais').value = fp; $<HTMLSelectElement>('sPais').value = sp; $<HTMLSelectElement>('sDecada').value = sd;
+}
+
 function desenhar(p: Projeto) {
+  desenharGrupos(p); desenharSugestoes(p);
   const filmes = p.filmes ?? [];
   $('vazio').hidden = filmes.length > 0;
   const foco = document.activeElement as HTMLTextAreaElement | null;
@@ -117,6 +208,7 @@ function abrirForm(f?: Filme) {
   $<HTMLInputElement>('fDiretor').value = f?.diretor ?? '';
   $<HTMLInputElement>('fAno').value = f?.ano ? String(f.ano) : '';
   $<HTMLInputElement>('fFotografia').value = f?.fotografia ?? '';
+  $<HTMLSelectElement>('fPais').value = f?.pais ?? '';
   $<HTMLInputElement>('fTags').value = (f?.tags ?? []).join(', ');
   $<HTMLInputElement>('fTitulo').focus();
 }
@@ -132,6 +224,7 @@ $('form').addEventListener('submit', (e) => {
     diretor: $<HTMLInputElement>('fDiretor').value.trim() || undefined,
     ano: +$<HTMLInputElement>('fAno').value || undefined,
     fotografia: $<HTMLInputElement>('fFotografia').value.trim() || undefined,
+    pais: $<HTMLSelectElement>('fPais').value || undefined,
     tags: $<HTMLInputElement>('fTags').value.split(',').map((x) => x.trim()).filter(Boolean),
     criadoEm: new Date().toISOString(),
   };
@@ -147,7 +240,7 @@ $('exemplo').addEventListener('click', () => {
   const p = obterProjeto();
   if (p.filmes.some((f) => f.titulo === 'Morangos Silvestres' || f.titulo === 'Wild Strawberries')) return;
   atualizarProjeto(addToProject(p, 'filmes', {
-    id: novoId('filme'), titulo: idiomaAtual() === 'pt' ? 'Morangos Silvestres' : 'Wild Strawberries', diretor: 'Ingmar Bergman', ano: 1957, fotografia: 'Gunnar Fischer',
+    id: novoId('filme'), titulo: idiomaAtual() === 'pt' ? 'Morangos Silvestres' : 'Wild Strawberries', diretor: 'Ingmar Bergman', ano: 1957, fotografia: 'Gunnar Fischer', pais: 'SE',
     tags: idiomaAtual() === 'pt' ? ['memória', 'luz do verão', 'rostos', 'sonho'] : ['memory', 'summer light', 'faces', 'dream'],
     notas: '', criadoEm: new Date().toISOString(),
   }));
@@ -187,7 +280,7 @@ function markdown(p: Projeto): string {
   for (const f of p.filmes) {
     const r = resumoDoFilme(p, f);
     partes.push(`## ${f.titulo}${f.ano ? ` (${f.ano})` : ''}`, '');
-    const meta = [f.diretor && `${t('fDiretor')}: ${f.diretor}`, f.fotografia && `${t('fFotografia')}: ${f.fotografia}`, f.tags?.length && `${t('fTags')}: ${f.tags.join(', ')}`].filter(Boolean);
+    const meta = [f.diretor && `${t('fDiretor')}: ${f.diretor}`, f.pais && `${t('fPais')}: ${nomePais(f.pais)}`, f.fotografia && `${t('fFotografia')}: ${f.fotografia}`, f.tags?.length && `${t('fTags')}: ${f.tags.join(', ')}`].filter(Boolean);
     if (meta.length) partes.push(meta.map((m) => `- ${m}`).join('\n'), '');
     const num = [r.asl && `- ${t('ritmo')}: ${fmt(r.asl)} s`, r.silencio !== null && `- ${t('silencio')}: ${Math.round(r.silencio * 100)}%`, r.paleta.length && `- Paleta: ${r.paleta.join(' ')}`].filter(Boolean);
     if (num.length) partes.push(num.join('\n'), '');
@@ -198,9 +291,23 @@ function markdown(p: Projeto): string {
   return partes.join('\n');
 }
 
+document.querySelectorAll<HTMLButtonElement>('.abas button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll<HTMLButtonElement>('.abas button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  document.querySelectorAll<HTMLElement>('[data-painel]').forEach((p) => { p.hidden = p.dataset.painel !== b.dataset.aba; });
+}));
+$('agrupar').addEventListener('change', () => desenharGrupos(obterProjeto()));
+['sPais', 'sDecada'].forEach((id) => $(id).addEventListener('change', () => desenharSugestoes(obterProjeto())));
+$('sugestoes').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-sugestao]');
+  if (!b) return;
+  const s = SUGESTOES[+b.dataset.sugestao!];
+  atualizarProjeto(addToProject(obterProjeto(), 'filmes', { id: novoId('filme'), titulo: s[idiomaAtual()], diretor: s.diretor, ano: s.ano, pais: s.pais, fotografia: s.fotografia, tags: [], notas: '', criadoEm: new Date().toISOString() }));
+});
+
 $('baixarMd').addEventListener('click', () => baixar(new Blob([markdown(obterProjeto())], { type: 'text/markdown' }), 'caderno-de-cinema.md'));
 $('imprimir').addEventListener('click', () => window.print());
 
 aoMudarProjeto(desenhar);
+preencherFiltros();
 desenhar(obterProjeto());
 document.documentElement.dataset.pronto = idiomaAtual();

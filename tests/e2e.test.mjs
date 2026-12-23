@@ -70,6 +70,9 @@ test('caderno: cria o filme de exemplo, liga um quadro do Analisador e exporta',
     assert.equal(await p.textContent('.filme h2'), 'Morangos Silvestres');
     await p.goto(base);
     await p.waitForSelector('html[data-pronto]');
+    await p.selectOption('#verExpo', 'falsaCor');
+    assert.equal(await p.isVisible('#expo'), true);
+    assert.equal(await p.locator('#zonasBarras i').count(), 11);
     await p.selectOption('#filmeProjeto', { index: 1 });
     await p.click('#salvar');
     await p.goto(base + 'caderno.html');
@@ -80,6 +83,16 @@ test('caderno: cria o filme de exemplo, liga um quadro do Analisador e exporta',
     const projeto = JSON.parse(await p.evaluate(() => localStorage.getItem('lumiere:projeto')));
     assert.equal(projeto.filmes[0].notas, 'A luz do verão nos sonhos.');
     assert.equal(projeto.referencias[0].filme, projeto.filmes[0].id);
+    await p.click('[data-aba="sugestoes"]');
+    await p.selectOption('#sPais', 'JP');
+    assert.equal(await p.locator('#sugestoes li').count(), 4);
+    await p.click('#sugestoes li:has-text("Rashomon") button');
+    await p.click('[data-aba="comparar"]');
+    await p.selectOption('#agrupar', 'pais');
+    await p.waitForFunction(() => document.querySelectorAll('.grupo').length === 2);
+    assert.deepEqual(await p.locator('.grupo h3').allTextContents(), ['Japão', 'Suécia']);
+    await p.selectOption('#agrupar', 'decada');
+    assert.deepEqual(await p.locator('.grupo h3').allTextContents(), ['anos 1950']);
     const [download] = await Promise.all([p.waitForEvent('download'), p.click('#baixarMd')]);
     assert.equal(download.suggestedFilename(), 'caderno-de-cinema.md');
     assert.deepEqual(erros, []);
