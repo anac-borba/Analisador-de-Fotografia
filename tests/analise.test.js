@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { analyzePixels, detectCuts, histDiff } = require('../analise.js');
+const { analyzePixels, detectCuts, histDiff, pixDiff } = require('../analise.js');
 const { image, inside } = require('./helpers.js');
 
 const W = 320, H = 180;
@@ -93,6 +93,22 @@ test('cortes: dois saltos colados contam como um corte só', () => {
   const times = Array.from({ length: 20 }, (_, i) => i * 0.25);
   const diffs = times.map((_, i) => (i === 8 || i === 9 ? 0.9 : 0.02));
   assert.equal(detectCuts(diffs, times, 5).length, 2);
+});
+
+test('cortes: acha o corte entre dois planos escuros, em que o histograma quase não muda', () => {
+  const times = Array.from({ length: 40 }, (_, i) => i * 0.2);
+  const diffs = times.map((_, i) => (i === 20 ? 0.09 : 0.01)); // valores medidos num corte real de filme
+  const pix = times.map((_, i) => (i === 20 ? 0.138 : 0.004));
+  assert.equal(detectCuts(diffs, times, 8).length, 1, 'só com o histograma, passa batido');
+  assert.deepEqual(detectCuts(diffs, times, 8, pix).map((s) => s.start), [0, 4]);
+  const movimento = times.map((_, i) => (i > 10 && i < 30 ? 0.13 : 0.03)); // câmera rápida não é corte
+  assert.equal(detectCuts(diffs.map(() => 0.05), times, 8, movimento).length, 1);
+});
+
+test('diferença pixel a pixel: igual é 0, preto contra branco é 1, e ignora a transparência', () => {
+  const p = new Uint8ClampedArray([0, 0, 0, 255, 0, 0, 0, 0]), b = new Uint8ClampedArray([255, 255, 255, 0, 255, 255, 255, 255]);
+  assert.equal(pixDiff(p, p), 0);
+  assert.equal(pixDiff(p, b), 1);
 });
 
 test('diferença de histograma: igual é 0 e totalmente diferente é 1', () => {

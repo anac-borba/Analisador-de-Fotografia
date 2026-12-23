@@ -182,12 +182,20 @@ function analyzePixels(px, W, H, srcW, srcH) {
 
 // Cortes no vídeo: diffs[k] é a mudança de cor entre a amostra k-1 e k (0 a 1).
 // Um corte é um salto grande em relação à vizinhança, com pelo menos 0,5 s desde o anterior.
-function detectCuts(diffs, times, dur) {
+// pix[k] (opcional) é a mudança pixel a pixel. Ela pega o corte entre dois planos escuros, em que
+// o histograma quase não muda porque os tons caem nas mesmas caixas.
+function detectCuts(diffs, times, dur, pix) {
   const cuts = [0];
   for (let k = 1; k < diffs.length; k++) {
     const win = diffs.slice(Math.max(1, k - 8), k).concat(diffs.slice(k + 1, k + 9));
     const base = win.length ? win.reduce((a, b) => a + b, 0) / win.length : 0;
-    if (diffs[k] > 0.3 && diffs[k] > base * 3 + 0.05 && times[k] - times[cuts[cuts.length - 1]] >= 0.5) cuts.push(k);
+    const cor = diffs[k] > 0.3 && diffs[k] > base * 3 + 0.05;
+    let forma = false;
+    if (pix && pix[k] > 0.12) {
+      const viz = pix.slice(Math.max(1, k - 8), k).concat(pix.slice(k + 1, k + 9)).sort((a, b) => a - b);
+      forma = pix[k] > (viz[viz.length >> 1] || 0) * 6;
+    }
+    if ((cor || forma) && times[k] - times[cuts[cuts.length - 1]] >= 0.5) cuts.push(k);
   }
   return cuts.map((k, i) => ({ k, start: times[k], end: i + 1 < cuts.length ? times[cuts[i + 1]] : dur }));
 }
@@ -199,5 +207,12 @@ function histDiff(a, b, total) {
   return d / total / 2;
 }
 
-  return { analyzePixels, detectCuts, histDiff, lab, boxBlur };
+// Mudança média entre dois quadros RGBA do mesmo tamanho, de 0 a 1.
+function pixDiff(a, b) {
+  let d = 0;
+  for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+  return d / (a.length / 4 * 3) / 255;
+}
+
+  return { analyzePixels, detectCuts, histDiff, pixDiff, lab, boxBlur };
 });

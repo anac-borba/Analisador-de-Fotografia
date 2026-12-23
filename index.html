@@ -161,7 +161,7 @@ const fmt = (n, d = 1) => n.toLocaleString('pt-BR', { maximumFractionDigits: d, 
 const tc = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 let last = null; // última análise, para copiar
 
-const { analyzePixels, detectCuts, histDiff } = Analise;
+const { analyzePixels, detectCuts, histDiff, pixDiff } = Analise;
 function analyze(srcW, srcH) {
   const W = Math.min(320, srcW), H = Math.max(1, Math.round(srcH * W / srcW));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -258,18 +258,18 @@ async function loadVideo(file) {
   const sc = document.createElement('canvas'); sc.width = 64; sc.height = 36; const sx = sc.getContext('2d', { willReadFrequently: true });
   const barc = $('barc'); barc.width = n; const bx = barc.getContext('2d');
   $('bar').querySelectorAll('.cut,.sel').forEach((e) => e.remove()); $('prog').style.visibility = 'visible';
-  let prev = null; const diffs = [], times = [];
+  let prev = null, prevPx = null; const diffs = [], pix = [], times = [];
   for (let k = 0; k < n; k++) {
     if (my !== job) return;
     const t = k * stepT; await seek(t); sx.drawImage(vid, 0, 0, 64, 36);
     const d = sx.getImageData(0, 0, 64, 36).data, h = new Float32Array(64); let r = 0, g = 0, b = 0;
     for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; h[(d[i] >> 6) * 16 + (d[i + 1] >> 6) * 4 + (d[i + 2] >> 6)]++; }
     const m = d.length / 4; bx.fillStyle = `rgb(${r / m | 0},${g / m | 0},${b / m | 0})`; bx.fillRect(k, 0, 1, 1);
-    diffs.push(prev ? histDiff(h, prev, m) : 0); times.push(t); prev = h;
+    diffs.push(prev ? histDiff(h, prev, m) : 0); pix.push(prevPx ? pixDiff(d, prevPx) : 0); times.push(t); prev = h; prevPx = d;
     if (k % 4 === 0) { $('prog').firstElementChild.style.width = (k / n) * 100 + '%'; $('vstat').textContent = 'lendo quadros · ' + Math.round((k / n) * 100) + '%'; }
   }
-  // Cortes: salto grande na distribuição de cor em relação à vizinhança
-  shots = detectCuts(diffs, times, dur);
+  // Cortes: salto grande na cor ou na imagem em relação à vizinhança
+  shots = detectCuts(diffs, times, dur, pix);
   shots.slice(1).forEach(({ k }) => { const e = document.createElement('div'); e.className = 'cut'; e.style.left = (k / n) * 100 + '%'; $('bar').appendChild(e); });
   const avg = dur / shots.length;
   $('vstat').textContent = shots.length + (shots.length === 1 ? ' plano' : ' planos') + ' · duração média ' + fmt(avg) + ' s';

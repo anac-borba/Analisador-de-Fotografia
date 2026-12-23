@@ -36,7 +36,7 @@ flowchart LR
 | Exposure | Luminance histogram, low/mid/high key from the median, stops used between the 2nd and 98th percentiles, crushed and clipped areas |
 | Light | Compares brightness on both sides of the subject, using only pixels that differ from the background, and the surrounding background to spot backlight |
 | Tone | Mean midtone color converted to an equivalent temperature (McCamy's formula) |
-| Cuts in video | Color histogram per sample; a cut is a jump far larger than the variation between neighbouring frames, so motion or fades are not mistaken for cuts |
+| Cuts in video | Color histogram and pixel-by-pixel difference per sample; a cut is a jump far larger than the variation between neighbouring frames, so motion is not mistaken for cuts |
 
 ## Decisions
 

@@ -40,7 +40,7 @@ flowchart LR
 | Exposição | Histograma de luminância, chave baixa/média/alta pela mediana, stops usados entre os percentis 2 e 98, áreas pretas e estouradas |
 | Luz | Compara o brilho dos dois lados do sujeito, usando só os pixels que se diferenciam do fundo, e o brilho do fundo em volta para identificar contraluz |
 | Tom | Cor média dos meios-tons, convertida para temperatura equivalente (fórmula de McCamy) |
-| Cortes no vídeo | Histograma de cor de cada amostra. Um corte é um salto muito maior que a variação dos quadros vizinhos, o que evita confundir movimento ou fade com corte |
+| Cortes no vídeo | Compara cada amostra com a anterior de dois jeitos: pelo histograma de cor e pixel a pixel. Um corte é um salto muito maior que a variação dos quadros vizinhos, o que evita confundir movimento com corte |
 
 ## Decisões
 
@@ -66,6 +66,12 @@ npm test
 ```
 
 Os testes geram imagens sintéticas com resultado conhecido (letterbox, sujeito no terço, luz lateral, contraluz, cortes) e conferem cada medida. Rodam a cada push no GitHub Actions.
+
+## Cortes, comparados com o PySceneDetect
+
+Usei o [PySceneDetect](https://github.com/Breakthrough/PySceneDetect) como referência em dois trechos de vídeo que ele usa nos próprios testes (1 min 48 s no total) e conferi no olho cada discordância. Só com o histograma de cor, o analisador achava 17 dos 26 cortes secos: quando dois planos escuros se seguem, as cores caem nas mesmas caixas e o salto some. Com a comparação pixel a pixel, acha os 26.
+
+Os limiares foram ajustados nesses mesmos trechos, então o acerto em outros filmes pode ser menor. Fusões e fades continuam sendo marcados às vezes, e às vezes não.
 
 ## Medir com filmes de verdade
 
