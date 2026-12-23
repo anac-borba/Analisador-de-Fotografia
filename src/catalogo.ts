@@ -19,7 +19,7 @@ export const SUGESTOES: Sugestao[] = [
   { pt: 'Morangos Silvestres', en: 'Wild Strawberries', diretor: 'Ingmar Bergman', ano: 1957, pais: 'SE', fotografia: 'Gunnar Fischer' },
   { pt: 'Acossado', en: 'Breathless', diretor: 'Jean-Luc Godard', ano: 1960, pais: 'FR', fotografia: 'Raoul Coutard' },
   { pt: 'Oito e Meio', en: '8½', diretor: 'Federico Fellini', ano: 1963, pais: 'IT', fotografia: 'Gianni Di Venanzo' },
-  { pt: 'Vidas Secas', en: 'Barren Lives', diretor: 'Nelson Pereira dos Santos', ano: 1963, pais: 'BR', fotografia: 'Luiz Carlos Barreto' },
+  { pt: 'Vidas Secas', en: 'Barren Lives', diretor: 'Nelson Pereira dos Santos', ano: 1963, pais: 'BR', fotografia: 'Luiz Carlos Barreto e José Rosa' },
   { pt: 'Deus e o Diabo na Terra do Sol', en: 'Black God, White Devil', diretor: 'Glauber Rocha', ano: 1964, pais: 'BR', fotografia: 'Waldemar Lima' },
   { pt: 'A Mulher da Areia', en: 'Woman in the Dunes', diretor: 'Hiroshi Teshigahara', ano: 1964, pais: 'JP', fotografia: 'Hiroshi Segawa' },
   { pt: 'Persona', en: 'Persona', diretor: 'Ingmar Bergman', ano: 1966, pais: 'SE', fotografia: 'Sven Nykvist' },
