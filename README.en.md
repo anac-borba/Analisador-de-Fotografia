@@ -18,6 +18,16 @@ I study film cinematography on my own and wanted a quick way to analyze a shot: 
 
 ## What it measures
 
+```mermaid
+flowchart LR
+  in["Frame or video clip"] --> canvas["Pixels on a canvas"]
+  canvas --> prop["Aspect ratio"]
+  canvas --> sal["Saliency in Lab"] --> comp["Subject and composition"] --> luz["Light direction"]
+  canvas --> pal["Palette<br/>k-means in Lab"]
+  canvas --> exp["Exposure and tone"]
+  canvas --> cortes["Cuts in the video"]
+```
+
 | Item | How it is computed |
 |---|---|
 | Aspect ratio | Looks for uniform, symmetric black bars at the edges and rounds to the nearest cinema format, such as 1.85 or 2.39 |
