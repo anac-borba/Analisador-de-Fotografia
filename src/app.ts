@@ -236,7 +236,7 @@ function desenharSom() {
   const c = $<HTMLCanvasElement>('somc'), n = audio.niveis.length;
   c.width = n;
   const g = c.getContext('2d')!;
-  const acento = getComputedStyle(document.documentElement).getPropertyValue('--acento').trim() || '#d8b46a';
+  const acento = getComputedStyle(document.documentElement).getPropertyValue('--acento').trim() || '#fff';
   audio.niveis.forEach((db, i) => { g.globalAlpha = Math.max(0.06, Math.min(1, (db + 70) / 60)); g.fillStyle = acento; g.fillRect(i, 0, 1, 1); });
   g.globalAlpha = 1; g.fillStyle = 'rgba(0,0,0,.35)';
   audio.silencios.forEach((s) => g.fillRect(s.inicio / audio!.janela, 0, (s.fim - s.inicio) / audio!.janela, 1));

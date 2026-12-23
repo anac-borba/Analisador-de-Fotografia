@@ -1,8 +1,3 @@
-:root{--fundo:#121315;--painel:#1b1d20;--painel2:#272a2e;--texto:#eceef0;--suave:#adb1b6;--fraco:#93989e;--linha:rgba(255,255,255,.12);--c1:#eceef0;--c2:#eceef0;--c3:#eceef0;--c4:#eceef0;--sobre-acento:#121315}
-[data-modo=claro]{--fundo:#e4e6e8;--painel:#f4f5f6;--painel2:#d3d6d9;--texto:#121315;--suave:#44474c;--fraco:#54575c;--linha:rgba(18,19,21,.14);--c1:#121315;--c2:#121315;--c3:#121315;--c4:#121315;--sobre-acento:#fff}
-body{font:16px/1.5 Jost,system-ui,sans-serif}
-.lm-topo:after{display:none}.lm-marca{font-family:Jost,sans-serif;font-weight:500;font-size:17px}
-.lm-fluxo a{font-size:15px}.lm-fluxo a i{border-width:1px;border-color:currentColor;color:inherit}
 .caderno button:not(figure button){border-radius:0;border-color:transparent;min-height:44px;padding:0 18px;font-size:16px}
 .caderno button.pequeno:not(figure button){min-height:36px;padding:0 13px;font-size:15px}
 .caderno{max-width:1180px;margin:0 auto;padding:28px 24px 80px}

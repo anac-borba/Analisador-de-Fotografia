@@ -1,9 +1,7 @@
 import { addToProject, removeFromProject, saveToBrowser, novoId, type Projeto, type Filme } from 'cor-cinema';
 import { iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, miniatura, type Dicionario } from '../lumiere-ui/ui';
-import { ESCALAS, type Escala } from './escala';
+import { ESCALAS, CORES_ESCALA, type Escala } from './escala';
 import { PAISES, SUGESTOES, decada } from './catalogo';
-
-const CORES_ESCALA: Record<Escala, string> = { pp: '#17181a', close: '#3f4246', mc: '#676b70', medio: '#8f9398', americano: '#b7babe', geral: '#fafbfb' };
 
 const TEXTOS: Dicionario = {
   porFoto: { pt: 'Colocar foto do filme', en: 'Add a photo from the film' },

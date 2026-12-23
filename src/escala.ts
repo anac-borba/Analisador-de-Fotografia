@@ -1,7 +1,7 @@
 export type Escala = 'pp' | 'close' | 'mc' | 'medio' | 'americano' | 'geral';
 export const ESCALAS: Escala[] = ['pp', 'close', 'mc', 'medio', 'americano', 'geral'];
 
-export const CORES_ESCALA: Record<Escala, string> = { pp: '#f2c14e', close: '#e8833a', mc: '#c2553a', medio: '#7a8fb8', americano: '#4f6d8a', geral: '#38404f' };
+export const CORES_ESCALA: Record<Escala, string> = { pp: '#17181a', close: '#3f4246', mc: '#676b70', medio: '#8f9398', americano: '#b7babe', geral: '#fafbfb' };
 
 export interface Rosto { x: number; y: number; w: number; h: number; confianca: number }
 
