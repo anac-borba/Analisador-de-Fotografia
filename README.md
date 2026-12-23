@@ -67,6 +67,20 @@ npm test
 
 Os testes geram imagens sintéticas com resultado conhecido (letterbox, sujeito no terço, luz lateral, contraluz, cortes) e conferem cada medida. Rodam a cada push no GitHub Actions.
 
+## Medir com filmes de verdade
+
+Imagem sintética mostra que a conta está certa, não que ela funciona em cinema. Para isso existe a [página de rotulagem](https://anac-borba.github.io/Analisador-de-Fotografia/rotular.html): você responde o que vê em cada quadro, sem ver o que o analisador mediu, e ela calcula o acerto de cada medida.
+
+- Quadros do mesmo filme ficam sempre no mesmo grupo. Cerca de 40% dos filmes vão para o **teste**, que não é usado para ajustar o algoritmo.
+- Cada acerto vem com a faixa provável de 95% e com o resultado de chutar sempre a resposta mais comum. Uma medida só presta se passar desse chute.
+- Só os rótulos vão para o repositório (`eval/rotulos.json`). Os quadros são dos filmes e não são publicados.
+
+```bash
+npm run eval
+```
+
+Os resultados entram aqui quando os primeiros 50 quadros estiverem rotulados.
+
 ## Rodar no computador
 
 ```bash
@@ -80,6 +94,9 @@ Abre em http://localhost:8000. Precisa do Python 3, só para servir os arquivos.
 ```
 index.html     tela, leitura do arquivo e do vídeo
 analise.js     cálculos, sem dependências (usado pela tela e pelos testes)
+rotular.html   página para rotular quadros e medir o acerto
+avaliacao.js   comparação entre rótulos e análise
+eval/          rótulos exportados e script de medição
 tests/         testes com imagens sintéticas
 ```
 

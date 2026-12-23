@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotular quadros · Analisador de fotografia</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:dark;--bg:#0E0F11;--panel:#15171A;--line:#2A2D33;--ink:#E7E6E3;--muted:#9A9CA2;--acc:#E8A54B;--acc-ink:#17120A}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+button,label.btn{font:500 13px Inter,system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#17191C;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:hover,label.btn:hover{border-color:#4a4e57}
+button:focus-visible,label.btn:focus-within,input:focus-visible,#quadro:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.pri{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink)!important;font-weight:600}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0;font-weight:600}h2{font-size:22px;margin:0 0 8px;font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.m{color:var(--muted);font-size:13px}
+#vazio{max-width:640px;margin:8vh auto;padding:0 24px}
+#vazio li{margin:6px 0}
+#rot{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:20px 24px;max-width:1500px;margin:auto}
+#quadro{position:relative;cursor:crosshair;line-height:0;border-radius:6px;overflow:hidden;background:#000}
+#quadro img{width:100%;max-height:72vh;object-fit:contain}
+#ponto{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;pointer-events:none}
+#ponto::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #000}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{padding:0;font-weight:600;font-size:14px;margin-bottom:6px}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.ops button{min-height:36px;padding:0 11px}
+[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink)!important}
+.ns{color:var(--muted)}
+#luz{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:270px}
+#luz button{min-height:42px;padding:0;font-size:18px}
+#luz button.t{font-size:12px}
+#filme{width:100%;height:40px;border-radius:8px;border:1px solid var(--line);background:#17191C;color:var(--ink);padding:0 12px;font:inherit}
+#nav{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+#fita{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px}
+#fita button{flex:none;padding:0;width:84px;height:48px;min-height:0;overflow:hidden;position:relative;background:#000 center/cover}
+#fita button[aria-current=true]{outline:2px solid var(--acc);outline-offset:1px}
+#fita .ok{position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#3fae74;color:#04140b;font:700 11px/16px system-ui}
+#res{max-width:980px;margin:auto;padding:28px 24px 60px}
+.rol{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:10px 0 28px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:500;font-size:13px}
+td b{font-size:16px}
+#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#F1EFEA;color:#17120A;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#aviso.on{opacity:1}
+body.solta::after{content:"Solte os quadros aqui";position:fixed;inset:12px;border:2px dashed var(--acc);border-radius:12px;background:#0E0F11dd;display:grid;place-items:center;font-size:20px}
+@media(max-width:900px){#rot{grid-template-columns:minmax(0,1fr);padding:16px}#quadro img{max-height:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rotular quadros</h1>
+  <div class="acts">
+    <label class="btn">Adicionar quadros<input id="arqs" type="file" accept="image/*" multiple></label>
+    <button id="ver">Ver resultado</button>
+    <button id="exp">Exportar rótulos</button>
+    <label class="btn">Importar rótulos<input id="imp" type="file" accept=".json,application/json"></label>
+  </div>
+</header>
+
+<section id="vazio">
+  <h2>Solte aqui uns 50 quadros de filmes</h2>
+  <p>Você responde o que vê em cada um, e a página compara com o que o Analisador mediu. Ela só mostra a resposta dele no final, para não influenciar a sua.</p>
+  <ul>
+    <li>Pegue no máximo 3 quadros por filme e misture claro e escuro, noite e dia, com e sem pessoas.</li>
+    <li>Escolha antes de testar no Analisador. Escolher os que ele acerta estraga a medida.</li>
+    <li>Quando ficar em dúvida, marque "Não sei". Isso não conta contra ninguém.</li>
+  </ul>
+  <p class="m">As imagens não saem do seu computador. As respostas ficam salvas neste navegador; para continuar depois, abra os mesmos arquivos de novo.</p>
+</section>
+
+<section id="rot" hidden>
+  <div>
+    <div id="quadro" tabindex="0" role="button" aria-label="Quadro. Clique no centro do sujeito principal"><img id="img" alt=""><span id="ponto" hidden></span></div>
+    <div id="nav"><button id="ant">Anterior</button><button id="prox" class="pri">Próximo</button><span class="m" id="cont" role="status"></span></div>
+    <div id="fita"></div>
+  </div>
+  <form id="form" onsubmit="return false">
+    <fieldset><legend><label for="filme">Filme</label></legend><input id="filme" list="filmes" autocomplete="off" placeholder="Ex.: Amor à Flor da Pele"><datalist id="filmes"></datalist></fieldset>
+    <fieldset data-m="sujeito"><legend>Sujeito principal</legend><div class="m" style="margin-bottom:6px" id="sdica">Clique no quadro, no centro dele.</div><div class="ops"><button type="button" data-v="nenhum">Não tem um claro</button><button type="button" class="ns" data-v="">Não sei</button></div></fieldset>
+    <fieldset id="fluz"><legend>De onde vem a luz no sujeito</legend><div id="luz"></div><div class="ops" style="margin-top:6px"><button type="button" class="ns" id="luzns">Não sei</button></div></fieldset>
+    <div id="outros"></div>
+  </form>
+</section>
+
+<section id="res" hidden></section>
+<div id="aviso" role="status"></div>
+
+<script src="./analise.js"></script>
+<script src="./avaliacao.js"></script>
+<script>
+'use strict';
+const $ = (i) => document.getElementById(i), A = Avaliacao, CHAVE = 'analisador-rotulos-v1';
+const PERG = [
+  ['fundo', 'Fundo, comparado ao sujeito', [['claro', 'Mais claro'], ['parecido', 'Parecido'], ['escuro', 'Mais escuro']]],
+  ['chave', 'Chave da imagem', [['baixa', 'Baixa (escura)'], ['media', 'Média'], ['alta', 'Alta (clara)']]],
+  ['tom', 'Tom', [['quente', 'Quente'], ['neutro', 'Neutro'], ['frio', 'Frio']]],
+  ['formato', 'Proporção da imagem, sem as barras', A.FORMATOS.map((f) => [f[0], f[0]])]
+];
+const TODAS = A.MEDIDAS.map((m) => m.id);
+let salvos = {}; try { salvos = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { /* sem armazenamento */ }
+let fila = [], pos = 0, avisoT;
+const avisa = (t) => { $('aviso').textContent = t; $('aviso').classList.add('on'); clearTimeout(avisoT); avisoT = setTimeout(() => $('aviso').classList.remove('on'), 3200); };
+const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(salvos)); } catch { avisa('Não consegui salvar neste navegador. Exporte os rótulos antes de sair.'); } };
+// undefined = ainda não respondeu; null = "não sei"
+const completo = (s) => !!s && !!(s.filme || '').trim() && TODAS.every((m) => s.rotulo[m] !== undefined);
+
+/* ---------- Montagem ---------- */
+const op = (v, t, cls) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = t; if (cls) b.className = cls; return b; };
+for (const [id, titulo, ops] of PERG) {
+  const f = document.createElement('fieldset'), l = document.createElement('legend'), d = document.createElement('div');
+  f.dataset.m = id; l.textContent = titulo; d.className = 'ops'; ops.forEach(([v, t]) => d.append(op(v, t))); d.append(op('', 'Não sei', 'ns')); f.append(l, d); $('outros').append(f);
+}
+[['esquerda', 'cima', '↘', 'De cima, à esquerda'], ['nenhum', 'cima', '↓', 'De cima'], ['direita', 'cima', '↙', 'De cima, à direita'], ['esquerda', 'nenhuma', '→', 'Da esquerda'], ['nenhum', 'nenhuma', 'Frontal', 'Frontal ou uniforme'], ['direita', 'nenhuma', '←', 'Da direita'], ['esquerda', 'baixo', '↗', 'De baixo, à esquerda'], ['nenhum', 'baixo', '↑', 'De baixo'], ['direita', 'baixo', '↖', 'De baixo, à direita']]
+  .forEach(([lado, altura, t, nome]) => { const b = op('', t, t.length > 1 ? 't' : ''); b.dataset.lado = lado; b.dataset.altura = altura; b.setAttribute('aria-label', nome); b.title = nome; b.onclick = () => responde({ lado, altura }); $('luz').append(b); });
+$('luzns').onclick = () => responde({ lado: null, altura: null });
+document.querySelectorAll('fieldset[data-m] button').forEach((b) => { b.onclick = () => responde({ [b.closest('fieldset').dataset.m]: b.dataset.v || null }); });
+
+/* ---------- Quadros ---------- */
+async function adiciona(arquivos) {
+  const novos = [...arquivos].filter((f) => f.type.startsWith('image/')); let ruins = 0;
+  for (const f of novos) {
+    const id = f.name + '|' + f.size; if (fila.some((q) => q.id === id)) continue;
+    const url = URL.createObjectURL(f), im = new Image(); im.src = url;
+    try { await im.decode(); } catch { ruins++; URL.revokeObjectURL(url); continue; }
+    // Mesma redução de index.html: até 1600 px e depois 320 px de largura
+    const s = Math.min(1, 1600 / im.naturalWidth), w = Math.round(im.naturalWidth * s), h = Math.round(im.naturalHeight * s);
+    const g = document.createElement('canvas'); g.width = w; g.height = h; g.getContext('2d').drawImage(im, 0, 0, w, h);
+    const W = Math.min(320, w), H = Math.max(1, Math.round(h * W / w)), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(g, 0, 0, W, H);
+    const pred = A.resposta(Analise.analyzePixels(cx.getImageData(0, 0, W, H).data, W, H, w, h));
+    salvos[id] = { filme: '', rotulo: {}, ...salvos[id], pred };
+    fila.push({ id, url, mini: c.toDataURL('image/jpeg', 0.6) });
+  }
+  grava();
+  if (ruins) avisa(ruins + (ruins === 1 ? ' arquivo não abriu como imagem.' : ' arquivos não abriram como imagem.'));
+  if (!fila.length) return;
+  const i = fila.findIndex((q) => !completo(salvos[q.id])); pos = i < 0 ? 0 : i; montaFita(); mostra();
+}
+function montaFita() {
+  $('fita').replaceChildren(...fila.map((q, i) => { const b = document.createElement('button'); b.style.backgroundImage = `url(${q.mini})`; b.setAttribute('aria-label', 'Quadro ' + (i + 1)); b.onclick = () => { pos = i; mostra(); }; return b; }));
+}
+function mostra() {
+  $('vazio').hidden = true; $('res').hidden = true; $('rot').hidden = false; $('ver').textContent = 'Ver resultado';
+  $('img').src = fila[pos].url; $('filme').value = salvos[fila[pos].id].filme;
+  $('filmes').replaceChildren(...[...new Set(Object.values(salvos).map((s) => s.filme).filter(Boolean))].sort().map((f) => { const o = document.createElement('option'); o.value = f; return o; }));
+  pinta(); $('fita').children[pos].scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+function pinta() {
+  const s = salvos[fila[pos].id], r = s.rotulo;
+  document.querySelectorAll('fieldset[data-m]').forEach((f) => { const v = r[f.dataset.m]; f.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', v !== undefined && (v === null ? b.dataset.v === '' : v === b.dataset.v))); });
+  $('luz').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', r.lado === b.dataset.lado && r.altura === b.dataset.altura));
+  $('luzns').setAttribute('aria-pressed', r.lado === null);
+  const p = r.sujeito && r.sujeito !== 'nenhum' ? r.sujeito : null; $('ponto').hidden = !p; if (p) poePonto(p);
+  $('sdica').textContent = p ? 'Marcado. Clique de novo para mudar.' : 'Clique no quadro, no centro dele.';
+  const prontos = fila.filter((q) => completo(salvos[q.id])).length, falta = TODAS.filter((m) => r[m] === undefined).length + (s.filme.trim() ? 0 : 1);
+  $('cont').textContent = `Quadro ${pos + 1} de ${fila.length} · ${prontos} ${prontos === 1 ? 'pronto' : 'prontos'}` + (falta ? ` · ${falta === 1 ? 'falta 1 resposta' : 'faltam ' + falta + ' respostas'}` : ' · completo');
+  $('ant').disabled = pos === 0; $('prox').textContent = pos === fila.length - 1 ? 'Ver resultado' : 'Próximo';
+  [...$('fita').children].forEach((b, i) => { b.setAttribute('aria-current', i === pos); const ok = completo(salvos[fila[i].id]); b.innerHTML = ok ? '<span class="ok">✓</span>' : ''; });
+}
+function responde(v) { Object.assign(salvos[fila[pos].id].rotulo, v); grava(); pinta(); }
+// A imagem pode sobrar dos lados (object-fit: contain): converte para a área que ela ocupa de fato
+function area() { const b = $('img').getBoundingClientRect(), n = $('img').naturalWidth / $('img').naturalHeight || 1, w = Math.min(b.width, b.height * n), h = w / n; return { x: (b.width - w) / 2, y: (b.height - h) / 2, w, h, b }; }
+function poePonto(p) { const a = area(); $('ponto').style.left = a.x + p.x * a.w + 'px'; $('ponto').style.top = a.y + p.y * a.h + 'px'; }
+$('quadro').onclick = (e) => { const a = area(), x = (e.clientX - a.b.left - a.x) / a.w, y = (e.clientY - a.b.top - a.y) / a.h; if (x < 0 || x > 1 || y < 0 || y > 1) return; responde({ sujeito: { x: +x.toFixed(4), y: +y.toFixed(4) } }); };
+$('img').onload = () => { if (fila.length) pinta(); }; addEventListener('resize', () => { if (fila.length && !$('rot').hidden) pinta(); });
+$('filme').oninput = () => { salvos[fila[pos].id].filme = $('filme').value; grava(); pinta(); };
+const vai = (d) => { if (pos + d >= fila.length) return resultado(); pos = Math.max(0, pos + d); mostra(); };
+$('ant').onclick = () => vai(-1); $('prox').onclick = () => vai(1);
+addEventListener('keydown', (e) => { if ($('rot').hidden || e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'ArrowRight') vai(1); if (e.key === 'ArrowLeft') vai(-1); });
+
+/* ---------- Resultado ---------- */
+const prontos = () => Object.entries(salvos).filter(([, s]) => completo(s)).map(([id, s]) => ({ id, ...s }));
+function resultado() {
+  const it = prontos(), R = $('res'); $('vazio').hidden = true; $('rot').hidden = true; R.hidden = false; $('ver').textContent = fila.length ? 'Voltar aos quadros' : 'Voltar'; R.replaceChildren();
+  const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+  if (!it.length) { R.append(el('h2', 'Ainda não há quadros completos'), el('p', 'Um quadro conta quando tem o nome do filme e todas as respostas, mesmo que alguma seja "Não sei".', 'm')); return; }
+  const filmes = new Set(it.map((i) => i.filme.trim().toLowerCase())).size;
+  R.append(el('h2', `${it.length} ${it.length === 1 ? 'quadro' : 'quadros'}, ${filmes} ${filmes === 1 ? 'filme' : 'filmes'}`), el('p', 'O grupo de teste é o número para publicar. O de ajuste serve para melhorar o algoritmo: se você olhar os erros do teste para mexer nele, o número deixa de valer.', 'm'));
+  for (const [g, nome] of [['teste', 'Teste'], ['ajuste', 'Ajuste']]) {
+    const gi = it.filter((i) => A.grupo(i.filme) === g); R.append(el('h3', `${nome} · ${gi.length} ${gi.length === 1 ? 'quadro' : 'quadros'}`)); if (!gi.length) { R.append(el('p', 'Nenhum filme caiu neste grupo ainda.', 'm')); continue; }
+    const w = el('div', null, 'rol'), t = el('table'), h = el('tr'); ['Medida', 'Quadros', 'Acerto', 'Faixa provável', 'Chutando o mais comum'].forEach((x) => h.append(el('th', x))); t.append(h);
+    for (const m of A.medir(gi)) { const tr = el('tr'), b = el('td'); b.append(el('b', A.pc(m.acerto))); tr.append(el('td', m.nome), el('td', m.n), b, el('td', m.n ? A.pc(m.faixa[0]) + ' a ' + A.pc(m.faixa[1]) : '-'), el('td', A.pc(m.base))); t.append(tr); }
+    w.append(t); R.append(w);
+  }
+  const c = el('button', 'Copiar tabela do teste para o README'); c.onclick = async () => { try { await navigator.clipboard.writeText(A.tabela(it.filter((i) => A.grupo(i.filme) === 'teste'))); avisa('Tabela copiada.'); } catch { avisa('O navegador não deixou copiar.'); } }; R.append(c);
+}
+$('ver').onclick = () => { if ($('res').hidden) return resultado(); if (fila.length) mostra(); else { $('res').hidden = true; $('vazio').hidden = false; $('ver').textContent = 'Ver resultado'; } };
+
+/* ---------- Arquivos ---------- */
+$('arqs').onchange = (e) => { adiciona(e.target.files); e.target.value = ''; };
+$('exp').onclick = () => {
+  const it = prontos(); if (!it.length) return avisa('Complete pelo menos um quadro antes de exportar.');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ versao: 1, quadros: it }, null, 1)], { type: 'application/json' })); a.download = 'rotulos.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); avisa(it.length + (it.length === 1 ? ' quadro exportado.' : ' quadros exportados.'));
+};
+$('imp').onchange = async (e) => {
+  try { const d = JSON.parse(await e.target.files[0].text()); if (d.versao !== 1 || !Array.isArray(d.quadros)) throw 0; d.quadros.forEach(({ id, filme, rotulo, pred }) => { salvos[id] = { filme, rotulo, pred: (salvos[id] || {}).pred || pred }; }); grava(); avisa(d.quadros.length + ' quadros importados.'); if (fila.length) { fila.forEach((q) => { salvos[q.id] = salvos[q.id] || { filme: '', rotulo: {} }; }); mostra(); } else resultado(); }
+  catch { avisa('Este arquivo não é um rotulos.json válido.'); } e.target.value = '';
+};
+addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('solta'); });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('solta'); });
+addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('solta'); adiciona(e.dataTransfer.files); });
+</script>
+</body>
+</html>
