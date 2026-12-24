@@ -43,6 +43,16 @@ test('analisa o quadro de exemplo, lê um trecho com 3 planos, gera o color scri
     const silencio = parseInt(await p.textContent('#rSilencio'));
     assert.ok(silencio > 25 && silencio < 42, `silêncio ${silencio}%`);
     assert.match(await p.textContent('#shots button:nth-child(2) span'), /silêncio/);
+    const otio = p.waitForEvent('download');
+    await p.click('#baixarOtio');
+    let linha = ''; for await (const c of await (await otio).createReadStream()) linha += c;
+    const tl = JSON.parse(linha);
+    assert.equal(tl.OTIO_SCHEMA, 'Timeline.1');
+    assert.equal(tl.tracks.children[0].children.length, 3);
+    const edl = p.waitForEvent('download');
+    await p.click('#baixarEdl');
+    let texto = ''; for await (const c of await (await edl).createReadStream()) texto += c;
+    assert.match(texto, /^TITLE: com-som/); assert.match(texto, /003  AX/);
     await p.selectOption('#compararCom', { index: 1 });
     assert.match(await p.textContent('#comparacao'), /mais devagar|mais rápido|parecido/);
     await p.click('#lm-idioma');
@@ -68,6 +78,10 @@ test('caderno: cria o filme de exemplo, liga um quadro do Analisador e exporta',
     await p.click('#exemplo');
     await p.waitForSelector('.filme h2');
     assert.equal(await p.textContent('.filme h2'), 'Morangos Silvestres');
+    await p.goto(base);
+    await p.waitForSelector('html[data-pronto]');
+    await p.setInputFiles('#file', 'tests/fixtures/zip-half.exr');
+    await p.waitForFunction(() => /EXR em/.test(document.querySelector('#srcnote').textContent));
     await p.goto(base);
     await p.waitForSelector('html[data-pronto]');
     await p.selectOption('#verExpo', 'falsaCor');

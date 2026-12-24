@@ -1,4 +1,4 @@
-import { addToProject, novoId, exposureStats, falseColor, zone, luma, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
+import { readExr, criarConversao, toOtio, toEdl, addToProject, novoId, exposureStats, falseColor, zone, luma, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
 import { carregarDetector, escalaDoQuadro, distribuicao, ESCALAS, CORES_ESCALA, type Escala, type Rosto } from './escala';
 import { iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
 import { analyzePixels, detectCuts, histDiff, pixDiff } from './analise';
@@ -351,10 +351,38 @@ async function escolher(i: number) {
   $('srcnote').textContent = t('notaPlano', { n: i + 1, total: planos.length, t: tc((p.start + p.end) / 2) });
 }
 
+async function abrirExr(f: File) {
+  try {
+    const img = await readExr(await f.arrayBuffer());
+    const c = img.atributos.chromaticities as number[] | undefined;
+    const espaco = c && Math.abs(c[0] - 0.7347) < 0.01 ? 'aces2065-1' : c && Math.abs(c[0] - 0.713) < 0.01 ? 'acescg' : 'linear-rec709';
+    const conv = criarConversao(espaco, 'srgb', { altasLuzes: 'suave' });
+    const s = Math.min(1, 1600 / img.largura);
+    const W = Math.round(img.largura * s), H = Math.round(img.altura * s);
+    const aux = new ImageData(W, H), R = img.canais.R ?? img.canais.Y, G = img.canais.G ?? img.canais.Y, B = img.canais.B ?? img.canais.Y;
+    if (!R || !G || !B) throw new Error(t('exrSemRgb'));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = Math.min(img.altura - 1, Math.floor(y / s)) * img.largura + Math.min(img.largura - 1, Math.floor(x / s));
+      const [r, g, b] = conv([R[i], G[i], B[i]]), o = (y * W + x) * 4;
+      aux.data[o] = r * 255; aux.data[o + 1] = g * 255; aux.data[o + 2] = b * 255; aux.data[o + 3] = 255;
+    }
+    view.width = W; view.height = H; vctx.putImageData(aux, 0, 0);
+    $('video').classList.remove('on'); planos = []; coresAmostra = []; limparRostos(); $('escala').textContent = '—';
+    definirNome(f.name, 'print');
+    $('srcnote').textContent = t('notaExr', { e: espaco === 'linear-rec709' ? 'Linear Rec.709' : espaco === 'acescg' ? 'ACEScg' : 'ACES2065-1', c: img.compressao });
+    analisarVisor();
+  } catch (e) { $('srcnote').textContent = (e as Error).message; }
+}
+
+function trechosDoVideo() {
+  return planos.map((p, i) => ({ inicio: p.start, fim: Math.min(p.end, duracao), nome: t('plano', { n: i + 1 }), metadados: { cor: p.cor, escala: p.escala, silencio: p.silencio !== undefined ? +p.silencio.toFixed(3) : undefined } }));
+}
+
 function abrir(f?: File) {
   if (!f) return;
   trabalho++;
-  if (f.type.startsWith('video/')) abrirVideo(f);
+  if (/\.exr$/i.test(f.name)) abrirExr(f);
+  else if (f.type.startsWith('video/')) abrirVideo(f);
   else if (f.type.startsWith('image/')) abrirImagem(f);
   else $('srcnote').textContent = t('envieArquivo');
 }
@@ -430,6 +458,8 @@ $('detectarTodos').addEventListener('click', async () => {
   escolher(sel ? [...$('shots').children].indexOf(sel) : 0);
 });
 
+$('baixarOtio').addEventListener('click', () => baixar(new Blob([toOtio(trechosDoVideo(), { nome: nomeArquivo || 'trecho', fps: 24, midia: { url: nomeArquivo, duracao } })], { type: 'application/json' }), `${nomeArquivo || 'trecho'}.otio`));
+$('baixarEdl').addEventListener('click', () => baixar(new Blob([toEdl(trechosDoVideo(), { nome: nomeArquivo || 'trecho', fps: 24, midia: { url: nomeArquivo } })], { type: 'text/plain' }), `${nomeArquivo || 'trecho'}.edl`));
 $('baixarRoteiro').addEventListener('click', () => baixar(roteiroPng(), `${nomeArquivo || 'trecho'}-color-script.png`));
 
 aoMudarProjeto((p) => {

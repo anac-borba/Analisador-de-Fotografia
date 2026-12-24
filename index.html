@@ -17,7 +17,7 @@
     <h1 id="title"></h1>
   </div>
   <div class="acts">
-    <label class="botao"><span data-t="enviar"></span><input id="file" type="file" accept="image/*,video/*"></label>
+    <label class="botao"><span data-t="enviar"></span><input id="file" type="file" accept="image/*,video/*,.exr"></label>
     <button id="copy" type="button" data-t="copiar"></button>
     <select id="filmeProjeto" aria-label="Filme"></select>
     <select id="planoProjeto" aria-label="Plano"></select>
@@ -46,7 +46,7 @@
     <div id="escalas" hidden><div id="escalasBarra"></div><div id="escalasLegenda"></div></div>
   </div>
   <div id="roteiroCaixa" hidden>
-    <div class="vhead"><span data-t="roteiro"></span><button class="pequeno" id="baixarRoteiro" type="button" data-t="baixarRoteiro"></button></div>
+    <div class="vhead"><span data-t="roteiro"></span><span class="botoes-vhead"><button class="pequeno" id="baixarOtio" type="button" title="OpenTimelineIO">.otio</button><button class="pequeno" id="baixarEdl" type="button" title="CMX 3600">.edl</button><button class="pequeno" id="baixarRoteiro" type="button" data-t="baixarRoteiro"></button></span></div>
     <div id="roteiro"></div>
   </div>
 </section>

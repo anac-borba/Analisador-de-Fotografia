@@ -61,6 +61,8 @@ export const TEXTOS: Dicionario = {
   verZonas: { pt: 'Zonas de Ansel Adams', en: 'Ansel Adams zones' },
   zonasTitulo: { pt: 'Zonas de exposição', en: 'Exposure zones' },
   zonasResumo: { pt: 'Contraste {c}% · pretos cortados {b}% · brancos estourados {a}%. A zona V é o cinza médio (18%); cada zona é um stop.', en: 'Contrast {c}% · crushed blacks {b}% · clipped whites {a}%. Zone V is middle grey (18%); each zone is one stop.' },
+  notaExr: { pt: 'EXR em {e}, compressão {c}. Convertido para sRGB com as altas luzes suavizadas para a análise.', en: 'EXR in {e}, {c} compression. Converted to sRGB with soft highlights for the analysis.' },
+  exrSemRgb: { pt: 'O EXR não tem canais R, G e B.', en: 'The EXR has no R, G and B channels.' },
   semFilme: { pt: 'Sem filme', en: 'No film' },
   duracaoMedia: { pt: 'Duração média do plano', en: 'Average shot length' },
   medianaPlano: { pt: 'Mediana', en: 'Median' },

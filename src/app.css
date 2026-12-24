@@ -86,3 +86,4 @@ aside .note{margin:auto 0 0}
 #zonasTexto{margin-top:12px}
 
 #escalasBarra{border:1px solid var(--linha)}
+.botoes-vhead{display:flex;gap:6px}
