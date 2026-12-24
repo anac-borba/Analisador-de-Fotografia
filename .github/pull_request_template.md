@@ -1,5 +1,7 @@
 ## O que muda
 
-## Como testei
-- [ ] `npm test` passou
-- [ ] Usei só imagens minhas ou de uso livre
+## Como foi testado
+
+- [ ] `npm test` passa
+- [ ] Mudanças de cálculo têm teste novo ou atualizado
+- [ ] Textos novos em português e inglês
