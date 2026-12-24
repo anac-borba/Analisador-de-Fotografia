@@ -1,0 +1,247 @@
+{
+ "versao": 1,
+ "revisora": "Ana Clara Alcântara",
+ "base": "eval/rotulos.json",
+ "quadros": [
+  {
+   "id": "paris-texas-020.png|1629573",
+   "filme": "Paris, Texas",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4437,
+     "y": 0.507
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "frio",
+    "formato": null
+   }
+  },
+  {
+   "id": "midsommar-020.png|802671",
+   "filme": "Midsommar",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4813,
+     "y": 0.7301
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   }
+  },
+  {
+   "id": "midsommar-080.png|1776128",
+   "filme": "Midsommar",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4977,
+     "y": 0.6252
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "escuro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   }
+  },
+  {
+   "id": "o-espelho-080.png|1033708",
+   "filme": "O Espelho",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.3908,
+     "y": 0.7098
+    },
+    "lado": "direita",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   }
+  },
+  {
+   "id": "moonlight-020.png|1132494",
+   "filme": "Moonlight",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4912,
+     "y": 0.3996
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   }
+  },
+  {
+   "id": "moonlight-080.png|1200230",
+   "filme": "Moonlight",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4859,
+     "y": 0.5086
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "alta",
+    "tom": "neutro",
+    "formato": null
+   }
+  },
+  {
+   "id": "parasita-050.png|1066102",
+   "filme": "Parasita",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.7466,
+     "y": 0.5558
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   }
+  },
+  {
+   "id": "nostalgia-080.png|1154907",
+   "filme": "Nostalgia",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4633,
+     "y": 0.5577
+    },
+    "lado": "nenhum",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   }
+  },
+  {
+   "id": "a-infancia-de-ivan-020.png|399406",
+   "filme": "A Infância de Ivan",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4954,
+     "y": 0.335
+    },
+    "lado": "esquerda",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   }
+  },
+  {
+   "id": "harakiri-020.png|1384029",
+   "filme": "Harakiri",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5953,
+     "y": 0.7462
+    },
+    "lado": "nenhum",
+    "altura": "cima",
+    "fundo": "escuro",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   }
+  },
+  {
+   "id": "harakiri-050.png|1385265",
+   "filme": "Harakiri",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.4505,
+     "y": 0.6354
+    },
+    "lado": "direita",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "neutro",
+    "formato": null
+   }
+  },
+  {
+   "id": "harakiri-080.png|1527304",
+   "filme": "Harakiri",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.5583,
+     "y": 0.5087
+    },
+    "lado": "direita",
+    "altura": "cima",
+    "fundo": "parecido",
+    "chave": "media",
+    "tom": "neutro",
+    "formato": null
+   }
+  },
+  {
+   "id": "amores-expressos-020.png|689699",
+   "filme": "Amores Expressos",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.6849,
+     "y": 0.4747
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "media",
+    "tom": "quente",
+    "formato": null
+   }
+  },
+  {
+   "id": "amores-expressos-050.png|609368",
+   "filme": "Amores Expressos",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.7164,
+     "y": 0.5096
+    },
+    "lado": "esquerda",
+    "altura": "nenhuma",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "frio",
+    "formato": null
+   }
+  },
+  {
+   "id": "carol-020.png|961973",
+   "filme": "Carol",
+   "rotulo": {
+    "sujeito": {
+     "x": 0.48,
+     "y": 0.66
+    },
+    "lado": "esquerda",
+    "altura": "cima",
+    "fundo": "claro",
+    "chave": "baixa",
+    "tom": "quente",
+    "formato": null
+   }
+  }
+ ]
+}

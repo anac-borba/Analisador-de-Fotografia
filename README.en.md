@@ -100,7 +100,8 @@ First result, on the test group (24 frames from 8 films, out of 51 frames from 1
 - **Separate test group:** each film's group comes from a calculation on its name, not from choice. The table shows only films that were not used for tuning.
 - **Doubt is left out:** when nothing certain could be said about a frame, the answer was left blank and did not count.
 - **Reproducible:** the answers and the analyzer's measurements are in `eval/rotulos.json`, and `npm run eval` recomputes the table.
-- **Limit of the reference:** it comes from a single rater, a multimodal model (Claude). The next step is to compare it with human raters.
+- **Limit of the reference:** it comes from a single rater, a multimodal model (Claude). The next step is to compare it with independent human raters.
+- **Human review:** I reviewed 15 randomly drawn frames, starting from the model's answers. I kept the ones it gave and filled in the light direction in 11 frames it had left blank. It is in `eval/revisao.json` and does not count in the table, because it was done after the measurement.
 - **Frames:** three per film, almost all picked by fixed position in the [Screenmusings](https://screenmusings.org/movie/) galleries.
 - **What is usable:** tone is well above guessing. Key is slightly above it.
 - **What is not reliable yet:** light side, light height and background scored below guessing. Light had only 9 frames, so the interval is wide.
