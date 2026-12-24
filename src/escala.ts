@@ -34,7 +34,7 @@ export function carregarDetector(base: string) {
   modelo ??= (async () => {
     const fa = await import(/* @vite-ignore */ `${base}face-api.esm.js`);
     await fa.nets.tinyFaceDetector.loadFromUri(base);
-    const opcoes = new fa.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.45 });
+    const opcoes = new fa.TinyFaceDetectorOptions({ inputSize: 640, scoreThreshold: 0.3 });
     return {
       async detectar(c: HTMLCanvasElement): Promise<Rosto[]> {
         const r = await fa.detectAllFaces(c, opcoes);

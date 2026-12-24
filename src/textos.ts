@@ -37,7 +37,7 @@ export const TEXTOS: Dicionario = {
   luzAlta: { pt: 'luz', en: 'light' },
   camera: { pt: 'câmera', en: 'camera' },
   principal: { pt: 'principal', en: 'key' },
-  notaLuz: { pt: 'Tudo é estimado a partir dos pixels do quadro. A razão de luz compara os dois lados do sujeito detectado.', en: 'Everything is estimated from the frame’s pixels. The light ratio compares both sides of the detected subject.' },
+  notaLuz: { pt: 'Tudo é estimado a partir dos pixels do quadro. A razão de luz compara os dois lados do sujeito. A direção é a medida menos confiável: use como pista e confira no olho. Em quadros com gente, "Detectar rostos" melhora o sujeito e o fundo.', en: 'Everything is estimated from the frame’s pixels. The light ratio compares both sides of the subject. Direction is the least reliable measure: treat it as a hint and check by eye. In frames with people, "Detect faces" improves the subject and background.' },
   sujeito: { pt: 'Sujeito', en: 'Subject' },
   barras: { pt: 'barras pretas detectadas · arquivo {p}:1', en: 'black bars detected · file {p}:1' },
   semBarras: { pt: 'sem barras · {w}×{h}', en: 'no bars · {w}×{h}' },

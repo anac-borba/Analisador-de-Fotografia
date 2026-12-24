@@ -25,12 +25,12 @@ const BASE_ROSTOS = new URL('./rostos/', location.href).href;
 
 iniciar({ ferramenta: 'analisador', titulo: { pt: 'Analisador de fotografia', en: 'Cinematography analyzer' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { atualizarTitulo(); if (ultima) mostrar(ultima); desenharRoteiro(); mostrarRitmo(); atualizarRotulos(); } });
 
-function analisar(srcW: number, srcH: number): Analise {
+function analisar(srcW: number, srcH: number, rostos: Rosto[] = []): Analise {
   const W = Math.min(320, srcW), H = Math.max(1, Math.round((srcH * W) / srcW));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const cx = c.getContext('2d', { willReadFrequently: true })!;
   cx.drawImage(view, 0, 0, W, H);
-  return analyzePixels(cx.getImageData(0, 0, W, H).data, W, H, srcW, srcH);
+  return analyzePixels(cx.getImageData(0, 0, W, H).data, W, H, srcW, srcH, rostos);
 }
 
 function mostrar(r: Analise) {
@@ -438,7 +438,10 @@ $('compararCom').addEventListener('change', compararRitmo);
 $('verExpo').addEventListener('change', desenharExposicao);
 $('detectar').addEventListener('click', async () => {
   const d = await detector(); if (!d) return;
-  mostrarRostos(await d.detectar(quadroParaDeteccao()));
+  const base = ultima, rostos = await d.detectar(quadroParaDeteccao());
+  if (!base || base !== ultima) return;
+  mostrar({ ...analisar(base.srcW, base.srcH, rostos), shot: base.shot });
+  mostrarRostos(rostos);
 });
 $('detectarTodos').addEventListener('click', async () => {
   const d = await detector(); if (!d || !planos.length) return;

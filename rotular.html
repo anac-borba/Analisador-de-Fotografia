@@ -123,6 +123,7 @@ document.querySelectorAll('fieldset[data-m] button').forEach((b) => { b.onclick 
 /* ---------- Quadros ---------- */
 async function adiciona(arquivos) {
   const novos = [...arquivos].filter((f) => f.type.startsWith('image/')); let ruins = 0;
+  const detector = novos.length ? await carregarDetector(new URL('./rostos/', location.href).href).catch(() => null) : null;
   for (const f of novos) {
     const id = f.name + '|' + f.size; if (fila.some((q) => q.id === id)) continue;
     const url = URL.createObjectURL(f), im = new Image(); im.src = url;
@@ -131,7 +132,7 @@ async function adiciona(arquivos) {
     const g = document.createElement('canvas'); g.width = w; g.height = h; g.getContext('2d').drawImage(im, 0, 0, w, h);
     const W = Math.min(320, w), H = Math.max(1, Math.round(h * W / w)), c = document.createElement('canvas'); c.width = W; c.height = H;
     const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(g, 0, 0, W, H);
-    const pred = A.resposta(Analise.analyzePixels(cx.getImageData(0, 0, W, H).data, W, H, w, h));
+    const pred = A.resposta(Analise.analyzePixels(cx.getImageData(0, 0, W, H).data, W, H, w, h, detector ? await detector.detectar(g) : []));
     salvos[id] = { filme: '', rotulo: {}, ...salvos[id], pred };
     fila.push({ id, url, mini: c.toDataURL('image/jpeg', 0.6) });
   }

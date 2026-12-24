@@ -75,7 +75,7 @@ flowchart LR
 - Light from above or below is the least reliable measure, because body shape fools the comparison.
 - The temperature comes from the image's average color after grading, not from the light used on set.
 - A night scene with real black bars and a fully black sky can confuse the aspect ratio.
-- It does not estimate shot size or lens yet.
+- Shot size comes from the face size, so it fails when no face is visible. The lens is not estimated yet.
 
 ## Measuring with real films
 
@@ -85,16 +85,16 @@ Synthetic images show that the math is right, not that it works on cinema. The [
 - Each accuracy comes with its 95% interval and with the score of always guessing the most common answer.
 - Only the labels go into the repository (`eval/rotulos.json`). The frames belong to the films and are not published.
 
-First result, on the test group (24 frames from 8 films, out of 51 frames from 17 films):
+Result on the test group (24 frames from 8 films, out of 51 frames from 17 films). "Before" is the first measurement, without the face detector:
 
-| Measure | Frames | Accuracy | 95% interval | Always guessing the most common |
-|---|---|---|---|---|
-| Subject | 23 | **39%** | 22% to 59% | - |
-| Light: side | 9 | **22%** | 6% to 55% | 44% |
-| Light: height | 9 | **33%** | 12% to 65% | 56% |
-| Background | 19 | **47%** | 27% to 68% | 53% |
-| Key | 24 | **75%** | 55% to 88% | 63% |
-| Tone | 24 | **71%** | 51% to 85% | 42% |
+| Measure | Frames | Before | With faces | 95% interval | Always guessing the most common |
+|---|---|---|---|---|---|
+| Subject | 23 | 39% | **57%** | 37% to 74% | - |
+| Light: side | 9 | 22% | **56%** | 27% to 81% | 44% |
+| Light: height | 9 | 33% | **33%** | 12% to 65% | 56% |
+| Background | 19 | 47% | **63%** | 41% to 81% | 53% |
+| Key | 24 | 75% | **75%** | 55% to 88% | 63% |
+| Tone | 24 | 71% | **71%** | 51% to 85% | 42% |
 
 - **Reference set first:** the 51 answers were recorded before the analyzer ran and did not change after seeing the result.
 - **Separate test group:** each film's group comes from a calculation on its name, not from choice. The table shows only films that were not used for tuning.
@@ -103,9 +103,10 @@ First result, on the test group (24 frames from 8 films, out of 51 frames from 1
 - **Limit of the reference:** it comes from a single rater, a multimodal model (Claude). The next step is to compare it with independent human raters.
 - **Human review:** I reviewed 15 randomly drawn frames, starting from the model's answers. I kept the ones it gave and filled in the light direction in 11 frames it had left blank. It is in `eval/revisao.json` and does not count in the table, because it was done after the measurement.
 - **Frames:** three per film, almost all picked by fixed position in the [Screenmusings](https://screenmusings.org/movie/) galleries.
-- **What is usable:** tone is well above guessing. Key is slightly above it.
-- **What is not reliable yet:** light side, light height and background scored below guessing. Light had only 9 frames, so the interval is wide.
-- **What I tried:** changing the light and background thresholds, using only the tuning films, gained 2 or 3 frames. That is too little to tell improvement from luck, so the math did not change.
+- **What changed:** most errors came from looking at the wrong part of the frame. Now, when there is a face, the person is the subject. Subject and background improved without touching any of their thresholds. The change was chosen using only the tuning films (subject from 14 to 20 hits out of 25, background from 10 to 15 out of 23).
+- **What is usable:** tone is well above guessing. Key and background are slightly above it.
+- **What is not reliable yet:** light height is below guessing. Light side went up, but on only 9 frames, and it did not change on the tuning films. Treat it as a hint.
+- **Read with care:** this is the second time the test group is measured, and the intervals are wide. Stronger claims need new films.
 - Aspect ratio is not in the table: the label would come from the file itself, so a match would prove nothing.
 
 ## Tests and run

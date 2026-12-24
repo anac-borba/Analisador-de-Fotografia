@@ -75,11 +75,11 @@ flowchart LR
 
 ## Limites conhecidos
 
-- A detecção do sujeito pode falhar em cenas com muitos elementos ou fundo detalhado.
+- Sem rosto no quadro, a detecção do sujeito pode falhar em cenas com muitos elementos ou fundo detalhado.
 - Luz de cima ou de baixo é a medida menos confiável, porque o formato do corpo engana a comparação.
 - A temperatura é da cor média da imagem, depois da correção de cor, não da luz usada no set.
 - Uma cena noturna com barras pretas reais e céu totalmente preto pode confundir a proporção.
-- Ainda não estima o tipo de plano nem a lente: é a próxima etapa.
+- A escala do plano sai do tamanho do rosto, então falha quando ninguém mostra o rosto. A lente ainda não é estimada.
 
 ## Testes
 
@@ -107,16 +107,16 @@ Imagem sintética mostra que a conta está certa, não que ela funciona em cinem
 npm run eval
 ```
 
-Primeiro resultado, no grupo de teste (24 quadros de 8 filmes, de um total de 51 quadros de 17 filmes):
+Resultado no grupo de teste (24 quadros de 8 filmes, de um total de 51 quadros de 17 filmes). A coluna "Antes" é a primeira medição, sem o detector de rostos:
 
-| Medida | Quadros | Acerto | Faixa provável (95%) | Chutar sempre o mais comum |
-|---|---|---|---|---|
-| Sujeito | 23 | **39%** | 22% a 59% | - |
-| Luz: lado | 9 | **22%** | 6% a 55% | 44% |
-| Luz: altura | 9 | **33%** | 12% a 65% | 56% |
-| Fundo | 19 | **47%** | 27% a 68% | 53% |
-| Chave | 24 | **75%** | 55% a 88% | 63% |
-| Tom | 24 | **71%** | 51% a 85% | 42% |
+| Medida | Quadros | Antes | Com rostos | Faixa provável (95%) | Chutar sempre o mais comum |
+|---|---|---|---|---|---|
+| Sujeito | 23 | 39% | **57%** | 37% a 74% | - |
+| Luz: lado | 9 | 22% | **56%** | 27% a 81% | 44% |
+| Luz: altura | 9 | 33% | **33%** | 12% a 65% | 56% |
+| Fundo | 19 | 47% | **63%** | 41% a 81% | 53% |
+| Chave | 24 | 75% | **75%** | 55% a 88% | 63% |
+| Tom | 24 | 71% | **71%** | 51% a 85% | 42% |
 
 - **Referência definida antes:** as 51 respostas foram registradas antes de o analisador rodar e não mudaram depois de ver o resultado.
 - **Teste separado:** o grupo de cada filme sai de uma conta sobre o nome dele, não de escolha. A tabela mostra só os filmes que não serviram para ajuste.
@@ -125,9 +125,10 @@ Primeiro resultado, no grupo de teste (24 quadros de 8 filmes, de um total de 51
 - **Limite da referência:** ela vem de um avaliador só, um modelo multimodal (Claude). O próximo passo é comparar com avaliadores humanos independentes.
 - **Revisão humana:** revisei 15 quadros sorteados, partindo das respostas do modelo. Mantive as que ele deu e completei a direção da luz em 11 quadros que ele tinha deixado em branco. Está em `eval/revisao.json` e não entra na tabela, porque foi feita depois da medição.
 - **Quadros:** três por filme, quase todos escolhidos por posição fixa na galeria do [Screenmusings](https://screenmusings.org/movie/).
-- **O que dá para usar:** o tom passa bem do chute. A chave passa por pouco.
-- **O que ainda não é confiável:** o lado e a altura da luz e o fundo ficaram abaixo do chute. A luz teve só 9 quadros, então a faixa é larga.
-- **O que tentei:** mexer nos limiares de luz e fundo, só com os filmes de ajuste, rendeu 2 ou 3 quadros a mais. É pouco para separar melhora de sorte, então o cálculo não mudou.
+- **O que mudou:** a maioria dos erros vinha de olhar para o lugar errado do quadro. Agora, quando há um rosto, o sujeito é a pessoa. O sujeito e o fundo melhoraram sem mexer em nenhum limiar deles. A mudança foi escolhida só com os filmes de ajuste (sujeito de 14 para 20 acertos em 25, fundo de 10 para 15 em 23).
+- **O que dá para usar:** o tom passa bem do chute. A chave e o fundo passam por pouco.
+- **O que ainda não é confiável:** a altura da luz fica abaixo do chute. O lado da luz subiu, mas são só 9 quadros, e nos filmes de ajuste ele não mudou. Use como pista.
+- **Cuidado ao ler:** é a segunda vez que o grupo de teste é medido, e as faixas são largas. Para afirmar mais, faltam filmes novos.
 - A proporção de tela não entra na tabela: o rótulo sairia do próprio arquivo e o acerto não provaria nada.
 
 ## Rodar no computador
@@ -154,8 +155,9 @@ tests/            testes com imagens sintéticas e teste de ponta a ponta
 
 ## Próximos passos
 
-1. Estimar o tipo de plano (detecção de rosto e corpo) e a lente aproximada.
-2. Melhorar a direção da luz e o fundo, que ficaram abaixo do chute nos quadros reais, e ampliar os rótulos com mais avaliadores.
+1. Rotular filmes novos, com mais avaliadores, para confirmar o ganho no sujeito e no fundo.
+2. Achar um jeito melhor de medir a altura da luz.
+3. Estimar a lente aproximada.
 
 ## Licença
 

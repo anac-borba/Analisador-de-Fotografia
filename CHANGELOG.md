@@ -2,6 +2,12 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.6.0 — 2026-12-23
+
+- "Detectar rostos" agora também define o sujeito, e a luz e o fundo são medidos na pessoa certa. Nos filmes de teste, o sujeito foi de 39% para 57% de acerto e o fundo, de 47% para 63%.
+- O detector usa uma imagem maior e acha mais rostos.
+- A tela avisa que a direção da luz é a medida menos confiável.
+
 ## 2.5.1 — 2026-12-23
 
 - Primeira medição com filmes de verdade: 51 quadros de 17 filmes, com as respostas de referência em `eval/rotulos.json`. O README traz o acerto de cada medida e o que ainda não é confiável.

@@ -21,7 +21,17 @@ export function boxBlur(src, w, h, r) {
 }
 
 const RATIOS = [1.33, 1.37, 1.43, 1.5, 1.66, 1.78, 1.85, 2, 2.2, 2.35, 2.39, 2.76];
-export function analyzePixels(px, W, H, srcW, srcH) {
+export interface Area { x: number; y: number; w: number; h: number }
+
+export function corpoPeloRosto(rostos: Area[]): Area | null {
+  if (!rostos.length) return null;
+  const r = rostos.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a)), w = r.w * 2.6;
+  const x0 = Math.max(0, r.x + r.w / 2 - w / 2), x1 = Math.min(1, r.x + r.w / 2 + w / 2);
+  const y0 = Math.max(0, r.y - r.h * 0.3), y1 = Math.min(1, r.y + r.h * 4.2);
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+export function analyzePixels(px, W, H, srcW, srcH, rostos: Area[] = []) {
   const Y = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) Y[i] = (0.2126 * px[i * 4] + 0.7152 * px[i * 4 + 1] + 0.0722 * px[i * 4 + 2]) / 255;
 
@@ -121,6 +131,12 @@ export function analyzePixels(px, W, H, srcW, srcH) {
   }
   let subj: any = null;
   if (best) { const area = (best.x1 - best.x0 + 1) * (best.y1 - best.y0 + 1) / N; if (area > 0.004 && area < 0.7) subj = best; }
+  const corpo = corpoPeloRosto(rostos);
+  if (corpo) {
+    const lx = (v: number) => Math.min(aw - 1, Math.max(0, Math.round(v * W) - lef)), ly = (v: number) => Math.min(ah - 1, Math.max(0, Math.round(v * H) - top));
+    const x0 = lx(corpo.x), x1 = lx(corpo.x + corpo.w), y0 = ly(corpo.y), y1 = ly(corpo.y + corpo.h);
+    if (x1 - x0 > 3 && y1 - y0 > 3) subj = { x0, x1, y0, y1, cx: (x0 + x1) / 2 / aw, cy: (y0 + y1) / 2 / ah };
+  }
 
   const ccx = subj ? subj.cx : 0.5, ccy = subj ? subj.cy : 0.5;
   let comp, compS;
@@ -159,7 +175,7 @@ export function analyzePixels(px, W, H, srcW, srcH) {
   else { const h = Math.abs(dx) >= 0.12 ? (dx > 0 ? 'esquerda' : 'direita') : '', v = Math.abs(dy) >= 0.3 ? (dy > 0 ? 'cima' : 'baixo') : ''; dir = 'Da ' + (v && h ? v + ', à ' + h : v || h); dir = dir.replace('Da cima', 'De cima').replace('Da baixo', 'De baixo'); }
   const bg = subj ? (out > inS * 1.6 ? 'mais claro (contraluz)' : out < inS / 1.6 ? 'mais escuro que o sujeito' : 'parecido com o sujeito') : '—';
 
-  return { srcW, srcH, ratio, near, bars, act: { x: lef / W, y: top / H, w: aw / W, h: ah / H }, subj: subj && { x: subj.x0 / aw, y: subj.y0 / ah, w: (subj.x1 - subj.x0 + 1) / aw, h: (subj.y1 - subj.y0 + 1) / ah },
+  return { peloRosto: !!corpo, srcW, srcH, ratio, near, bars, act: { x: lef / W, y: top / H, w: aw / W, h: ah / H }, subj: subj && { x: subj.x0 / aw, y: subj.y0 / ah, w: (subj.x1 - subj.x0 + 1) / aw, h: (subj.y1 - subj.y0 + 1) / ah },
     comp, compS, key, med, stops, crushed, clipped, hist, palette, cct, warm, dir, dx, dy, ratioL: subj ? ratioL : null, bg };
 }
 

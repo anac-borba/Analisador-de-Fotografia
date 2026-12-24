@@ -116,3 +116,17 @@ test('diferença de histograma: igual é 0 e totalmente diferente é 1', () => {
   assert.equal(histDiff(a, a, 100), 0);
   assert.equal(histDiff(a, b, 100), 1);
 });
+
+test('rosto: o sujeito passa a ser a pessoa, mesmo com um objeto chamativo no quadro', () => {
+  const W = 320, H = 180, px = new Uint8ClampedArray(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = x / W, v = y / H, i = (y * W + x) * 4;
+    const c = u > 0.05 && u < 0.25 && v > 0.2 && v < 0.8 ? [230, 40, 30] : u > 0.6 && u < 0.8 && v > 0.25 ? [70, 62, 58] : [120, 120, 120];
+    px.set([...c, 255], i);
+  }
+  const rosto = { x: 0.66, y: 0.27, w: 0.08, h: 0.16 };
+  const sem = analyzePixels(px, W, H, W, H), com = analyzePixels(px, W, H, W, H, [rosto]);
+  assert.ok(sem.subj!.x < 0.3 && !sem.peloRosto);
+  assert.ok(com.subj!.x > 0.5 && com.subj!.x + com.subj!.w > 0.7 && com.peloRosto);
+  assert.match(com.bg, /contraluz/);
+});
