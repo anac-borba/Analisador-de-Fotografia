@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<main>
 <div class="cabeca">
   <div>
     <div class="eyebrow" id="eyebrow"></div>
@@ -50,7 +51,7 @@
     <div id="roteiro"></div>
   </div>
 </section>
-<main>
+<div class="painel">
   <div class="col">
     <div id="stage">
       <canvas id="view" width="1280" height="720"></canvas>
@@ -82,7 +83,7 @@
   </div>
   <aside class="card">
     <div class="k" data-t="luz"></div>
-    <svg id="ldiag" viewBox="0 0 260 180" role="img">
+    <svg id="ldiag" viewBox="0 0 260 180" role="img" data-t-aria="direcao">
       <circle cx="130" cy="96" r="16" class="cabeca-svg"/>
       <rect x="112" y="150" width="36" height="16" rx="3" fill="none" class="traco"/>
       <text x="130" y="176" font-size="10" text-anchor="middle" class="rotulo" data-t="camera"></text>
@@ -101,6 +102,7 @@
     </div>
     <p class="note" data-t="notaLuz"></p>
   </aside>
+</div>
 </main>
 <video id="vid" muted playsinline preload="auto" hidden></video>
 <script type="module" src="app.js"></script>
