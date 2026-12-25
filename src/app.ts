@@ -1,6 +1,6 @@
 import { readExr, criarConversao, toOtio, toEdl, addToProject, novoId, exposureStats, falseColor, zone, luma, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
 import { carregarDetector, escalaDoQuadro, distribuicao, ESCALAS, CORES_ESCALA, type Escala, type Rosto } from './escala';
-import { esc, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
+import { esc, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco } from '../lumiere-ui/ui';
 import { analyzePixels, detectCuts, histDiff, pixDiff } from './analise';
 import { TEXTOS, traduzirAnalise } from './textos';
 
@@ -471,7 +471,7 @@ aoMudarProjeto((p) => {
   sf.innerHTML = `<option value="">${t('semFilme')}</option>` + (p.filmes ?? []).map((x) => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('');
   sf.value = (p.filmes ?? []).some((x) => x.id === af) ? af : '';
   sf.hidden = !(p.filmes ?? []).length;
-  const sel = $<HTMLSelectElement>('planoProjeto'), atual = sel.value;
+  const sel = $<HTMLSelectElement>('planoProjeto'), atual = sel.value || planoDoEndereco();
   sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');
   sel.value = p.planos.some((x) => x.id === atual) ? atual : '';
 });

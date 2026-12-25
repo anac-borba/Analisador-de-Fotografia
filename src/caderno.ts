@@ -1,4 +1,4 @@
-import { addToProject, removeFromProject, saveToBrowser, novoId, type Projeto, type Filme } from 'cor-cinema';
+import { addToProject, removeFromProject, novoId, type Projeto, type Filme } from 'cor-cinema';
 import { esc, imagem, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, miniatura, type Dicionario } from '../lumiere-ui/ui';
 import { ESCALAS, CORES_ESCALA, type Escala } from './escala';
 import { PAISES, SUGESTOES, decada } from './catalogo';
@@ -11,7 +11,6 @@ const TEXTOS: Dicionario = {
   tirarFoto: { pt: 'Tirar {n}', en: 'Remove {n}' },
   confirmarFoto: { pt: 'Tirar "{n}" do projeto?', en: 'Remove "{n}" from the project?' },
   fotoRuim: { pt: 'Não consegui abrir {n}. Use JPG, PNG ou WebP.', en: 'Could not open {n}. Use JPG, PNG or WebP.' },
-  fotoGrande: { pt: 'O navegador ficou sem espaço para {n}. Salve o projeto num arquivo ou tire outras fotos.', en: 'The browser ran out of space for {n}. Save the project to a file or remove other photos.' },
   titulo: { pt: 'Caderno de cinema', en: 'Cinema notebook' },
   sub: { pt: 'Os filmes que você estuda, com os quadros, as paletas, o ritmo e os silêncios que salvou nas ferramentas.', en: 'The films you study, with the frames, palettes, rhythm and silences you saved in the tools.' },
   novoFilme: { pt: 'Novo filme', en: 'New film' },
@@ -276,11 +275,9 @@ async function porFotos(filme: string, arquivos: File[]) {
     const nome = arq.name.replace(/\.[^.]+$/, '');
     let foto: ImageBitmap;
     try { foto = await createImageBitmap(arq); } catch { avisar(t('fotoRuim', { n: arq.name }), 6000); continue; }
-    const imagem = miniatura(foto, foto.width, foto.height, 1280, 0.82), antes = obterProjeto();
+    const imagem = miniatura(foto, foto.width, foto.height, 1280, 0.82);
     foto.close();
-    const depois = addToProject(antes, 'referencias', { id: novoId('ref'), filme, nome, imagem, origem: 'caderno' });
-    if (!saveToBrowser(depois)) { saveToBrowser(antes); avisar(t('fotoGrande', { n: arq.name }), 8000); return; }
-    atualizarProjeto(depois);
+    atualizarProjeto(addToProject(obterProjeto(), 'referencias', { id: novoId('ref'), filme, nome, imagem, origem: 'caderno' }));
   }
 }
 

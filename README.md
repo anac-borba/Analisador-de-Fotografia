@@ -17,6 +17,8 @@ Tudo roda no navegador: o arquivo não sai do computador e não existe servidor.
 <img src="docs/trecho.png" alt="Análise de um trecho: faixa de cores, três planos detectados e a ficha do plano escolhido" width="100%">
 
 
+Os projetos das quatro ferramentas ficam na **[central do Lumière](https://anac-borba.github.io/Gerador-de-LUT/projetos.html)**, que junta tudo por plano e gera o dossiê em PDF.
+
 Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
 
 ## Novo na versão 2.3
