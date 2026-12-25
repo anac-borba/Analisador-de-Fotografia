@@ -1,6 +1,6 @@
 import { readExr, criarConversao, toOtio, toEdl, addToProject, novoId, exposureStats, falseColor, zone, luma, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
 import { carregarDetector, escalaDoQuadro, distribuicao, ESCALAS, CORES_ESCALA, type Escala, type Rosto } from './escala';
-import { iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
+import { esc, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
 import { analyzePixels, detectCuts, histDiff, pixDiff } from './analise';
 import { TEXTOS, traduzirAnalise } from './textos';
 
@@ -261,7 +261,7 @@ function mostrarRitmo() {
 function listarComparacoes() {
   const sel = $<HTMLSelectElement>('compararCom'), atual = sel.value;
   const outras = obterProjeto().analises.filter((a) => a.ritmo?.duracaoMedia);
-  sel.innerHTML = `<option value="">${t('compararNada')}</option>` + outras.map((a) => `<option value="${a.id}">${a.nome}</option>`).join('');
+  sel.innerHTML = `<option value="">${t('compararNada')}</option>` + outras.map((a) => `<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join('');
   sel.value = outras.some((a) => a.id === atual) ? atual : '';
   sel.hidden = !outras.length;
   compararRitmo();
@@ -307,10 +307,10 @@ function mostrarRostos(rostos: Rosto[]) {
     palcoEl().appendChild(b);
   }
   const area = ultima ? { y: ultima.act.y, h: ultima.act.h } : { y: 0, h: 1 };
-  const esc = escalaDoQuadro(rostos, area);
-  $('escala').textContent = t(`esc-${esc}`);
+  const escala = escalaDoQuadro(rostos, area);
+  $('escala').textContent = t(`esc-${escala}`);
   $('escalas2').textContent = rostos.length ? t('rostos', { n: rostos.length, p: Math.round((Math.max(...rostos.map((r) => r.h)) / area.h) * 100) }) : t('semRostos');
-  return esc;
+  return escala;
 }
 
 function media(cores: string[]): string {
@@ -468,11 +468,11 @@ $('baixarRoteiro').addEventListener('click', () => baixar(roteiroPng(), `${nomeA
 aoMudarProjeto((p) => {
   if (planos.length) listarComparacoes();
   const sf = $<HTMLSelectElement>('filmeProjeto'), af = sf.value;
-  sf.innerHTML = `<option value="">${t('semFilme')}</option>` + (p.filmes ?? []).map((x) => `<option value="${x.id}">${x.titulo.replace(/</g, '&lt;')}</option>`).join('');
+  sf.innerHTML = `<option value="">${t('semFilme')}</option>` + (p.filmes ?? []).map((x) => `<option value="${esc(x.id)}">${esc(x.titulo)}</option>`).join('');
   sf.value = (p.filmes ?? []).some((x) => x.id === af) ? af : '';
   sf.hidden = !(p.filmes ?? []).length;
   const sel = $<HTMLSelectElement>('planoProjeto'), atual = sel.value;
-  sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${x.id}">${x.nome}</option>`).join('');
+  sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');
   sel.value = p.planos.some((x) => x.id === atual) ? atual : '';
 });
 atualizarProjeto(obterProjeto());
