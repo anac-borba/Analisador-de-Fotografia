@@ -2,6 +2,11 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## Próxima versão
+
+- Acessibilidade: a página passa no axe (WCAG 2.1 AA) no celular e no computador, no claro e no escuro, e o CI barra qualquer problema novo.
+- A página inteira fica dentro da região principal, e o diagrama de luz tem nome.
+
 ## 2.6.0 — 2026-12-23
 
 - "Detectar rostos" agora também define o sujeito, e a luz e o fundo são medidos na pessoa certa. Nos filmes de teste, o sujeito foi de 39% para 57% de acerto e o fundo, de 47% para 63%.
