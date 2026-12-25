@@ -1,5 +1,5 @@
 import { addToProject, removeFromProject, saveToBrowser, novoId, type Projeto, type Filme } from 'cor-cinema';
-import { iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, miniatura, type Dicionario } from '../lumiere-ui/ui';
+import { esc, imagem, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, miniatura, type Dicionario } from '../lumiere-ui/ui';
 import { ESCALAS, CORES_ESCALA, type Escala } from './escala';
 import { PAISES, SUGESTOES, decada } from './catalogo';
 
@@ -75,8 +75,7 @@ const TEXTOS: Dicionario = {
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-const fmt = (n: number, d = 1) => n.toLocaleString(idiomaAtual() === 'pt' ? 'pt-BR' : 'en-US', { maximumFractionDigits: d });
+const fmt = (n: number, d = 1) => Number(n).toLocaleString(idiomaAtual() === 'pt' ? 'pt-BR' : 'en-US', { maximumFractionDigits: d });
 
 iniciar({ ferramenta: 'caderno', titulo: { pt: 'Caderno de cinema', en: 'Cinema notebook' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { preencherFiltros(); desenhar(obterProjeto()); } });
 
@@ -104,10 +103,10 @@ function cartao(p: Projeto, f: Filme): string {
   const escolher = (texto: string, classe: string) => `<label class="${classe}"><input type="file" accept="image/*" multiple data-fotos>${texto}</label>`;
   const capa = r.refs[0];
   const abertura = capa
-    ? `<div class="abertura"><img src="${capa.imagem}" alt="${esc(capa.nome)}"></div>`
+    ? `<div class="abertura"><img src="${imagem(capa.imagem)}" alt="${esc(capa.nome)}"></div>`
     : `<div class="abertura sem-foto">${escolher(t('porFoto'), 'por-foto')}<p>${t('soltarFoto')}</p></div>`;
   const quadros = capa
-    ? `<div class="quadros">${r.refs.map((q) => `<figure><button type="button" data-abertura="${q.id}" aria-label="${esc(t('usarAbertura', { n: q.nome }))}" aria-pressed="${q === capa}"><img src="${q.imagem}" alt="" loading="lazy"></button><figcaption><span>${esc(q.nome)}</span><button type="button" data-tirar="${q.id}" aria-label="${esc(t('tirarFoto', { n: q.nome }))}">×</button></figcaption></figure>`).join('')}</div>${escolher(t('maisFotos'), 'mais-fotos')}`
+    ? `<div class="quadros">${r.refs.map((q) => `<figure><button type="button" data-abertura="${esc(q.id)}" aria-label="${esc(t('usarAbertura', { n: q.nome }))}" aria-pressed="${q === capa}"><img src="${imagem(q.imagem)}" alt="" loading="lazy"></button><figcaption><span>${esc(q.nome)}</span><button type="button" data-tirar="${esc(q.id)}" aria-label="${esc(t('tirarFoto', { n: q.nome }))}">×</button></figcaption></figure>`).join('')}</div>${escolher(t('maisFotos'), 'mais-fotos')}`
     : '';
   const zonas = r.zonas ? `<div class="regua"><small>${t('zonas')}</small><div>${r.zonas.map((z, i) => `<i style="background:rgb(${Array(3).fill(Math.round(8 + i * 24.4)).join()});color:${i < 5 ? '#fff' : '#000'}">${Math.round(z * 100)}%</i>`).join('')}</div></div>` : '';
   const paleta = r.paleta.length ? `<div class="paleta">${r.paleta.map((c) => `<i style="background:${esc(c)}" title="${esc(c)}"></i>`).join('')}</div>` : '';
@@ -122,8 +121,8 @@ function cartao(p: Projeto, f: Filme): string {
     ? `<div class="escalas">${ESCALAS.filter((e) => r.escalas![e] > 0.01).map((e) => `<div style="flex:${r.escalas![e]};background:${CORES_ESCALA[e]}" title="${t(`esc-${e}`)} ${Math.round(r.escalas![e] * 100)}%"></div>`).join('')}</div>
        <div class="legenda">${ESCALAS.filter((e) => r.escalas![e] > 0.01).map((e) => `<span><i style="background:${CORES_ESCALA[e]}"></i>${t(`esc-${e}`)} ${Math.round(r.escalas![e] * 100)}%</span>`).join('')}</div>`
     : '';
-  const tags = f.tags?.length ? `<div class="tags">${f.tags.map((x, i) => esc(i ? x : x[0].toUpperCase() + x.slice(1))).join(', ')}</div>` : '';
-  return `<article class="filme" data-id="${f.id}">
+  const tags = f.tags?.length ? `<div class="tags">${f.tags.filter(Boolean).map((x, i) => esc(i ? x : String(x)[0].toUpperCase() + String(x).slice(1))).join(', ')}</div>` : '';
+  return `<article class="filme" data-id="${esc(f.id)}">
     ${abertura}
     <div class="ficha"><header><h2>${esc(f.titulo)}</h2><p class="linha">${linha}</p>${tags}
       <div class="mini-acoes"><button class="pequeno" data-acao="editar">${t('editar')}</button><button class="pequeno" data-acao="remover">${t('remover')}</button></div></header>
@@ -162,7 +161,7 @@ function desenharGrupos(p: Projeto) {
       comCon.length ? `<div><small>${t('contraste')}</small><b>${Math.round((comCon.reduce((s, r) => s + r.contraste!, 0) / comCon.length) * 100)}%</b></div>` : '',
     ].join('');
     const mz = zonas ? Math.max(...zonas, 0.001) : 1;
-    return `<article class="grupo"><h3>${esc(k)}</h3><p class="titulos">${t('filmesN', { n: filmes.length })}: ${filmes.map((f) => esc(f.titulo) + (f.ano ? ` (${f.ano})` : '')).join(', ')}</p>
+    return `<article class="grupo"><h3>${esc(k)}</h3><p class="titulos">${t('filmesN', { n: filmes.length })}: ${filmes.map((f) => esc(f.titulo) + (f.ano ? ` (${esc(f.ano)})` : '')).join(', ')}</p>
       ${paleta.length ? `<div class="paleta">${paleta.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>` : ''}
       ${nums ? `<div class="numeros">${nums}</div>` : ''}
       ${zonas ? `<div class="mini-zonas" title="${t('zonas')}">${zonas.map((z, i) => `<i style="height:${(z / mz) * 100}%;opacity:${0.35 + i * 0.065}"></i>`).join('')}</div>` : ''}
@@ -206,8 +205,8 @@ function desenhar(p: Projeto) {
     ...p.analises.filter((a) => !a.filme && !p.referencias.some((r) => r.nome === a.nome)).map((a) => ({ tipo: 'analises' as const, id: a.id, nome: a.nome, img: '' })),
   ];
   $('soltos').hidden = !soltos.length || !filmes.length;
-  const opcoes = `<option value="">${t('ligarA')}</option>` + filmes.map((f) => `<option value="${f.id}">${esc(f.titulo)}</option>`).join('');
-  $('soltosLista').innerHTML = soltos.map((s) => `<div class="solto">${s.img ? `<img src="${s.img}" alt="">` : '<div class="sem-img"></div>'}<span>${esc(s.nome)}</span><select data-tipo="${s.tipo}" data-id="${s.id}">${opcoes}</select></div>`).join('');
+  const opcoes = `<option value="">${t('ligarA')}</option>` + filmes.map((f) => `<option value="${esc(f.id)}">${esc(f.titulo)}</option>`).join('');
+  $('soltosLista').innerHTML = soltos.map((s) => `<div class="solto">${s.img ? `<img src="${imagem(s.img)}" alt="">` : '<div class="sem-img"></div>'}<span>${esc(s.nome)}</span><select data-tipo="${s.tipo}" data-id="${esc(s.id)}">${opcoes}</select></div>`).join('');
 }
 
 function ligar(p: Projeto, tipo: 'referencias' | 'analises', id: string, filme: string): Projeto {

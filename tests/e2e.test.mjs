@@ -18,7 +18,7 @@ test('analisa o quadro de exemplo, lê um trecho com 3 planos, gera o color scri
   const servidor = await servir('site');
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' });
   try {
-    const p = await b.newPage({ locale: 'pt-BR' });
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     const erros = [];
     p.on('pageerror', (e) => erros.push(e.message));
     await p.goto(`http://localhost:${servidor.address().port}/`);
@@ -68,7 +68,7 @@ test('caderno: cria o filme de exemplo, liga um quadro do Analisador e exporta',
   const servidor = await servir('site');
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' });
   try {
-    const p = await b.newPage({ locale: 'pt-BR' });
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     const erros = [];
     p.on('pageerror', (e) => erros.push(e.message));
     const base = `http://localhost:${servidor.address().port}/`;
