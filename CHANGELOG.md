@@ -2,6 +2,11 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## Próxima versão
+
+- Novo visual, inspirado no visor de uma câmera de cinema: a imagem ocupa a tela, e os dados técnicos ficam no topo. A fonte agora é a Archivo, servida pelo próprio site. Vale também para o Caderno.
+- Quadro de exemplo novo, renderizado na Previs.
+
 ## 2.7.0 — 2026-12-25
 
 - Vários projetos: cada projeto fica guardado no navegador, e a [central](https://anac-borba.github.io/Gerador-de-LUT/projetos.html) abre, duplica e exclui qualquer um deles. “Novo projeto” não apaga mais o anterior.

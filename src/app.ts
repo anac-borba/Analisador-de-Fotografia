@@ -104,20 +104,14 @@ function atualizarTitulo() {
   $('title').textContent = tipo === 'exemplo' ? t('quadroExemplo') : nomeArquivo;
 }
 
-function desenharExemplo() {
+async function desenharExemplo() {
+  const img = new Image();
+  img.src = 'exemplos/quadro.jpg';
+  await img.decode().catch(() => undefined);
+  if (tipo !== 'exemplo') return;
   view.width = 1280; view.height = 720;
-  const g = vctx, topo = 92, h = 536;
-  g.fillStyle = '#000'; g.fillRect(0, 0, 1280, 720);
-  g.save(); g.beginPath(); g.rect(0, topo, 1280, h); g.clip();
-  let gr = g.createLinearGradient(0, topo, 1280, topo); gr.addColorStop(0, '#2a2824'); gr.addColorStop(0.3, '#1d2a33'); gr.addColorStop(1, '#0f171c'); g.fillStyle = gr; g.fillRect(0, topo, 1280, h);
-  gr = g.createRadialGradient(60, topo + 90, 10, 60, topo + 90, 300); gr.addColorStop(0, 'rgba(233,200,150,.35)'); gr.addColorStop(1, 'rgba(233,200,150,0)'); g.fillStyle = gr; g.fillRect(0, topo, 1280, h);
-  g.fillStyle = '#2b3d47'; g.fillRect(880, topo + 90, 260, 300); g.fillStyle = '#3e5866'; g.fillRect(896, topo + 106, 228, 268);
-  g.fillStyle = '#121a1f'; g.fillRect(0, topo + 440, 1280, 96);
-  gr = g.createLinearGradient(330, 0, 520, 0); gr.addColorStop(0, '#d6a777'); gr.addColorStop(0.55, '#8a6a4e'); gr.addColorStop(1, '#22313a');
-  g.fillStyle = gr; g.beginPath(); g.ellipse(425, topo + 520, 150, 170, 0, Math.PI, 0); g.fill();
-  g.beginPath(); g.arc(425, topo + 230, 72, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#1b2329'; g.fillRect(400, topo + 290, 50, 70);
-  g.restore();
+  vctx.fillStyle = '#000'; vctx.fillRect(0, 0, 1280, 720);
+  if (img.naturalWidth) vctx.drawImage(img, 0, 0, 1280, 720);
   tipo = 'exemplo'; atualizarTitulo();
   $('srcnote').textContent = t('notaExemplo');
   analisarVisor();
@@ -476,5 +470,5 @@ aoMudarProjeto((p) => {
   sel.value = p.planos.some((x) => x.id === atual) ? atual : '';
 });
 atualizarProjeto(obterProjeto());
-desenharExemplo();
+await desenharExemplo();
 document.documentElement.dataset.pronto = idiomaAtual();

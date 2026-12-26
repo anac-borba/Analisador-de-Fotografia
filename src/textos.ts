@@ -9,7 +9,7 @@ export const TEXTOS: Dicionario = {
   'tipo-print': { pt: 'print', en: 'still' },
   'tipo-trecho': { pt: 'trecho', en: 'clip' },
   quadroExemplo: { pt: 'Quadro de exemplo', en: 'Sample frame' },
-  notaExemplo: { pt: 'Quadro de exemplo desenhado no navegador. Arraste um print ou um vídeo curto para cima dele.', en: 'Sample frame drawn in the browser. Drop a still or a short video on it.' },
+  notaExemplo: { pt: 'Quadro de exemplo renderizado na Previs 3D. Arraste um print ou um vídeo curto para cima dele.', en: 'Sample frame rendered in 3D Previs. Drag a still or a short video onto it.' },
   notaLocal: { pt: 'Análise feita no seu navegador. O arquivo não sai do computador.', en: 'Analyzed in your browser. The file never leaves your computer.' },
   notaPlano: { pt: 'Plano {n} de {total}, quadro do meio ({t}). Clique em outro plano para analisar.', en: 'Shot {n} of {total}, middle frame ({t}). Click another shot to analyze it.' },
   erroImagem: { pt: 'Não consegui abrir essa imagem. Tente JPG, PNG ou WebP.', en: "Couldn't open that image. Try JPG, PNG or WebP." },
