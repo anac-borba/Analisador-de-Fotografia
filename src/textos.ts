@@ -74,6 +74,7 @@ export const TEXTOS: Dicionario = {
   maisLento: { pt: 'Este trecho corta {r}× mais devagar que "{n}".', en: 'This clip cuts {r}× slower than "{n}".' },
   maisRapido: { pt: 'Este trecho corta {r}× mais rápido que "{n}".', en: 'This clip cuts {r}× faster than "{n}".' },
   ritmoIgual: { pt: 'O ritmo é parecido com o de "{n}".', en: 'The rhythm is close to "{n}".' },
+  ritmoEpoca: { pt: 'Para comparar: em filmes de língua inglesa, o plano médio durava cerca de 10 s nos anos 1930 e 1940 e menos de 4 s depois de 2000 (Cutting e outros, 2011).', en: 'For comparison: in English-language films, the average shot lasted about 10 s in the 1930s and 1940s and less than 4 s after 2000 (Cutting et al., 2011).' },
   semComparar: { pt: 'Salve outros trechos no projeto para comparar o ritmo.', en: 'Save other clips to the project to compare the rhythm.' },
   escalaPlano: { pt: 'Escala do plano', en: 'Shot size' },
   escalaDica: { pt: 'Estimada pelo tamanho do maior rosto no quadro.', en: 'Estimated from the size of the largest face in the frame.' },

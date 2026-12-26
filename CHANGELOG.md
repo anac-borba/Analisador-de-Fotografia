@@ -4,6 +4,7 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 ## Próxima versão
 
+- O painel de ritmo mostra, para comparar, a duração média dos planos por época, segundo Cutting e outros (2011).
 - Correção: com o computador ocupado, a primeira amostra de um vídeo podia sair preta e escurecer a cor do primeiro plano. A leitura agora usa o meio de cada intervalo.
 - O exemplo agora é um quadro de *A Carruagem Fantasma* (1921), e o visor respeita a altura da tela em imagens 4:3.
 - Novo visual, inspirado no visor de uma câmera de cinema: a imagem ocupa a tela, e os dados técnicos ficam no topo. A fonte agora é a Archivo, servida pelo próprio site. Vale também para o Caderno.
