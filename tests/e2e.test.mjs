@@ -23,7 +23,9 @@ test('analisa o quadro de exemplo, lê um trecho com 3 planos, gera o color scri
     p.on('pageerror', (e) => erros.push(e.message));
     await p.goto(`http://localhost:${servidor.address().port}/`);
     await p.waitForSelector('html[data-pronto]');
-    assert.match(await p.textContent('#ar'), /2,39 : 1/);
+    assert.match(await p.textContent('#ar'), /1,37 : 1/);
+    await p.setInputFiles('#file', 'tests/fixtures/letterbox.jpg');
+    await p.waitForFunction(() => /2,39 : 1/.test(document.querySelector('#ar').textContent));
     assert.equal(await p.textContent('#comp'), 'Regra dos terços');
     await p.setInputFiles('#file', 'tests/fixtures/tres-planos.webm');
     await p.waitForFunction(() => document.querySelectorAll('#roteiro button').length > 0, null, { timeout: 60000 });

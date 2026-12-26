@@ -97,7 +97,7 @@ function desenharExposicao() {
   c.getContext('2d')!.putImageData(src, 0, 0);
 }
 
-const analisarVisor = () => { mostrar(analisar(view.width, view.height)); analisarExposicao(); };
+const analisarVisor = () => { $('stage').style.setProperty('--ar', String(view.width / view.height)); mostrar(analisar(view.width, view.height)); analisarExposicao(); };
 
 function atualizarTitulo() {
   $('eyebrow').textContent = `${t('titulo-ferramenta')} · ${t('tipo-' + tipo)}`;
@@ -109,9 +109,8 @@ async function desenharExemplo() {
   img.src = 'exemplos/quadro.jpg';
   await img.decode().catch(() => undefined);
   if (tipo !== 'exemplo') return;
-  view.width = 1280; view.height = 720;
-  vctx.fillStyle = '#000'; vctx.fillRect(0, 0, 1280, 720);
-  if (img.naturalWidth) vctx.drawImage(img, 0, 0, 1280, 720);
+  view.width = img.naturalWidth || 1280; view.height = img.naturalHeight || 720;
+  if (img.naturalWidth) vctx.drawImage(img, 0, 0);
   tipo = 'exemplo'; atualizarTitulo();
   $('srcnote').textContent = t('notaExemplo');
   analisarVisor();
