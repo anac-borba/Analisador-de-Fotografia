@@ -135,8 +135,11 @@ function abrirImagem(f: File) {
 const vid = $<HTMLVideoElement>('vid');
 let trabalho = 0;
 const buscar = (s: number) => new Promise<void>((ok) => {
-  const feito = () => { vid.removeEventListener('seeked', feito); clearTimeout(limite); ok(); };
-  const limite = setTimeout(feito, 3000);
+  const feito = () => {
+    if (vid.readyState < 2) { vid.addEventListener('loadeddata', feito, { once: true }); return; }
+    vid.removeEventListener('seeked', feito); clearTimeout(limite); ok();
+  };
+  const limite = setTimeout(() => { vid.removeEventListener('seeked', feito); vid.removeEventListener('loadeddata', feito); ok(); }, 3000);
   vid.addEventListener('seeked', feito); vid.currentTime = s;
 });
 function capturar(maxW: number) { const s = Math.min(1, maxW / vid.videoWidth); view.width = Math.round(vid.videoWidth * s); view.height = Math.round(vid.videoHeight * s); vctx.drawImage(vid, 0, 0, view.width, view.height); }
@@ -163,7 +166,7 @@ async function abrirVideo(f: File) {
   const diffs: number[] = [], pix: number[] = [], tempos: number[] = [];
   for (let k = 0; k < n; k++) {
     if (meu !== trabalho) return;
-    const s = k * passo; await buscar(s); sx.drawImage(vid, 0, 0, 64, 36);
+    const s = k * passo; await buscar(Math.min(s + passo / 2, duracao)); sx.drawImage(vid, 0, 0, 64, 36);
     const d = sx.getImageData(0, 0, 64, 36).data, h = new Float32Array(64);
     let r = 0, g = 0, b = 0;
     for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; h[(d[i] >> 6) * 16 + (d[i + 1] >> 6) * 4 + (d[i + 2] >> 6)]++; }
