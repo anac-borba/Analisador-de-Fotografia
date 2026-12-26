@@ -249,14 +249,24 @@ $('form').addEventListener('submit', (e) => {
   avisar(t('salvo'));
 });
 
-$('exemplo').addEventListener('click', () => {
-  const p = obterProjeto();
-  if (p.filmes.some((f) => f.titulo === 'Morangos Silvestres' || f.titulo === 'Wild Strawberries')) return;
-  atualizarProjeto(addToProject(p, 'filmes', {
-    id: novoId('filme'), titulo: idiomaAtual() === 'pt' ? 'Morangos Silvestres' : 'Wild Strawberries', diretor: 'Ingmar Bergman', ano: 1957, fotografia: 'Gunnar Fischer', pais: 'SE',
-    tags: idiomaAtual() === 'pt' ? ['memória', 'luz do verão', 'rostos', 'sonho'] : ['memory', 'summer light', 'faces', 'dream'],
-    notas: '', criadoEm: new Date().toISOString(),
-  }));
+$('exemplo').addEventListener('click', async () => {
+  const pt = idiomaAtual() === 'pt', criadoEm = new Date().toISOString();
+  const tem = (...titulos: string[]) => obterProjeto().filmes.some((f) => titulos.includes(f.titulo));
+  if (!tem('A Carruagem Fantasma', 'The Phantom Carriage')) {
+    const filme = novoId('filme');
+    atualizarProjeto(addToProject(obterProjeto(), 'filmes', {
+      id: filme, titulo: pt ? 'A Carruagem Fantasma' : 'The Phantom Carriage', diretor: 'Victor Sjöström', ano: 1921, fotografia: 'Julius Jaenzon', pais: 'SE',
+      tags: pt ? ['noite', 'sobreposição', 'cinema mudo'] : ['night', 'double exposure', 'silent film'], notas: '', criadoEm,
+    }));
+    const foto = await fetch('exemplos/quadro.jpg').then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+    if (foto) await porFotos(filme, [new File([foto], pt ? 'Quadro do filme.jpg' : 'Film frame.jpg', { type: 'image/jpeg' })]);
+  }
+  if (!tem('Morangos Silvestres', 'Wild Strawberries')) {
+    atualizarProjeto(addToProject(obterProjeto(), 'filmes', {
+      id: novoId('filme'), titulo: pt ? 'Morangos Silvestres' : 'Wild Strawberries', diretor: 'Ingmar Bergman', ano: 1957, fotografia: 'Gunnar Fischer', pais: 'SE',
+      tags: pt ? ['memória', 'luz do verão', 'rostos', 'sonho'] : ['memory', 'summer light', 'faces', 'dream'], notas: '', criadoEm,
+    }));
+  }
 });
 
 $('filmes').addEventListener('click', (e) => {

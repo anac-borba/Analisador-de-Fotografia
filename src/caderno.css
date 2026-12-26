@@ -18,8 +18,8 @@
 .abertura img{display:block;max-width:100%;max-height:min(72vh,680px);width:auto;height:auto}
 .filme:first-child .abertura{margin-inline:calc(-1*clamp(18px,2vw,28px))}
 .filme:not(:first-child) .abertura{height:320px}.filme:not(:first-child) .abertura img{max-height:320px}
-.sem-foto{background:var(--painel2);align-content:center;gap:14px;padding:44px 24px;text-align:center;min-height:240px}
-.sem-foto p{margin:0;max-width:34em;color:var(--suave)}
+.abertura.sem-foto{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;height:auto!important;margin-inline:0!important;padding:20px 0;background:none;border-block:1px solid var(--linha)}
+.sem-foto p{flex:1 1 220px;margin:0;color:var(--suave)}
 .por-foto,.mais-fotos{position:relative;cursor:pointer;display:inline-flex;align-items:center;min-height:46px;padding:0 20px;font-size:17px}
 .por-foto{background:var(--acento);color:var(--sobre-acento)}.mais-fotos{align-self:flex-start;background:var(--painel2)}
 .por-foto input,.mais-fotos input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:0}
