@@ -134,10 +134,17 @@ function abrirImagem(f: File) {
 
 const vid = $<HTMLVideoElement>('vid');
 let trabalho = 0;
+const SAFARI = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+/** O Safari avisa que chegou ao ponto antes de trocar o quadro. Sem esta espera, o desenho sai com o quadro anterior. */
+const quadroNovo = (v: HTMLVideoElement) => {
+  if (!SAFARI || !('requestVideoFrameCallback' in v)) return Promise.resolve();
+  return new Promise<void>((ok) => { const fim = setTimeout(ok, 400); v.requestVideoFrameCallback(() => { clearTimeout(fim); ok(); }); });
+};
 const buscar = (s: number) => new Promise<void>((ok) => {
+  const quadro = quadroNovo(vid);
   const feito = () => {
     if (vid.readyState < 2) { vid.addEventListener('loadeddata', feito, { once: true }); return; }
-    vid.removeEventListener('seeked', feito); clearTimeout(limite); ok();
+    vid.removeEventListener('seeked', feito); clearTimeout(limite); quadro.then(ok);
   };
   const limite = setTimeout(() => { vid.removeEventListener('seeked', feito); vid.removeEventListener('loadeddata', feito); ok(); }, 3000);
   vid.addEventListener('seeked', feito); vid.currentTime = s;

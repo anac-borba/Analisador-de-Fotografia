@@ -25,6 +25,7 @@ test('analisa o quadro de exemplo, lê um trecho com 3 planos, gera o color scri
     const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     const erros = [];
     p.on('pageerror', (e) => erros.push(e.message));
+    if (NAVEGADOR !== 'chromium') p.on('console', (m) => console.log(NAVEGADOR, m.type(), m.text().slice(0, 300)));
     await p.goto(`http://localhost:${servidor.address().port}/`);
     await p.waitForSelector('html[data-pronto]');
     assert.match(await p.textContent('#ar'), /1,37 : 1/);
