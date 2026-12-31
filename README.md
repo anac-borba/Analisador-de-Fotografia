@@ -21,6 +21,12 @@ Os projetos das quatro ferramentas ficam na **[central do Lumière](https://anac
 
 Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
 
+## Que lente foi usada
+
+Bordas paralelas no mundo se aproximam na imagem, e o quanto elas se aproximam depende da lente. Você põe duas linhas sobre bordas paralelas do cenário e outras duas sobre bordas que formam ângulo reto com as primeiras, como os lados de uma mesa. A ferramenta mostra a focal em Full Frame e em Super 35 e a faixa em que ela pode estar.
+
+Em 200 cenas sorteadas, com até 1 pixel de erro em cada ponta, o erro do meio foi de 1,2%, e em nove de cada dez ficou abaixo de 3,5%. Um teste refaz a conta numa mesa renderizada no Blender com lente conhecida. Num filme de verdade o erro é maior, porque o quadro pode ter sido cortado, a lente pode distorcer e as anamórficas esticam a imagem.
+
 ## Novo na versão 2.3
 
 - Falsa cor e zonas de Ansel Adams sobre o quadro, com o histograma das zonas, o contraste e a porcentagem de pretos cortados e brancos estourados.

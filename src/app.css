@@ -87,3 +87,12 @@ aside .note{margin:auto 0 0}
 
 #escalasBarra{border:1px solid var(--linha)}
 .botoes-vhead{display:flex;gap:6px}
+
+#linhasLente{position:absolute;inset:0}
+#linhasLente[hidden]{display:none}
+#linhasLente svg{position:absolute;inset:0;width:100%;height:100%}
+#linhasLente line{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 2px #000)}
+#linhasLente .par2{stroke-dasharray:7 5}
+#linhasLente button{position:absolute;width:32px;height:32px;min-width:0;padding:0;margin:-16px 0 0 -16px;border:0;background:none;cursor:grab;touch-action:none}
+#linhasLente button::after{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000}
+#linhasLente button.par2::after{background:#000;box-shadow:0 0 0 2px #fff}

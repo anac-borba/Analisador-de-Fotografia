@@ -2,6 +2,7 @@ import { readExr, criarConversao, toOtio, toEdl, addToProject, novoId, exposureS
 import { carregarDetector, escalaDoQuadro, distribuicao, ESCALAS, CORES_ESCALA, type Escala, type Rosto } from './escala';
 import { esc, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco } from '../lumiere-ui/ui';
 import { analyzePixels, detectCuts, histDiff, pixDiff } from './analise';
+import { criarLinhas } from './linhas';
 import { TEXTOS, traduzirAnalise } from './textos';
 
 type Analise = ReturnType<typeof analyzePixels> & { shot?: { n: number; start: number; end: number } };
@@ -23,7 +24,7 @@ let duracao = 0;
 let audio: AnaliseDeAudio | null = null;
 const BASE_ROSTOS = new URL('./rostos/', location.href).href;
 
-iniciar({ ferramenta: 'analisador', titulo: { pt: 'Analisador de fotografia', en: 'Cinematography analyzer' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { atualizarTitulo(); if (ultima) mostrar(ultima); desenharRoteiro(); mostrarRitmo(); atualizarRotulos(); } });
+iniciar({ ferramenta: 'analisador', titulo: { pt: 'Analisador de fotografia', en: 'Cinematography analyzer' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { atualizarTitulo(); if (ultima) mostrar(ultima); desenharRoteiro(); mostrarRitmo(); atualizarRotulos(); linhasDaLente.mostrar(medindoLente); mostrarLente(); } });
 
 function analisar(srcW: number, srcH: number, rostos: Rosto[] = []): Analise {
   const W = Math.min(320, srcW), H = Math.max(1, Math.round((srcH * W) / srcW));
@@ -97,7 +98,20 @@ function desenharExposicao() {
   c.getContext('2d')!.putImageData(src, 0, 0);
 }
 
-const analisarVisor = () => { $('stage').style.setProperty('--ar', String(view.width / view.height)); mostrar(analisar(view.width, view.height)); analisarExposicao(); };
+const linhasDaLente = criarLinhas($('stage'), (l, p) => t('ponta', { l, p }), () => mostrarLente());
+let medindoLente = false;
+function mostrarLente() {
+  $('estimarLente').textContent = t(medindoLente ? 'lenteFechar' : 'lenteEstimar');
+  $('estimarLente').setAttribute('aria-pressed', String(medindoLente));
+  if (!medindoLente || !ultima) { $('lenteValor').textContent = '—'; $('lenteTexto').textContent = t('lenteDica'); return; }
+  const r = linhasDaLente.medir(view.width, view.height, ultima.act);
+  if (typeof r === 'string') { $('lenteValor').textContent = '—'; $('lenteTexto').textContent = t('lente-' + r); return; }
+  $('lenteValor').textContent = t('lenteValor', { f: Math.round(r.fullFrame), s: Math.round(r.super35) });
+  $('lenteTexto').textContent = t('lenteFaixa', { a: Math.round(r.faixa[0]), b: Math.round(r.faixa[1]), h: Math.round(r.hfov) });
+}
+$('estimarLente').addEventListener('click', () => { medindoLente = !medindoLente; linhasDaLente.mostrar(medindoLente); $('ov').hidden = medindoLente; if (medindoLente) $('stage').scrollIntoView({ block: 'nearest' }); mostrarLente(); });
+
+const analisarVisor = () => { linhasDaLente.recomecar(); $('stage').style.setProperty('--ar', String(view.width / view.height)); mostrar(analisar(view.width, view.height)); analisarExposicao(); mostrarLente(); };
 
 function atualizarTitulo() {
   $('eyebrow').textContent = `${t('titulo-ferramenta')} · ${t('tipo-' + tipo)}`;

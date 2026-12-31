@@ -18,6 +18,32 @@ const servir = (pasta) => new Promise((ok) => {
   }).listen(0, () => ok(s));
 });
 
+test('estima a lente de uma mesa renderizada no Blender com 32 mm em Super 35', async () => {
+  const servidor = await servir('site');
+  const b = await abrirNavegador();
+  try {
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR', viewport: { width: 1360, height: 900 } });
+    await p.goto(`http://localhost:${servidor.address().port}/`);
+    await p.waitForSelector('html[data-pronto]');
+    await p.setInputFiles('#file', 'tests/fixtures/mesa-32mm.jpg');
+    await p.waitForFunction(() => /2,39 : 1/.test(document.querySelector('#ar').textContent));
+    await p.click('#estimarLente');
+    const { cantos: [a, c, d, e] } = JSON.parse(await readFile('tests/fixtures/mesa-32mm.json', 'utf8'));
+    const pontas = p.locator('#linhasLente button');
+    for (const [i, alvo] of [a, c, e, d, a, e, c, d].entries()) {
+      const area = await p.locator('#linhasLente').boundingBox(), ponta = await pontas.nth(i).boundingBox();
+      await p.mouse.move(ponta.x + 16, ponta.y + 16); await p.mouse.down();
+      await p.mouse.move(area.x + alvo[0] * area.width, area.y + alvo[1] * area.height, { steps: 3 }); await p.mouse.up();
+    }
+    if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO });
+    const texto = await p.textContent('#lenteValor'), s35 = Number(texto.match(/(\d+) mm em Super 35/)[1]);
+    assert.ok(Math.abs(s35 - 32) <= 1, texto);
+    await pontas.first().focus();
+    for (let i = 0; i < 30; i++) await p.keyboard.press('Shift+ArrowUp');
+    assert.notEqual(await p.textContent('#lenteValor'), texto);
+  } finally { await b.close(); servidor.close(); }
+});
+
 test('analisa o quadro de exemplo, lê um trecho com 3 planos, gera o color script e salva no projeto', async () => {
   const servidor = await servir('site');
   const b = await abrirNavegador();

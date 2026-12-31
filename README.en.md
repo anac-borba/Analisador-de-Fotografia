@@ -15,6 +15,10 @@ Everything runs in the browser: the file never leaves your computer and there is
 
 Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
 
+## Which lens was used
+
+Put two lines on parallel edges of the set and two more on edges at a right angle to them, such as the sides of a table. The tool works out the focal length on Full Frame and Super 35, with the range it may be in. In 200 random scenes with up to 1 pixel of error at each end, the median error was 1.2%. A test repeats it on a table rendered in Blender with a known lens. Real films are harder: frames may be cropped, lenses distort and anamorphics stretch the image.
+
 ## New in 2.3
 
 - False color and Ansel Adams zones over the frame, with the zone histogram, contrast and the share of crushed blacks and clipped whites.
