@@ -184,7 +184,7 @@ async function abrirVideo(f: File) {
   $('bar').querySelectorAll('.cut,.sel').forEach((e) => e.remove());
   $('prog').style.visibility = 'visible';
   let anterior: Float32Array | null = null, anteriorPx: Uint8ClampedArray | null = null;
-  const diffs: number[] = [], pix: number[] = [], tempos: number[] = [];
+  const diffs: number[] = [], pix: number[] = [], tempos: number[] = [], luz: number[] = [];
   for (let k = 0; k < n; k++) {
     if (meu !== trabalho) return;
     const s = k * passo; await buscar(Math.min(s + passo / 2, duracao)); sx.drawImage(vid, 0, 0, 64, 36);
@@ -194,11 +194,11 @@ async function abrirVideo(f: File) {
     const m = d.length / 4, cor = `rgb(${(r / m) | 0},${(g / m) | 0},${(b / m) | 0})`;
     coresAmostra.push(cor);
     bx.fillStyle = cor; bx.fillRect(k, 0, 1, 1);
-    diffs.push(anterior ? histDiff(h, anterior, m) : 0); pix.push(anteriorPx ? pixDiff(d, anteriorPx) : 0); tempos.push(s);
+    diffs.push(anterior ? histDiff(h, anterior, m) : 0); pix.push(anteriorPx ? pixDiff(d, anteriorPx) : 0); tempos.push(s); luz.push((0.2126 * r + 0.7152 * g + 0.0722 * b) / m / 255);
     anterior = h; anteriorPx = d;
     if (k % 4 === 0) { ($('prog').firstElementChild as HTMLElement).style.width = (k / n) * 100 + '%'; $('vstat').textContent = t('lendo', { p: Math.round((k / n) * 100) }); }
   }
-  planos = detectCuts(diffs, tempos, duracao, pix);
+  planos = detectCuts(diffs, tempos, duracao, pix, luz);
   planos.forEach((p, i) => {
     const fim = i + 1 < planos.length ? planos[i + 1].k : coresAmostra.length;
     p.cor = media(coresAmostra.slice(p.k, Math.max(p.k + 1, fim)));

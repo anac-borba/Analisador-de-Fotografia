@@ -179,7 +179,23 @@ export function analyzePixels(px, W, H, srcW, srcH, rostos: Area[] = []) {
     comp, compS, key, med, stops, crushed, clipped, hist, palette, cct, warm, dir, dx, dy, ratioL: subj ? ratioL : null, bg };
 }
 
-export function detectCuts(diffs, times, dur, pix) {
+const PRETO = 0.035, DURACAO_FADE = 2.5;
+
+/** A imagem que surge do preto aos poucos, ou some nele, ainda é o mesmo plano. O corte seco para o preto continua sendo corte. */
+function noFade(luz: number[], times: number[], k: number): boolean {
+  const perto = (i: number) => i >= 0 && i < luz.length && Math.abs(times[i] - times[k]) <= DURACAO_FADE;
+  const rampa = (de: number, passo: 1 | -1) => {
+    let i = de, subidas = 0;
+    while (perto(i + passo) && luz[i + passo] >= luz[i] * 1.03 + 0.002) { i += passo; subidas++; }
+    return subidas >= 2 && luz[de] < luz[i] * 0.7 ? i : -1;
+  };
+  let a = k - 1; while (perto(a) && luz[a] >= PRETO && luz[a] <= luz[a + 1]) a--;
+  if (perto(a) && luz[a] < PRETO && rampa(a + 1, 1) >= k) return true;
+  let d = k; while (perto(d) && luz[d] >= PRETO && luz[d] <= luz[d - 1]) d++;
+  return perto(d) && luz[d] < PRETO && rampa(d - 1, -1) >= 0 && rampa(d - 1, -1) < k;
+}
+
+export function detectCuts(diffs, times, dur, pix, luz?: number[]) {
   const cuts = [0];
   for (let k = 1; k < diffs.length; k++) {
     const win = diffs.slice(Math.max(1, k - 8), k).concat(diffs.slice(k + 1, k + 9));
@@ -190,7 +206,7 @@ export function detectCuts(diffs, times, dur, pix) {
       const viz = pix.slice(Math.max(1, k - 8), k).concat(pix.slice(k + 1, k + 9)).sort((a, b) => a - b);
       forma = pix[k] > (viz[viz.length >> 1] || 0) * 6;
     }
-    if ((cor || forma) && times[k] - times[cuts[cuts.length - 1]] >= 0.5) cuts.push(k);
+    if ((cor || forma) && !(luz && noFade(luz, times, k)) && times[k] - times[cuts[cuts.length - 1]] >= 0.5) cuts.push(k);
   }
   return cuts.map((k, i) => ({ k, start: times[k], end: i + 1 < cuts.length ? times[cuts[i + 1]] : dur }));
 }

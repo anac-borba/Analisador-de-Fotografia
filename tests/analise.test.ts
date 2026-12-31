@@ -105,6 +105,17 @@ test('cortes: acha o corte entre dois planos escuros, em que o histograma quase 
   assert.equal(detectCuts(diffs.map(() => 0.05), times, 8, movimento).length, 1);
 });
 
+test('cortes: a imagem que surge do preto, ou some nele, é um plano só; o corte seco para o preto continua valendo', () => {
+  const times = Array.from({ length: 40 }, (_, i) => i * 0.2);
+  const medir = (luz: number[], salto: number[]) => detectCuts(times.map((_, i) => (salto.includes(i) ? 0.8 : 0.02)), times, 8, undefined, luz).map((s) => +s.start.toFixed(1));
+  const surge = times.map((_, i) => (i < 5 ? 0.01 : Math.min(0.5, 0.01 + (i - 4) * 0.06)));
+  assert.deepEqual(medir(surge, [6]), [0]);
+  assert.deepEqual(medir(surge, [6, 30]), [0, 6]);
+  assert.deepEqual(medir([...surge].reverse(), [33]), [0]);
+  assert.deepEqual(medir(times.map((_, i) => (i < 5 ? 0.01 : 0.5)), [5]), [0, 1]);
+  assert.deepEqual(medir(times.map((_, i) => (i < 30 ? 0.5 : 0.01)), [30]), [0, 6]);
+});
+
 test('diferença pixel a pixel: igual é 0, preto contra branco é 1, e ignora a transparência', () => {
   const p = new Uint8ClampedArray([0, 0, 0, 255, 0, 0, 0, 0]), b = new Uint8ClampedArray([255, 255, 255, 0, 255, 255, 255, 255]);
   assert.equal(pixDiff(p, p), 0);

@@ -4,6 +4,7 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 ## Próxima versão
 
+- Correção: um vídeo que surge do preto, ou some nele, contava um plano a mais.
 - Estimativa da lente: você põe quatro linhas sobre bordas do cenário, e a ferramenta calcula a focal e a faixa em que ela pode estar. Numa mesa renderizada no Blender com 32 mm, erra menos de 1 mm.
 - O painel de ritmo mostra, para comparar, a duração média dos planos por época, segundo Cutting e outros (2011).
 - Correção: com o computador ocupado, a primeira amostra de um vídeo podia sair preta e escurecer a cor do primeiro plano. A leitura agora usa o meio de cada intervalo.
