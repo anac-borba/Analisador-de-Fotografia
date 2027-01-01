@@ -83,7 +83,7 @@ flowchart LR
 | Decisão | Motivo | Custo |
 |---|---|---|
 | Algoritmos clássicos em vez de rede neural | Rodam em milissegundos no navegador, sem baixar modelo, e cada número tem explicação | Erram mais em cenas cheias, onde um modelo treinado acertaria o sujeito |
-| Tudo no navegador | Privacidade e custo zero de servidor | Vídeos longos ficam lentos; por isso o limite de 3 minutos |
+| Tudo no navegador | Privacidade e custo zero de servidor | Vídeos longos demoram; por isso o limite de 30 minutos |
 | Análise numa versão de 320 px do quadro | Rápida o bastante para analisar cada plano de um vídeo | Detalhes pequenos somem |
 | Sem framework | Uma tela só, carrega na hora | Com mais telas, eu passaria para React |
 

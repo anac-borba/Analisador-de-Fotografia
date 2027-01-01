@@ -190,3 +190,60 @@ test('página de rotular: responde um quadro e vê o resultado, em português e 
     }
   } finally { await b.close(); servidor.close(); }
 });
+
+test('estrutura, comparação, parecidos, movimento, tensão, .otio, ficha e assinatura', { timeout: 180000 }, async () => {
+  const servidor = await servir('site');
+  const b = await abrirNavegador();
+  try {
+    const p = await b.newPage({ locale: 'pt-BR', viewport: { width: 1300, height: 900 } }), erros = [], url = `http://localhost:${servidor.address().port}/`;
+    p.on('pageerror', (e) => erros.push(e.message));
+    await p.goto(url);
+    await p.waitForSelector('html[data-pronto]');
+    assert.match(await p.textContent('#simetriaS'), /^\d+% do lado/);
+    assert.match(await p.textContent('#harmonia'), /^Paleta/);
+    await p.click('#salvar');
+    await p.click('#compararQuadro');
+    await p.setInputFiles('#file', 'tests/fixtures/letterbox.jpg');
+    await p.waitForFunction(() => /letterbox/.test(document.querySelector('#title').textContent));
+    assert.ok(await p.locator('#lado tr.muda').count() > 1);
+    await p.click('#compararQuadro');
+    assert.ok(!(await p.isVisible('#lado')));
+    await p.click('#exemplos button >> nth=1');
+    await p.click('#exemplos button >> nth=0');
+    await p.waitForFunction(() => /Carruagem|carruagem|Quadro|quadro/.test(document.querySelector('#title').textContent));
+
+    await p.setInputFiles('#file', 'tests/fixtures/tres-planos.webm');
+    await p.waitForFunction(() => document.querySelectorAll('#shots button').length === 3, null, { timeout: 60000 });
+    assert.doesNotMatch(await p.textContent('#shots'), /aproxima|afasta|câmera/, 'imagem lisa não dá movimento');
+    assert.ok(await p.isVisible('#curvasSvg'));
+    assert.match(await p.textContent('#curvasLegenda'), /Tensão/);
+    const dur = await p.evaluate(() => document.getElementById('vid').duration), rt = (v) => ({ OTIO_SCHEMA: 'RationalTime.1', rate: 24, value: Math.round(v * 24) }), clip = (i, d) => ({ OTIO_SCHEMA: 'Clip.2', name: String(i), metadata: {}, effects: [], markers: [], enabled: true, media_references: {}, active_media_reference_key: 'DEFAULT_MEDIA', source_range: { OTIO_SCHEMA: 'TimeRange.1', start_time: rt(i * d), duration: rt(d) } });
+    const otio = { OTIO_SCHEMA: 'Timeline.1', name: 'x', metadata: {}, global_start_time: null, tracks: { OTIO_SCHEMA: 'Stack.1', name: 'tracks', metadata: {}, effects: [], markers: [], enabled: true, source_range: null, children: [{ OTIO_SCHEMA: 'Track.1', kind: 'Video', name: 'V1', metadata: {}, effects: [], markers: [], enabled: true, source_range: null, children: [clip(0, dur / 2), clip(1, dur / 2)] }] } };
+    await p.setInputFiles('#arquivoOtio', { name: 'corte.otio', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(otio)) });
+    await p.waitForFunction(() => document.querySelectorAll('#shots button').length === 2, null, { timeout: 60000 });
+    await p.waitForTimeout(500);
+    await p.click('#salvar');
+    const extras = await p.evaluate(() => JSON.parse(localStorage.getItem('lumiere:projeto')).extras.estudo);
+    assert.equal(Object.keys(extras).length, 2);
+    assert.ok(Object.values(extras).every((e) => e.harmonia && Number.isFinite(e.simetria)));
+
+    await p.evaluate(() => {
+      const q = JSON.parse(localStorage.getItem('lumiere:projeto')), filme = (id, titulo, diretor) => ({ id, titulo, diretor, ano: 1957, criadoEm: new Date().toISOString(), notas: 'A luz vem da janela e o silêncio segura a cena.' });
+      q.filmes = [filme('f1', 'Filme Um', 'Ana'), filme('f2', 'Filme Dois', 'Bia')];
+      q.analises = [1, 2].map((i) => ({ id: 'a' + i, filme: 'f' + i, nome: 'x', silencio: i * 0.3, ritmo: { planos: 4, duracaoMedia: i * 6, mediana: 5 } }));
+      q.referencias[0].filme = 'f1';
+      localStorage.setItem('lumiere:projeto', JSON.stringify(q));
+    });
+    await p.goto(url + 'caderno.html');
+    await p.waitForSelector('html[data-pronto]');
+    const baixa = p.waitForEvent('download');
+    await p.click('[data-acao=ficha] >> nth=0');
+    let pdf = ''; for await (const c of await (await baixa).createReadStream()) pdf += c.toString('latin1');
+    assert.match(pdf, /^%PDF/); assert.match(pdf, /Filme (Um|Dois) \(1957|Filme (Um|Dois)/); assert.match(pdf, /A luz vem da janela/);
+    await p.click('[data-aba=comparar]');
+    await p.selectOption('#agrupar', 'diretor');
+    assert.match(await p.textContent('#grupos'), /Planos 2x mais longos \(12 s\)/);
+    assert.match(await p.textContent('#grupos'), /Mais silêncio \(60%\)/);
+    assert.deepEqual(erros, []);
+  } finally { await b.close(); servidor.close(); }
+});

@@ -48,6 +48,7 @@
       <div><small data-t="silencio"></small><b id="rSilencio">—</b></div>
     </div>
     <div id="duracoes" aria-hidden="true"></div>
+    <figure id="curvas"><figcaption><span data-t="curvasTitulo"></span><span id="curvasLegenda"></span></figcaption><svg id="curvasSvg" viewBox="0 0 1000 160" preserveAspectRatio="none" role="img" data-t-aria="curvasDica"></svg></figure>
     <div class="ritmo-acoes">
       <select id="compararCom" data-t-aria="seletorComparar"></select>
       <span id="comparacao"></span>
@@ -57,7 +58,7 @@
     <div id="escalas" hidden><div id="escalasBarra"></div><div id="escalasLegenda"></div></div>
   </div>
   <div id="roteiroCaixa" hidden>
-    <div class="vhead"><span data-t="roteiro"></span><span class="botoes-vhead"><button class="pequeno" id="baixarOtio" type="button" title="OpenTimelineIO">.otio</button><button class="pequeno" id="baixarEdl" type="button" title="CMX 3600">.edl</button><button class="pequeno" id="baixarRoteiro" type="button" data-t="baixarRoteiro"></button></span></div>
+    <div class="vhead"><span data-t="roteiro"></span><span class="botoes-vhead"><button class="pequeno" id="usarOtio" type="button" data-t="usarOtio"></button><input type="file" id="arquivoOtio" accept=".otio,application/json" hidden><button class="pequeno" id="baixarOtio" type="button" title="OpenTimelineIO">.otio</button><button class="pequeno" id="baixarEdl" type="button" title="CMX 3600">.edl</button><button class="pequeno" id="baixarRoteiro" type="button" data-t="baixarRoteiro"></button></span></div>
     <div id="roteiro"></div>
   </div>
 </section>
@@ -72,18 +73,25 @@
         <div class="l" style="left:0;right:0;top:33.333%;border-top:1px dashed"></div>
         <div class="l" style="left:0;right:0;top:66.666%;border-top:1px dashed"></div>
         <div id="box"><span id="boxl"></span></div>
+        <svg id="fuga" viewBox="0 0 100 100" preserveAspectRatio="none" hidden></svg>
       </div>
       <div class="lb" id="lbt"></div>
       <div id="drop" data-t="solte"></div>
     </div>
     <div class="note" id="srcnote"></div>
     <div class="exemplos" id="exemplos" role="group"></div>
-    <div class="ver-expo"><label for="verExpo" data-t="ver"></label><select id="verExpo"><option value="" data-t="verImagem"></option><option value="falsaCor" data-t="verFalsaCor"></option><option value="zonas" data-t="verZonas"></option></select></div>
+    <div class="ver-expo"><label for="verExpo" data-t="ver"></label><select id="verExpo"><option value="" data-t="verImagem"></option><option value="falsaCor" data-t="verFalsaCor"></option><option value="zonas" data-t="verZonas"></option></select><button class="pequeno" id="compararQuadro" type="button" aria-pressed="false" data-t="compararQuadro"></button></div>
+    <div id="lado" hidden></div>
     <div class="card rostos"><div><div class="k" data-t="lente"></div><div class="v" id="lenteValor" aria-live="polite">—</div><div class="s" id="lenteTexto"></div></div><div class="acoesLente"><button class="pequeno" id="estimarLente" type="button"></button><a class="botao pequeno" id="refazerPlano" href="/Previs-3D/" target="_blank" data-t="refazerPlano"></a></div></div>
     <div class="grid3">
       <div class="card"><div class="k" data-t="proporcao"></div><div class="v mono" id="ar"></div><div class="s" id="ars"></div></div>
       <div class="card"><div class="k" data-t="composicao"></div><div class="v" id="comp"></div><div class="s" id="comps"></div></div>
       <div class="card"><div class="k" data-t="exposicao"></div><div class="v" id="key"></div><div class="s" id="keys"></div></div>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="k" data-t="simetria"></div><div class="v" id="simetria"></div><div class="s" id="simetriaS"></div></div>
+      <div class="card"><div class="k" data-t="peso"></div><div class="v" id="peso"></div><div class="balanca" aria-hidden="true"><i id="pesoPonto"></i></div></div>
+      <div class="card"><div class="k" data-t="fugaTitulo"></div><div class="v" id="fugaV"></div><button class="pequeno" id="verFuga" type="button" aria-pressed="false" hidden data-t="verFuga"></button><div class="s" id="fugaS"></div></div>
     </div>
     <div class="card zonas"><div class="k" data-t="zonasTitulo"></div><div id="zonasBarras" aria-hidden="true"></div><div class="s" id="zonasTexto"></div></div>
     <div class="card rostos"><div><div class="k" data-t="escalaPlano"></div><div class="v" id="escala">—</div><div class="s" id="escalas2" data-t="escalaDica"></div></div><button class="pequeno" id="detectar" type="button" data-t="detectar"></button></div>
@@ -91,7 +99,9 @@
       <div class="k linha"><span data-t="paleta"></span><span id="temp"></span></div>
       <div id="pal"></div>
       <div id="palt"></div>
+      <div class="s" id="harmonia"></div>
     </div>
+    <div class="card" id="parecidosCaixa" hidden><div class="k" data-t="parecidos"></div><div id="parecidos"></div></div>
   </div>
   <aside class="card">
     <div class="k" data-t="luz"></div>

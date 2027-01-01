@@ -75,7 +75,7 @@ flowchart LR
 | Decision | Reason | Cost |
 |---|---|---|
 | Classic algorithms instead of a neural network | Run in milliseconds in the browser, no model download, and every number is explainable | More errors on busy scenes where a trained model would find the subject |
-| Everything in the browser | Privacy and zero server cost | Long videos are slow, hence the 3-minute limit |
+| Everything in the browser | Privacy and zero server cost | Long videos are slow, hence the 30-minute limit |
 | Analysis on a 320 px version of the frame | Fast enough to analyze every shot of a video | Small details disappear |
 | No framework | A single screen that loads instantly | With more screens I would move to React |
 

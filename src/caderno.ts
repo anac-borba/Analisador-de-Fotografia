@@ -2,8 +2,30 @@ import { addToProject, removeFromProject, novoId, type Projeto, type Filme } fro
 import { esc, imagem, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, miniatura, type Dicionario } from '../lumiere-ui/ui';
 import { ESCALAS, CORES_ESCALA, type Escala } from './escala';
 import { PAISES, SUGESTOES, decada } from './catalogo';
+import { assinatura, type Traco } from './assinatura';
+import { gerarPdf, dataUrlParaBytes, type QuadroPdf } from './pdf';
 
 const TEXTOS: Dicionario = {
+  "ficha": { pt: "Ficha em PDF", en: "PDF sheet" },
+  "fichaDoFilme": { pt: "Ficha de estudo", en: "Study sheet" },
+  "resumo": { pt: "Resumo", en: "Summary" },
+  "assinaturaTitulo": { pt: "O que se repete, comparado ao resto do caderno", en: "What repeats, compared with the rest of the notebook" },
+  "assinaturaFalta": { pt: "Salve análises de mais filmes, deste grupo e de outros, para ver o que se repete.", en: "Save analyses of more films, in this group and in others, to see what repeats." },
+  "assinaturaIgual": { pt: "Nos números medidos, parecido com o resto do caderno.", en: "Similar to the rest of the notebook in the measured numbers." },
+  "as-asl-mais": { pt: "Planos {r}x mais longos ({v} s)", en: "Shots {r}x longer ({v} s)" },
+  "as-asl-menos": { pt: "Planos {r}x mais curtos ({v} s)", en: "Shots {r}x shorter ({v} s)" },
+  "as-silencio-mais": { pt: "Mais silêncio ({p}%)", en: "More silence ({p}%)" },
+  "as-silencio-menos": { pt: "Menos silêncio ({p}%)", en: "Less silence ({p}%)" },
+  "as-contraste-mais": { pt: "Mais contraste ({p}%)", en: "More contrast ({p}%)" },
+  "as-contraste-menos": { pt: "Menos contraste ({p}%)", en: "Less contrast ({p}%)" },
+  "as-simetria-mais": { pt: "Quadros mais simétricos ({p}%)", en: "More symmetric frames ({p}%)" },
+  "as-simetria-menos": { pt: "Quadros menos simétricos ({p}%)", en: "Less symmetric frames ({p}%)" },
+  "as-perto-mais": { pt: "Mais perto dos rostos ({p}% do tempo)", en: "Closer to faces ({p}% of the time)" },
+  "as-perto-menos": { pt: "Mais longe dos rostos ({p}% do tempo perto)", en: "Farther from faces ({p}% of the time close)" },
+  "as-anda-mais": { pt: "A câmera se mexe mais ({p}% do tempo)", en: "The camera moves more ({p}% of the time)" },
+  "as-anda-menos": { pt: "A câmera se mexe menos ({p}% do tempo)", en: "The camera moves less ({p}% of the time)" },
+  "as-quente-mais": { pt: "Tons mais quentes ({p}% das análises)", en: "Warmer tones ({p}% of the analyses)" },
+  "as-quente-menos": { pt: "Tons menos quentes ({p}% das análises)", en: "Less warm tones ({p}% of the analyses)" },
   porFoto: { pt: 'Colocar foto do filme', en: 'Add a photo from the film' },
   maisFotos: { pt: 'Colocar mais fotos', en: 'Add more photos' },
   soltarFoto: { pt: 'Arraste fotos ou prints do filme para cá. Elas ficam só neste navegador.', en: 'Drag photos or screenshots from the film here. They stay in this browser only.' },
@@ -96,6 +118,41 @@ function resumoDoFilme(p: Projeto, f: Filme) {
   return { refs, analises, asl, silencio, escalas: comEscala.length ? escalas : null, paleta, contraste, zonas, planos: totalPlanos };
 }
 
+const estudo = (p: Projeto, id: string): Record<string, any> | null => { const e = p.extras?.estudo as Record<string, any> | undefined; return e && Object.hasOwn(e, id) && e[id] && typeof e[id] === 'object' ? e[id] : null; };
+function tracos(p: Projeto, f: Filme): Traco {
+  const r = resumoDoFilme(p, f), es = r.analises.map((a) => estudo(p, a.id)).filter((e) => e !== null), media = (v: unknown[]) => { const u = v.filter((x): x is number => typeof x === 'number' && Number.isFinite(x)); return u.length ? u.reduce((a, b) => a + b, 0) / u.length : null; };
+  return {
+    asl: r.asl || null, silencio: r.silencio, contraste: r.contraste, simetria: media(es.map((e) => e.simetria)),
+    perto: r.escalas ? r.escalas.pp + r.escalas.close + r.escalas.mc : null, anda: media(es.map((e) => (e.movimentos && typeof e.movimentos === 'object' ? 1 - (+e.movimentos.parada || 0) : null))),
+    quente: media(es.map((e) => (typeof e.tom === 'string' ? +(e.tom === 'quente') : null))),
+  };
+}
+function textoDaAssinatura(p: Projeto, filmes: Filme[]): string {
+  const resto = p.filmes.filter((f) => !filmes.includes(f)).map((f) => tracos(p, f)), grupo = filmes.map((f) => tracos(p, f)), tem = (l: Traco[]) => l.some((x) => Object.values(x).some((v) => v !== null));
+  if (!tem(grupo) || !tem(resto)) return `<p class="dica">${t('assinaturaFalta')}</p>`;
+  const notas = assinatura(grupo, resto);
+  return `<div class="assinatura"><small>${t('assinaturaTitulo')}</small>${notas.length ? `<ul>${notas.slice(0, 5).map((n) => `<li>${t(`as-${n.traco}-${n.sentido}`, { r: fmt(n.razao ?? 0), v: fmt(n.valor), p: Math.round(n.valor * 100) })}</li>`).join('')}</ul>` : `<p>${t('assinaturaIgual')}</p>`}</div>`;
+}
+
+const quebrar = (s: string, n = 58) => s.split('\n').flatMap((l) => l.split(/\s+/).reduce<string[]>((o, w) => { const u = o[o.length - 1]; if (u !== undefined && (u + ' ' + w).length <= n) o[o.length - 1] = `${u} ${w}`; else o.push(w); return o; }, []));
+async function fichaPdf(f: Filme) {
+  const p = obterProjeto(), r = resumoDoFilme(p, f), LINHAS = 8;
+  const tons = document.createElement('canvas'); tons.width = 717; tons.height = 300;
+  const g = tons.getContext('2d')!, cores = r.paleta.length ? r.paleta : ['#2a2a2a'];
+  cores.forEach((c, i) => { g.fillStyle = c; g.fillRect((i * 717) / cores.length, 0, 717 / cores.length + 1, 300); });
+  const faixa = dataUrlParaBytes(tons.toDataURL('image/jpeg', 0.9)), texto = (titulo: string, linhas: string[]): QuadroPdf[] => Array.from({ length: Math.ceil(linhas.length / LINHAS) }, (_, i) => ({ jpeg: faixa, largura: 717, altura: 300, titulo: i ? `${titulo} (${i + 1})` : titulo, linhas: linhas.slice(i * LINHAS, (i + 1) * LINHAS) }));
+  const resumo = [f.fotografia && `${t('fFotografia')}: ${f.fotografia}`, f.tags?.length && `${t('fTags')}: ${f.tags.join(', ')}`, r.asl && `${t('ritmo')}: ${fmt(r.asl)} s`, r.silencio !== null && `${t('silencio')}: ${Math.round(r.silencio * 100)}%`, r.contraste !== null && `${t('contraste')}: ${Math.round(r.contraste * 100)}%`, ...(r.escalas ? ESCALAS.filter((e) => r.escalas![e] > 0.05).map((e) => `${t(`esc-${e}`)}: ${Math.round(r.escalas![e] * 100)}%`) : [])].filter(Boolean).flatMap((l) => quebrar(l as string));
+  const quadros: QuadroPdf[] = [];
+  for (const ref of r.refs.slice(0, 24)) {
+    const im = new Image(); im.src = imagem(ref.imagem);
+    if (!(await im.decode().then(() => true).catch(() => false))) continue;
+    const a = r.analises.find((x) => x.nome === ref.nome);
+    quadros.push({ jpeg: dataUrlParaBytes(miniatura(im, im.naturalWidth, im.naturalHeight, 900, 0.85)), largura: Math.round(im.naturalWidth * Math.min(1, 900 / im.naturalWidth)), altura: Math.round(im.naturalHeight * Math.min(1, 900 / im.naturalWidth)), titulo: ref.nome.slice(0, 44), linhas: a ? [[a.proporcao, a.exposicao && `${t('contraste')} ${Math.round(a.exposicao.contraste * 100)}%`].filter(Boolean).join(' · ')].filter(Boolean) : [] });
+  }
+  const pdf = gerarPdf(`${f.titulo}${f.ano ? ` (${f.ano})` : ''}`, [t('fichaDoFilme'), f.diretor, f.pais ? nomePais(f.pais) : ''].filter(Boolean).join(' · '), [...texto(t('resumo'), resumo.length ? resumo : ['—']), ...texto(t('notas'), f.notas?.trim() ? quebrar(f.notas.trim()) : []), ...quadros]);
+  baixar(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), `${f.titulo.normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/ +/g, '-').toLowerCase() || 'filme'}.pdf`);
+}
+
 function cartao(p: Projeto, f: Filme): string {
   const r = resumoDoFilme(p, f);
   const linha = [f.diretor, f.ano, f.pais ? nomePais(f.pais) : '', f.fotografia ? `${t('fot')} ${f.fotografia}` : ''].filter(Boolean).map((x) => esc(String(x))).join(' · ');
@@ -124,7 +181,7 @@ function cartao(p: Projeto, f: Filme): string {
   return `<article class="filme" data-id="${esc(f.id)}">
     ${abertura}
     <div class="ficha"><header><h2>${esc(f.titulo)}</h2><p class="linha">${linha}</p>${tags}
-      <div class="mini-acoes"><button class="pequeno" data-acao="editar">${t('editar')}</button><button class="pequeno" data-acao="remover">${t('remover')}</button></div></header>
+      <div class="mini-acoes"><button class="pequeno" data-acao="editar">${t('editar')}</button><button class="pequeno" data-acao="ficha">${t('ficha')}</button><button class="pequeno" data-acao="remover">${t('remover')}</button></div></header>
     <label class="notas"><span>${t('notas')}</span><textarea data-notas rows="4" placeholder="${t('notasDica')}">${esc(f.notas ?? '')}</textarea></label></div>
     ${quadros}${zonas}${paleta}<div class="numeros">${numeros}</div>${escalas}
   </article>`;
@@ -165,6 +222,7 @@ function desenharGrupos(p: Projeto) {
       ${nums ? `<div class="numeros">${nums}</div>` : ''}
       ${zonas ? `<div class="mini-zonas" title="${t('zonas')}">${zonas.map((z, i) => `<i style="height:${(z / mz) * 100}%;opacity:${0.35 + i * 0.065}"></i>`).join('')}</div>` : ''}
       ${escalas ? `<div class="escalas">${ESCALAS.filter((e) => escalas[e] > 0.01).map((e) => `<div style="flex:${escalas[e]};background:${CORES_ESCALA[e]}" title="${t(`esc-${e}`)}"></div>`).join('')}</div>` : ''}
+      ${temDados && (por === 'diretor' || por === 'fotografia') && k !== t('semGrupo') ? textoDaAssinatura(p, filmes) : ''}
       ${temDados ? '' : `<p class="dica">${t('semAnalises')}</p>`}</article>`;
   }).join('');
 }
@@ -274,6 +332,7 @@ $('filmes').addEventListener('click', (e) => {
   if (!b) return;
   const id = b.closest<HTMLElement>('.filme')!.dataset.id!, p = obterProjeto(), f = p.filmes.find((x) => x.id === id)!;
   if (b.dataset.acao === 'editar') abrirForm(f);
+  else if (b.dataset.acao === 'ficha') void fichaPdf(f);
   else if (confirm(t('confirmarRemover', { t: f.titulo }))) {
     const solta = <T extends { filme?: string }>(l: T[]) => l.map((x) => (x.filme === id ? { ...x, filme: undefined } : x));
     atualizarProjeto({ ...p, filmes: p.filmes.filter((x) => x.id !== id), referencias: solta(p.referencias), analises: solta(p.analises), looks: solta(p.looks), comparacoes: solta(p.comparacoes), atualizadoEm: new Date().toISOString() });

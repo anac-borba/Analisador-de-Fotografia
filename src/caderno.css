@@ -80,3 +80,7 @@ body{overflow-x:clip}
 @media (max-width:720px){.filmes{grid-template-columns:minmax(0,1fr)}.filme:first-child .ficha{grid-template-columns:minmax(0,1fr)}.filme:first-child h2{font-size:34px}#form{grid-template-columns:1fr 1fr}.cab h1{font-size:44px}.regua i{font-size:0}}
 @media print{.lm-topo,.acoes,#form,#soltos,.mini-acoes,.mais-fotos,.sem-foto,.quadros figcaption button{display:none!important}body{background:#fff;color:#111}.filme{break-inside:avoid;border-color:#ccc;background:#fff}.filmes{grid-template-columns:1fr 1fr}}
 #form[hidden]{display:none}
+.assinatura{margin-top:12px}
+.assinatura small{color:var(--suave);font-size:14px}
+.assinatura ul{margin:6px 0 0;padding-left:18px}
+.assinatura p{margin:6px 0 0}

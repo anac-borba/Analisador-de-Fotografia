@@ -1,12 +1,15 @@
-import { readExr, criarConversao, toOtio, toEdl, addToProject, novoId, exposureStats, falseColor, zone, luma, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
+import { fromOtio, readExr, criarConversao, toOtio, toEdl, addToProject, novoId, exposureStats, falseColor, zone, luma, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
 import { carregarDetector, escalaDoQuadro, distribuicao, ESCALAS, CORES_ESCALA, type Escala, type Rosto } from './escala';
-import { esc, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco, miniatura } from '../lumiere-ui/ui';
+import { esc, imagem, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco, miniatura } from '../lumiere-ui/ui';
 import { analyzePixels, detectCuts, histDiff, pixDiff } from './analise';
 import { criarLinhas } from './linhas';
+import { distancia, harmonia, impressao, pesoVisual, pontoDeFuga, simetria, type Harmonia } from './estrutura';
+import { classificar, medirPasso, type Movimento } from './movimento';
+import { curvas } from './tensao';
 import { TEXTOS, traduzirAnalise } from './textos';
 
 type Analise = ReturnType<typeof analyzePixels> & { shot?: { n: number; start: number; end: number } };
-interface Plano { k: number; start: number; end: number; thumb?: string; cor?: string; escala?: Escala; silencio?: number }
+interface Plano { k: number; start: number; end: number; thumb?: string; cor?: string; escala?: Escala; silencio?: number; movimento?: Movimento }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const view = $<HTMLCanvasElement>('view');
@@ -22,9 +25,11 @@ let planos: Plano[] = [];
 let coresAmostra: string[] = [];
 let duracao = 0;
 let audio: AnaliseDeAudio | null = null;
+let luzes: number[] = [], mexe: number[] = [], amostras: Float32Array[] = [], passoDaAmostra = 0;
+const LIMITE = 1800;
 const BASE_ROSTOS = new URL('./rostos/', location.href).href;
 
-iniciar({ ferramenta: 'analisador', titulo: { pt: 'Analisador de fotografia', en: 'Cinematography analyzer' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { atualizarTitulo(); montarExemplos(); if (ultima) mostrar(ultima); desenharRoteiro(); mostrarRitmo(); atualizarRotulos(); linhasDaLente.mostrar(medindoLente); mostrarLente(); } });
+iniciar({ ferramenta: 'analisador', titulo: { pt: 'Analisador de fotografia', en: 'Cinematography analyzer' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { atualizarTitulo(); montarExemplos(); if (ultima) mostrar(ultima); desenharRoteiro(); mostrarRitmo(); mostrarEstrutura(); mostrarLado(); atualizarRotulos(); linhasDaLente.mostrar(medindoLente); mostrarLente(); } });
 
 function analisar(srcW: number, srcH: number, rostos: Rosto[] = []): Analise {
   const W = Math.min(320, srcW), H = Math.max(1, Math.round((srcH * W) / srcW));
@@ -122,7 +127,99 @@ $('refazerPlano').addEventListener('click', (e) => {
   catch { e.preventDefault(); avisar(t('refazerFalhou')); }
 });
 
-const analisarVisor = () => { linhasDaLente.recomecar(); $('stage').style.setProperty('--ar', String(view.width / view.height)); mostrar(analisar(view.width, view.height)); analisarExposicao(); mostrarLente(); };
+interface Ficha { imagem: string; nome: string; linhas: [string, string][]; paleta: string[] }
+let estrutura: { simetria: number; peso: number; fuga: { x: number; y: number } | null; harmonia: Harmonia } | null = null, guardada: Ficha | null = null, vendoFuga = false;
+
+function recorteAtivo(largura: number): ImageData {
+  const a = ultima!.act, w = Math.max(1, a.w * view.width), h = Math.max(1, a.h * view.height), c = document.createElement('canvas');
+  c.width = largura; c.height = Math.max(8, Math.round((largura * h) / w));
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(view, a.x * view.width, a.y * view.height, w, h, 0, 0, c.width, c.height);
+  return g.getImageData(0, 0, c.width, c.height);
+}
+
+function medirEstrutura() {
+  const im = recorteAtivo(200);
+  estrutura = { simetria: simetria(im), peso: pesoVisual(im), fuga: pontoDeFuga(im), harmonia: harmonia(ultima!.palette).tipo };
+  mostrarEstrutura(); mostrarLado(); void mostrarParecidos(impressao(recorteAtivo(80)));
+}
+const nivelDaSimetria = (s: number) => (s > 0.75 ? 'alta' : s > 0.5 ? 'media' : 'baixa'), ladoDoPeso = (p: number) => (p < -0.14 ? 'esq' : p > 0.14 ? 'dir' : 'meio');
+
+function mostrarEstrutura() {
+  const e = estrutura;
+  if (!e) return;
+  $('simetria').textContent = t('sim-' + nivelDaSimetria(e.simetria));
+  $('simetriaS').textContent = t('simetriaP', { p: Math.round(e.simetria * 100) });
+  $('peso').textContent = t('peso-' + ladoDoPeso(e.peso));
+  $('pesoPonto').style.left = `${50 + Math.max(-1, Math.min(1, e.peso * 1.6)) * 46}%`;
+  $('fugaV').textContent = e.fuga ? t('fugaTem', { onde: t('fuga-' + (e.fuga.x < 0.4 ? 'esq' : e.fuga.x > 0.6 ? 'dir' : 'meio')) }) : t('fugaNao');
+  $('verFuga').hidden = !e.fuga;
+  $('verFuga').setAttribute('aria-pressed', String(vendoFuga));
+  const s = $('fuga') as unknown as SVGElement;
+  s.toggleAttribute('hidden', !e.fuga || !vendoFuga);
+  if (e.fuga) { const x = e.fuga.x * 100, y = e.fuga.y * 100; s.innerHTML = Array.from({ length: 16 }, (_, i) => { const a = (i * Math.PI) / 8 + 0.1; return `<line x1="${x}" y1="${y}" x2="${x + Math.cos(a) * 300}" y2="${y + Math.sin(a) * 300}"/>`; }).join(''); }
+  $('harmonia').textContent = t('har-' + e.harmonia);
+}
+$('verFuga').addEventListener('click', () => { vendoFuga = !vendoFuga; mostrarEstrutura(); });
+
+function fichaAtual(): Ficha {
+  const r = ultima!, e = estrutura!, c = document.createElement('canvas'), k = Math.min(1, 640 / view.width);
+  c.width = Math.round(view.width * k); c.height = Math.round(view.height * k);
+  c.getContext('2d')!.drawImage(view, 0, 0, c.width, c.height);
+  return {
+    imagem: c.toDataURL('image/jpeg', 0.85), nome: $('title').textContent + (r.shot ? ` · ${t('plano', { n: r.shot.n })}` : ''), paleta: r.palette.map((p: { hex: string }) => p.hex),
+    linhas: [
+      [t('proporcao'), $('ar').textContent!], [t('composicao'), tr(r.comp)], [t('simetria'), `${t('sim-' + nivelDaSimetria(e.simetria))}, ${Math.round(e.simetria * 100)}%`], [t('peso'), t('peso-' + ladoDoPeso(e.peso))],
+      [t('exposicao'), `${tr(r.key)}, ${Math.round(r.med * 100)}%`], [t('faixa'), `${fmt(r.stops)} stops`], [t('direcao'), tr(r.dir)], [t('razao'), r.ratioL ? `≈ ${fmt(Math.round(r.ratioL * 2) / 2)} : 1` : '—'], [t('fundo'), tr(r.bg)], [t('fichaTom'), tr(r.warm)],
+    ],
+  };
+}
+function mostrarLado() {
+  const b = $('compararQuadro'), caixa = $('lado');
+  b.textContent = t(guardada ? 'compararFixo' : 'compararQuadro');
+  b.setAttribute('aria-pressed', String(!!guardada));
+  caixa.hidden = !guardada || !estrutura;
+  if (!guardada || !estrutura || !ultima) return;
+  const agora = fichaAtual(), faixa = (p: string[]) => `<div class="tons">${p.map((c) => `<i style="background:${esc(c)}"></i>`).join('')}</div>`;
+  caixa.innerHTML = `<table><thead><tr><td></td>${[[guardada, t('guardado')], [agora, t('este')]].map(([f, r]) => `<th scope="col"><img src="${imagem((f as Ficha).imagem)}" alt=""><span>${r}: ${esc((f as Ficha).nome)}</span>${faixa((f as Ficha).paleta)}</th>`).join('')}</tr></thead><tbody>${agora.linhas.map(([k, v], i) => `<tr class="${v !== guardada!.linhas[i][1] ? 'muda' : ''}"><th scope="row">${k}</th><td>${esc(guardada!.linhas[i][1])}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+}
+$('compararQuadro').addEventListener('click', () => {
+  if (!ultima) return;
+  guardada = guardada ? null : fichaAtual();
+  if (guardada) avisar(t('compararDica2'));
+  mostrarLado();
+});
+
+const impressoes = new Map<string, number[] | null>();
+let pedidoParecidos = 0;
+async function impressaoDe(id: string, src: string) {
+  if (impressoes.has(id)) return impressoes.get(id)!;
+  const im = new Image(); im.src = imagem(src);
+  const ok = await im.decode().then(() => true).catch(() => false);
+  let r: number[] | null = null;
+  if (ok) {
+    const c = document.createElement('canvas'); c.width = 80; c.height = Math.max(8, Math.round((80 * im.naturalHeight) / im.naturalWidth));
+    const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(im, 0, 0, c.width, c.height);
+    r = impressao(g.getImageData(0, 0, c.width, c.height));
+  }
+  impressoes.set(id, r);
+  return r;
+}
+async function mostrarParecidos(agora: number[]) {
+  const meu = ++pedidoParecidos, p = obterProjeto(), achados: { nome: string; imagem: string; d: number }[] = [];
+  for (const r of p.referencias) {
+    const i = await impressaoDe(r.id, r.imagem);
+    if (meu !== pedidoParecidos) return;
+    const d = i ? distancia(agora, i) : 99;
+    if (d > 2 && d < 20) { const f = p.filmes?.find((x) => x.id === r.filme); achados.push({ nome: f ? `${f.titulo}, ${r.nome}` : r.nome, imagem: r.imagem, d }); }
+  }
+  const melhores = achados.sort((a, b) => a.d - b.d).slice(0, 4);
+  $('parecidosCaixa').hidden = !melhores.length;
+  $('parecidos').innerHTML = melhores.map((m) => `<figure><img src="${imagem(m.imagem)}" alt=""><figcaption>${esc(t('parecidoN', { n: m.nome, p: Math.round(100 - m.d * 2.5) }))}</figcaption></figure>`).join('');
+}
+
+const analisarVisor = () => { linhasDaLente.recomecar(); $('stage').style.setProperty('--ar', String(view.width / view.height)); mostrar(analisar(view.width, view.height)); analisarExposicao(); mostrarLente(); medirEstrutura(); };
 
 function atualizarTitulo() {
   $('eyebrow').textContent = `${t('titulo-ferramenta')} · ${t('tipo-' + tipo)}`;
@@ -205,17 +302,17 @@ const buscar = (s: number) => new Promise<void>((ok) => {
 function capturar(maxW: number) { const s = Math.min(1, maxW / vid.videoWidth); view.width = Math.round(vid.videoWidth * s); view.height = Math.round(vid.videoHeight * s); vctx.drawImage(vid, 0, 0, view.width, view.height); }
 
 async function abrirVideo(f: File) {
-  const meu = ++trabalho; planos = []; coresAmostra = []; audio = null;
+  const meu = ++trabalho; planos = []; coresAmostra = []; audio = null; amostras = []; mexe = [];
   $('ritmoCaixa').hidden = true; $('som').hidden = true; $('escalas').hidden = true; limparRostos();
-  const lendoAudio = lerAudio(f);
+  const lendoAudio = f.size < 700e6 ? lerAudio(f) : Promise.resolve(null);
   definirNome(f.name, 'trecho'); $('video').classList.add('on'); $('shots').innerHTML = ''; $('vstat').textContent = ''; $('roteiro').innerHTML = '';
   $('srcnote').textContent = t('notaLocal');
   vid.src = URL.createObjectURL(f);
   try { await new Promise((ok, erro) => { vid.onloadeddata = ok; vid.onerror = erro; }); }
   catch { $('vinfo').textContent = t('erroVideo'); return; }
-  duracao = Math.min(vid.duration || 0, 180);
-  const passo = Math.max(0.2, duracao / 600), n = Math.max(2, Math.floor(duracao / passo));
-  $('vinfo').textContent = tc(vid.duration) + (vid.duration > 180 ? ' · ' + t('tresMinutos') : '') + ' · ' + vid.videoWidth + '×' + vid.videoHeight;
+  duracao = Math.min(vid.duration || 0, LIMITE);
+  const passo = Math.max(0.2, duracao <= 180 ? duracao / 600 : duracao / 1800), n = Math.max(2, Math.floor(duracao / passo));
+  $('vinfo').textContent = tc(vid.duration) + (vid.duration > LIMITE ? ' · ' + t('trintaMinutos') : '') + ' · ' + vid.videoWidth + '×' + vid.videoHeight;
   const sc = document.createElement('canvas'); sc.width = 64; sc.height = 36;
   const sx = sc.getContext('2d', { willReadFrequently: true })!;
   const barc = $<HTMLCanvasElement>('barc'); barc.width = n;
@@ -235,11 +332,35 @@ async function abrirVideo(f: File) {
     bx.fillStyle = cor; bx.fillRect(k, 0, 1, 1);
     diffs.push(anterior ? histDiff(h, anterior, m) : 0); pix.push(anteriorPx ? pixDiff(d, anteriorPx) : 0); tempos.push(s); luz.push((0.2126 * r + 0.7152 * g + 0.0722 * b) / m / 255);
     anterior = h; anteriorPx = d;
+    amostras.push(claridadeDe(d));
     if (k % 4 === 0) { ($('prog').firstElementChild as HTMLElement).style.width = (k / n) * 100 + '%'; $('vstat').textContent = t('lendo', { p: Math.round((k / n) * 100) }); }
   }
+  luzes = luz; mexe = pix; passoDaAmostra = passo;
   planos = detectCuts(diffs, tempos, duracao, pix, luz);
+  await montarPlanos(meu, lendoAudio);
+}
+
+function claridadeDe(d: Uint8ClampedArray) { const o = new Float32Array(d.length / 4); for (let i = 0; i < o.length; i++) o[i] = (0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]) / 255; return o; }
+
+async function movimentoDo(p: Plano, fim: number): Promise<Movimento | undefined> {
+  const W = 64, H = 36;
+  if (passoDaAmostra <= 0.34) {
+    const am = amostras.slice(p.k + 1, fim);
+    return classificar(am.slice(1).map((a, i) => medirPasso(am[i], a, W, H))).tipo;
+  }
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true })!, dur = p.end - p.start, n = Math.min(6, Math.floor(dur / 0.2)), ini = (p.start + p.end) / 2 - (n * 0.2) / 2, am: Float32Array[] = [];
+  for (let i = 0; i < n; i++) { await buscar(ini + i * 0.2); g.drawImage(vid, 0, 0, W, H); am.push(claridadeDe(g.getImageData(0, 0, W, H).data)); }
+  return classificar(am.slice(1).map((a, i) => medirPasso(am[i], a, W, H)), Math.max(1, dur / (n * 0.2))).tipo;
+}
+
+/** Daqui em diante os planos podem vir dos cortes achados ou de uma linha do tempo importada. */
+async function montarPlanos(meu: number, lendoAudio: Promise<AnaliseDeAudio | null>) {
+  const n = coresAmostra.length;
+  $('bar').querySelectorAll('.cut,.sel').forEach((e) => e.remove());
+  $('shots').innerHTML = '';
   planos.forEach((p, i) => {
-    const fim = i + 1 < planos.length ? planos[i + 1].k : coresAmostra.length;
+    const fim = i + 1 < planos.length ? planos[i + 1].k : n;
     p.cor = media(coresAmostra.slice(p.k, Math.max(p.k + 1, fim)));
   });
   planos.slice(1).forEach(({ k }) => { const e = document.createElement('div'); e.className = 'cut'; e.style.left = (k / n) * 100 + '%'; $('bar').appendChild(e); });
@@ -254,7 +375,10 @@ async function abrirVideo(f: File) {
   const tx = tcv.getContext('2d')!;
   for (let i = 0; i < planos.length; i++) {
     if (meu !== trabalho) return;
-    const p = planos[i]; await buscar((p.start + p.end) / 2);
+    const p = planos[i];
+    p.movimento = await movimentoDo(p, i + 1 < planos.length ? planos[i + 1].k : n);
+    await buscar((p.start + p.end) / 2);
+    if (meu !== trabalho) return;
     tx.drawImage(vid, 0, 0, tcv.width, tcv.height); p.thumb = tcv.toDataURL('image/jpeg', 0.7);
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
     const img = document.createElement('img'); img.src = p.thumb; img.alt = '';
@@ -269,6 +393,7 @@ function rotuloPlano(p: Plano) {
   const partes = [tc(p.start) + '–' + tc(p.end), fmt(p.end - p.start) + ' s'];
   if (p.silencio !== undefined && p.silencio > 0.5) partes.push(t('silencioPlano', { p: Math.round(p.silencio * 100) }));
   if (p.escala) partes.push(t(`esc-${p.escala}`));
+  if (p.movimento) partes.push(t('mov-' + p.movimento));
   return partes.join(' · ');
 }
 
@@ -280,7 +405,7 @@ async function lerAudio(f: File): Promise<AnaliseDeAudio | null> {
   try {
     const taxa = 16000;
     const buf = await new OfflineAudioContext(1, taxa, taxa).decodeAudioData(await f.arrayBuffer());
-    const n = Math.min(buf.length, Math.round(buf.sampleRate * 180)), mono = new Float32Array(n);
+    const n = Math.min(buf.length, Math.round(buf.sampleRate * LIMITE)), mono = new Float32Array(n);
     for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / buf.numberOfChannels; }
     return analyzeAudio(mono, buf.sampleRate);
   } catch { return null; }
@@ -312,6 +437,17 @@ function mostrarRitmo() {
   $('duracoes').innerHTML = planos.map((p) => `<i class="${(p.silencio ?? 0) > 0.6 ? 'sil' : ''}" style="height:${Math.max(4, ((p.end - p.start) / max) * 100)}%"></i>`).join('');
   listarComparacoes();
   mostrarEscalas();
+  desenharCurvas();
+}
+
+function desenharCurvas() {
+  $('curvas').hidden = planos.length < 2;
+  if (planos.length < 2) return;
+  const c = curvas(planos, luzes, mexe, audio?.niveis ? Array.from(audio.niveis) : null, duracao), N = c.tensao.length;
+  const linha = (v: number[]) => v.map((y, i) => `${i ? 'L' : 'M'}${((i / (N - 1)) * 1000).toFixed(1)} ${(152 - y * 144).toFixed(1)}`).join('');
+  const quais = [['luz', c.luz], ['ritmo', c.ritmo], ...(c.som ? [['som', c.som]] : []), ['tensao', c.tensao]] as [string, number[]][];
+  $('curvasSvg').innerHTML = `<path class="area" d="${linha(c.tensao)}L1000 160L0 160Z"/>` + quais.map(([k, v]) => `<path class="c-${k}" d="${linha(v)}"/>`).join('');
+  $('curvasLegenda').innerHTML = [...quais].reverse().map(([k]) => `<span><svg viewBox="0 0 26 8" aria-hidden="true"><path class="c-${k}" d="M0 4H26"/></svg>${t('c-' + k)}</span>`).join('');
 }
 
 function listarComparacoes() {
@@ -431,7 +567,7 @@ async function abrirExr(f: File) {
 }
 
 function trechosDoVideo() {
-  return planos.map((p, i) => ({ inicio: p.start, fim: Math.min(p.end, duracao), nome: t('plano', { n: i + 1 }), metadados: { cor: p.cor, escala: p.escala, silencio: p.silencio !== undefined ? +p.silencio.toFixed(3) : undefined } }));
+  return planos.map((p, i) => ({ inicio: p.start, fim: Math.min(p.end, duracao), nome: t('plano', { n: i + 1 }), metadados: { cor: p.cor, escala: p.escala, movimento: p.movimento, silencio: p.silencio !== undefined ? +p.silencio.toFixed(3) : undefined } }));
 }
 
 function abrir(f?: File) {
@@ -486,6 +622,9 @@ $('salvar').addEventListener('click', () => {
     silencio: audio ? +audio.fracaoDeSilencio.toFixed(3) : undefined,
     escalas: planos.some((x) => x.escala) ? distribuicao(planos.map((x) => ({ duracao: x.end - x.start, escala: x.escala }))) : undefined,
   });
+  const id = p.analises[p.analises.length - 1].id, extras = (p.extras ?? {}) as Record<string, any>, total = planos.filter((x) => x.movimento).reduce((x, y) => x + y.end - y.start, 0);
+  const movimentos = planos.some((x) => x.movimento) ? Object.fromEntries([...new Set(planos.flatMap((x) => x.movimento ?? []))].map((m) => [m, +(planos.filter((x) => x.movimento === m).reduce((x, y) => x + y.end - y.start, 0) / total).toFixed(3)])) : undefined;
+  p = { ...p, extras: { ...extras, estudo: { ...(extras.estudo ?? {}), [id]: { simetria: +estrutura!.simetria.toFixed(3), peso: +estrutura!.peso.toFixed(3), fuga: !!estrutura!.fuga, harmonia: estrutura!.harmonia, tom: r.warm, mediana: +r.med.toFixed(3), movimentos } } } };
   atualizarProjeto(p);
   avisar(t('salvo'));
 });
@@ -517,6 +656,22 @@ $('detectarTodos').addEventListener('click', async () => {
   escolher(sel ? [...$('shots').children].indexOf(sel) : 0);
 });
 
+$('usarOtio').addEventListener('click', () => $('arquivoOtio').click());
+$('arquivoOtio').addEventListener('change', async (e) => {
+  const campo = e.target as HTMLInputElement, f = campo.files?.[0];
+  campo.value = '';
+  if (!f) return;
+  if (!coresAmostra.length) { avisar(t('otioSemVideo')); return; }
+  let novos: Plano[] = [];
+  try {
+    novos = fromOtio(await f.text()).trechos.filter((x) => Number.isFinite(x.inicio) && Number.isFinite(x.fim) && x.fim - x.inicio > 0.04 && x.inicio < duracao && x.inicio >= 0).sort((a, b) => a.inicio - b.inicio)
+      .map((x) => ({ k: Math.min(coresAmostra.length - 1, Math.round(x.inicio / passoDaAmostra)), start: x.inicio, end: Math.min(duracao, x.fim) }));
+  } catch { novos = []; }
+  if (!novos.length) { avisar(t('otioRuim')); return; }
+  planos = novos;
+  avisar(t('otioUsado', { n: novos.length }));
+  await montarPlanos(++trabalho, Promise.resolve(audio));
+});
 $('baixarOtio').addEventListener('click', () => baixar(new Blob([toOtio(trechosDoVideo(), { nome: nomeArquivo || 'trecho', fps: 24, midia: { url: nomeArquivo, duracao } })], { type: 'application/json' }), `${nomeArquivo || 'trecho'}.otio`));
 $('baixarEdl').addEventListener('click', () => baixar(new Blob([toEdl(trechosDoVideo(), { nome: nomeArquivo || 'trecho', fps: 24, midia: { url: nomeArquivo } })], { type: 'text/plain' }), `${nomeArquivo || 'trecho'}.edl`));
 $('baixarRoteiro').addEventListener('click', () => baixar(roteiroPng(), `${nomeArquivo || 'trecho'}-color-script.png`));
