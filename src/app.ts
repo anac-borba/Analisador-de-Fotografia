@@ -56,7 +56,7 @@ function mostrar(r: Analise) {
   $('ldir').textContent = tr(r.dir);
   $('lrat').textContent = r.ratioL ? '≈ ' + fmt(Math.round(r.ratioL * 2) / 2) + ' : 1' : '—';
   $('lrange').textContent = fmt(r.stops) + ' stops'; $('lbg').textContent = tr(r.bg);
-  const plana = r.dir.startsWith('Frontal'), ang = plana ? -Math.PI / 2 : Math.atan2(-(r.dy || 0.0001) * 1.6, -(r.dx || 0.0001));
+  const plana = !r.dir.startsWith('Da '), ang = r.dx > 0 ? Math.PI : 0;
   const lx = 130 + Math.cos(ang) * 95, ly = 96 + Math.sin(ang) * 70, ex = 130 + Math.cos(ang) * 22, ey = 96 + Math.sin(ang) * 22;
   const fx = plana ? 130 : lx, fy = plana ? 34 : ly;
   const at = (id: string, k: string, v: number) => $(id).setAttribute(k, String(v));

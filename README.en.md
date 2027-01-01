@@ -4,13 +4,15 @@
 
 *Leia em português: [README.md](README.md)*
 
+**Status:** stable and complete. From here on, fixes only.
+
 A tool for studying film cinematography. Upload a still or a short clip and it shows the aspect ratio, composition, palette, exposure and light direction. For video, it also splits the shots at the cuts.
 
 Everything runs in the browser: the file never leaves your computer and there is no server.
 
 **[Open the analyzer](https://anac-borba.github.io/Analisador-de-Fotografia/)**
 
-<img src="docs/print.png" alt="Analysis of a frame: 2.39:1 letterbox, subject on the left third, palette and light coming from the left" width="100%">
+<img src="docs/print.png" alt="Analysis of a frame from The Phantom Carriage: subject on the left and light coming from the right" width="100%">
 
 
 Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
@@ -79,7 +81,7 @@ flowchart LR
 - Light from above or below is the least reliable measure, because body shape fools the comparison.
 - The temperature comes from the image's average color after grading, not from the light used on set.
 - A night scene with real black bars and a fully black sky can confuse the aspect ratio.
-- Shot size comes from the face size, so it fails when no face is visible. The lens is not estimated yet.
+- Shot size comes from the face size, so it fails when no face is visible. The lens is only estimated when the set has straight edges to mark.
 
 ## Measuring with real films
 
@@ -109,7 +111,7 @@ Result on the test group (24 frames from 8 films, out of 51 frames from 17 films
 - **Frames:** three per film, almost all picked by fixed position in the [Screenmusings](https://screenmusings.org/movie/) galleries.
 - **What changed:** most errors came from looking at the wrong part of the frame. Now, when there is a face, the person is the subject. Subject and background improved without touching any of their thresholds. The change was chosen using only the tuning films (subject from 14 to 20 hits out of 25, background from 10 to 15 out of 23).
 - **What is usable:** tone is well above guessing. Key and background are slightly above it.
-- **What is not reliable yet:** light height is below guessing. Light side went up, but on only 9 frames, and it did not change on the tuning films. Treat it as a hint.
+- **What is not reliable yet:** light height is below guessing, so the tool does not show it. It stays in the evaluation for anyone who wants to improve it. Light side went up, but on only 9 frames, and it did not change on the tuning films. Treat it as a hint.
 - **Read with care:** this is the second time the test group is measured, and the intervals are wide. Stronger claims need new films.
 - Aspect ratio is not in the table: the label would come from the file itself, so a match would prove nothing.
 

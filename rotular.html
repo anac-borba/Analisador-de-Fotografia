@@ -5,57 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rotular quadros · Analisador de fotografia</title>
 <meta name="robots" content="noindex">
+<script>try{const m=localStorage.getItem('modo');if(m==='claro'||(!m&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.dataset.modo='claro'}catch{}</script>
 <style>
-:root{color-scheme:dark;--bg:#0E0F11;--panel:#15171A;--line:#2A2D33;--ink:#E7E6E3;--muted:#9A9CA2;--acc:#E8A54B;--acc-ink:#17120A}
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(archivo.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#000;--panel:#121212;--panel2:#222;--line:rgba(255,255,255,.2);--ink:#f2f2f2;--muted:#b4b4b4;--sobre:#000}
+[data-modo=claro]{color-scheme:light;--bg:#ececec;--panel:#fafafa;--panel2:#d9d9d9;--line:rgba(0,0,0,.2);--ink:#0b0b0b;--muted:#3f3f3f;--sobre:#fff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
-button,label.btn{font:500 13px Inter,system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#17191C;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-button:hover,label.btn:hover{border-color:#4a4e57}
-button:focus-visible,label.btn:focus-within,input:focus-visible,#quadro:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;font-stretch:90%}
+button,label.btn{font:inherit;min-height:36px;padding:0 13px;border:1px solid transparent;background:var(--panel2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:hover:enabled,label.btn:hover{border-color:var(--line)}
+button:focus-visible,label.btn:focus-within,input:focus-visible,#quadro:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
-.pri{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink)!important;font-weight:600}
+.pri{background:var(--ink)!important;color:var(--sobre)!important;font-weight:600}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--line)}
-h1{font-size:18px;margin:0;font-weight:600}h2{font-size:22px;margin:0 0 8px;font-weight:600}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.m{color:var(--muted);font-size:13px}
-#vazio{max-width:640px;margin:8vh auto;padding:0 24px}
-#vazio li{margin:6px 0}
-#rot{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;padding:20px 24px;max-width:1500px;margin:auto}
-#quadro{position:relative;cursor:crosshair;line-height:0;border-radius:6px;overflow:hidden;background:#000}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:12px 28px;border-bottom:1px solid var(--line)}
+.marca{font-size:19px;font-weight:700;color:inherit;text-decoration:none}
+h1{font-size:16px;margin:0;font-weight:600}h2{font-size:34px;line-height:1.1;margin:0 0 14px;font-weight:650;text-wrap:balance}h3{font-size:19px;margin:28px 0 4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.m{color:var(--muted);font-size:15px}
+#vazio{max-width:680px;margin:9vh auto;padding:0 28px}
+#vazio li{margin:8px 0}
+#rot{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;padding:20px 28px;max-width:1500px;margin:auto}
+#quadro{position:relative;cursor:crosshair;line-height:0;overflow:hidden;background:#000}
 #quadro img{width:100%;max-height:72vh;object-fit:contain}
 #ponto{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000,inset 0 0 0 2px #000;pointer-events:none}
 #ponto::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #000}
-fieldset{border:0;padding:0;margin:0 0 16px}
-legend{padding:0;font-weight:600;font-size:14px;margin-bottom:6px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{padding:0;font-weight:600;margin-bottom:6px}
 .ops{display:flex;flex-wrap:wrap;gap:6px}
-.ops button{min-height:36px;padding:0 11px}
-[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink)!important}
+[aria-pressed=true]{background:var(--ink)!important;color:var(--sobre)!important}
 .ns{color:var(--muted)}
 #luz{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:270px}
 #luz button{min-height:42px;padding:0;font-size:18px}
-#luz button.t{font-size:12px}
-#filme{width:100%;height:40px;border-radius:8px;border:1px solid var(--line);background:#17191C;color:var(--ink);padding:0 12px;font:inherit}
+#luz button.t{font-size:14px}
+#filme{width:100%;height:38px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;font:inherit}
 #nav{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
-#fita{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px}
+#fita{display:flex;gap:6px;overflow-x:auto;padding:14px 2px 4px}
 #fita button{flex:none;padding:0;width:84px;height:48px;min-height:0;overflow:hidden;position:relative;background:#000 center/cover}
-#fita button[aria-current=true]{outline:2px solid var(--acc);outline-offset:1px}
-#fita .ok{position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#3fae74;color:#04140b;font:700 11px/16px system-ui}
-#res{max-width:980px;margin:auto;padding:28px 24px 60px}
+#fita button[aria-current=true]{outline:2px solid var(--ink);outline-offset:1px}
+#fita .ok{position:absolute;right:0;top:0;width:18px;height:18px;background:#fff;color:#000;font:700 12px/18px system-ui}
+#res{max-width:980px;margin:auto;padding:36px 28px 60px}
 .rol{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin:10px 0 28px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:500;font-size:13px}
-td b{font-size:16px}
-#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#F1EFEA;color:#17120A;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500;font-size:15px}
+td b{font-size:17px}
+#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--sobre);padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s}
 #aviso.on{opacity:1}
-body.solta::after{content:"Solte os quadros aqui";position:fixed;inset:12px;border:2px dashed var(--acc);border-radius:12px;background:#0E0F11dd;display:grid;place-items:center;font-size:20px}
-@media(max-width:900px){#rot{grid-template-columns:minmax(0,1fr);padding:16px}#quadro img{max-height:none}}
+body.solta::after{content:"Solte os quadros aqui";position:fixed;inset:12px;border:2px dashed var(--ink);background:var(--bg);opacity:.94;display:grid;place-items:center;font-size:24px}
+@media(max-width:900px){header{padding-inline:18px}.acts{margin-left:0}#vazio{padding:0 18px;margin-top:5vh}#rot{grid-template-columns:minmax(0,1fr);padding:16px 18px}#quadro img{max-height:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
+  <a class="marca" href="./">Lumière</a>
   <h1>Rotular quadros</h1>
   <div class="acts">
     <label class="btn">Adicionar quadros<input id="arqs" type="file" accept="image/*" multiple></label>

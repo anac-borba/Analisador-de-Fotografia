@@ -1,10 +1,12 @@
 # Analisador de fotografia
 
 [![Testes](https://github.com/anac-borba/Analisador-de-Fotografia/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Analisador-de-Fotografia/actions/workflows/testes.yml)
-![JavaScript](https://img.shields.io/badge/JavaScript-sem%20depend%C3%AAncias-F7DF1E)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-555)
 
 *Read in English: [README.en.md](README.en.md)*
+
+**Situação:** estável e completo. Daqui para a frente, só correções.
 
 Ferramenta para estudar a fotografia de filmes. Você envia um print ou um trecho de vídeo, e ela mostra a proporção de tela, a composição, a paleta, a exposição e a direção da luz. No vídeo, também separa os planos pelos cortes.
 
@@ -12,7 +14,7 @@ Tudo roda no navegador: o arquivo não sai do computador e não existe servidor.
 
 **[Abrir o analisador](https://anac-borba.github.io/Analisador-de-Fotografia/)**
 
-<img src="docs/print.png" alt="Análise de um quadro: letterbox 2,39:1, sujeito no terço esquerdo, paleta e luz vindo da esquerda" width="100%">
+<img src="docs/print.png" alt="Análise de um quadro de A Carruagem Fantasma: sujeito à esquerda e luz vindo da direita" width="100%">
 
 <img src="docs/trecho.png" alt="Análise de um trecho: faixa de cores, três planos detectados e a ficha do plano escolhido" width="100%">
 
@@ -84,10 +86,10 @@ flowchart LR
 ## Limites conhecidos
 
 - Sem rosto no quadro, a detecção do sujeito pode falhar em cenas com muitos elementos ou fundo detalhado.
-- Luz de cima ou de baixo é a medida menos confiável, porque o formato do corpo engana a comparação.
+- A ferramenta mostra só o lado da luz. Luz de cima ou de baixo errou demais quando foi medida em filmes, porque o formato do corpo engana a comparação.
 - A temperatura é da cor média da imagem, depois da correção de cor, não da luz usada no set.
 - Uma cena noturna com barras pretas reais e céu totalmente preto pode confundir a proporção.
-- A escala do plano sai do tamanho do rosto, então falha quando ninguém mostra o rosto. A lente ainda não é estimada.
+- A escala do plano sai do tamanho do rosto, então falha quando ninguém mostra o rosto. A lente só é estimada quando o cenário tem bordas retas para marcar.
 
 ## Testes
 
@@ -135,7 +137,7 @@ Resultado no grupo de teste (24 quadros de 8 filmes, de um total de 51 quadros d
 - **Quadros:** três por filme, quase todos escolhidos por posição fixa na galeria do [Screenmusings](https://screenmusings.org/movie/).
 - **O que mudou:** a maioria dos erros vinha de olhar para o lugar errado do quadro. Agora, quando há um rosto, o sujeito é a pessoa. O sujeito e o fundo melhoraram sem mexer em nenhum limiar deles. A mudança foi escolhida só com os filmes de ajuste (sujeito de 14 para 20 acertos em 25, fundo de 10 para 15 em 23).
 - **O que dá para usar:** o tom passa bem do chute. A chave e o fundo passam por pouco.
-- **O que ainda não é confiável:** a altura da luz fica abaixo do chute. O lado da luz subiu, mas são só 9 quadros, e nos filmes de ajuste ele não mudou. Use como pista.
+- **O que ainda não é confiável:** a altura da luz fica abaixo do chute, por isso não aparece na ferramenta. Ela continua na medição, para quem quiser melhorar. O lado da luz subiu, mas são só 9 quadros, e nos filmes de ajuste ele não mudou. Use como pista.
 - **Cuidado ao ler:** é a segunda vez que o grupo de teste é medido, e as faixas são largas. Para afirmar mais, faltam filmes novos.
 - A proporção de tela não entra na tabela: o rótulo sairia do próprio arquivo e o acerto não provaria nada.
 
@@ -165,7 +167,6 @@ tests/            testes com imagens sintéticas e teste de ponta a ponta
 
 1. Rotular filmes novos, com mais avaliadores, para confirmar o ganho no sujeito e no fundo.
 2. Achar um jeito melhor de medir a altura da luz.
-3. Estimar a lente aproximada.
 
 ## Licença
 

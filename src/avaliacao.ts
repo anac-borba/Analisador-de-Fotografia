@@ -17,7 +17,7 @@ export function resposta(r) {
     formato: formato(r.near),
     sujeito: s ? { x: a.x + s.x * a.w, y: a.y + s.y * a.h, w: s.w * a.w, h: s.h * a.h } : null,
     lado: /esquerda/.test(r.dir) ? 'esquerda' : /direita/.test(r.dir) ? 'direita' : 'nenhum',
-    altura: /cima/.test(r.dir) ? 'cima' : /baixo/.test(r.dir) ? 'baixo' : 'nenhuma',
+    altura: r.alturaLuz,
     fundo: /claro/.test(r.bg) ? 'claro' : /escuro/.test(r.bg) ? 'escuro' : /parecido/.test(r.bg) ? 'parecido' : 'sem sujeito',
     chave: /baixa/.test(r.key) ? 'baixa' : /alta/.test(r.key) ? 'alta' : 'media',
     tom: r.warm

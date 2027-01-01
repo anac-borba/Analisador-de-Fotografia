@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resposta, acertou, intervalo, grupo, medir, tabela } from '../src/avaliacao.ts';
 
-const analise = { near: 2.39, act: { x: 0, y: 0.1, w: 1, h: 0.8 }, subj: { x: 0.2, y: 0.25, w: 0.2, h: 0.5 }, dir: 'De cima, à esquerda', bg: 'mais claro (contraluz)', key: 'Chave baixa', warm: 'quente' };
+const analise = { near: 2.39, act: { x: 0, y: 0.1, w: 1, h: 0.8 }, subj: { x: 0.2, y: 0.25, w: 0.2, h: 0.5 }, dir: 'Da esquerda', alturaLuz: 'cima', bg: 'mais claro (contraluz)', key: 'Chave baixa', warm: 'quente' };
 
 test('traduz a análise para as respostas do rótulo', () => {
   const r = resposta(analise);

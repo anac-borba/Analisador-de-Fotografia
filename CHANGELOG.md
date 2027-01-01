@@ -2,9 +2,12 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
-## Próxima versão
+## 2.8.0 — 2027-01-01
 
 - Quatro exemplos de *A Carruagem Fantasma* (1921) embaixo do quadro, um deles em vídeo, para experimentar sem ter um arquivo.
+- A altura da luz saiu da ferramenta: medida em filmes, errava mais do que um chute. Fica o lado da luz, e a altura continua na medição.
+- Página de rotular quadros com o visual do Lumière, no claro e no escuro.
+- Quem recebe o link da ferramenta no LinkedIn ou no WhatsApp vê uma imagem dela.
 - Correção: um vídeo que surge do preto, ou some nele, contava um plano a mais.
 - Estimativa da lente: você põe quatro linhas sobre bordas do cenário, e a ferramenta calcula a focal e a faixa em que ela pode estar. Numa mesa renderizada no Blender com 32 mm, erra menos de 1 mm.
 - O painel de ritmo mostra, para comparar, a duração média dos planos por época, segundo Cutting e outros (2011).

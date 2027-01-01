@@ -141,3 +141,9 @@ test('rosto: o sujeito passa a ser a pessoa, mesmo com um objeto chamativo no qu
   assert.ok(com.subj!.x > 0.5 && com.subj!.x + com.subj!.w > 0.7 && com.peloRosto);
   assert.match(com.bg, /contraluz/);
 });
+
+test('luz só de cima fica registrada para a medição, mas não vira direção na tela', () => {
+  const r = run((u, v) => (inside(u, v, 0.35, 0.2, 0.65, 0.85) ? (v < 0.42 ? [230, 190, 150] : [90, 72, 54]) : BG));
+  assert.equal(r.alturaLuz, 'cima');
+  assert.equal(r.dir, 'Sem lado dominante');
+});

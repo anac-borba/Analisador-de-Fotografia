@@ -170,13 +170,13 @@ export function analyzePixels(px, W, H, srcW, srcH, rostos: Area[] = []) {
   }
   const dx = (le - ri) / (le + ri + 1e-6), dy = (to - bo) / (to + bo + 1e-6);
   const ratioL = Math.max(le, ri) / Math.max(1e-4, Math.min(le, ri));
-  let dir;
-  if (Math.abs(dx) < 0.12 && Math.abs(dy) < 0.3) dir = 'Frontal ou uniforme';
-  else { const h = Math.abs(dx) >= 0.12 ? (dx > 0 ? 'esquerda' : 'direita') : '', v = Math.abs(dy) >= 0.3 ? (dy > 0 ? 'cima' : 'baixo') : ''; dir = 'Da ' + (v && h ? v + ', à ' + h : v || h); dir = dir.replace('Da cima', 'De cima').replace('Da baixo', 'De baixo'); }
+  const lateral = Math.abs(dx) >= 0.12, vertical = Math.abs(dy) >= 0.3;
+  const dir = lateral ? `Da ${dx > 0 ? 'esquerda' : 'direita'}` : vertical ? 'Sem lado dominante' : 'Frontal ou uniforme';
+  const alturaLuz = vertical ? (dy > 0 ? 'cima' : 'baixo') : 'nenhuma';
   const bg = subj ? (out > inS * 1.6 ? 'mais claro (contraluz)' : out < inS / 1.6 ? 'mais escuro que o sujeito' : 'parecido com o sujeito') : '—';
 
   return { peloRosto: !!corpo, srcW, srcH, ratio, near, bars, act: { x: lef / W, y: top / H, w: aw / W, h: ah / H }, subj: subj && { x: subj.x0 / aw, y: subj.y0 / ah, w: (subj.x1 - subj.x0 + 1) / aw, h: (subj.y1 - subj.y0 + 1) / ah },
-    comp, compS, key, med, stops, crushed, clipped, hist, palette, cct, warm, dir, dx, dy, ratioL: subj ? ratioL : null, bg };
+    comp, compS, key, med, stops, crushed, clipped, hist, palette, cct, warm, dir, alturaLuz, dx, dy, ratioL: subj ? ratioL : null, bg };
 }
 
 const PRETO = 0.035, DURACAO_FADE = 2.5;
