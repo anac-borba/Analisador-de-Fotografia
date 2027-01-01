@@ -2,6 +2,18 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.10.0 — 2027-01-01
+
+- **Movimento de câmera** de cada plano do vídeo: parada, panorâmica, tilt, aproximação ou câmera na mão.
+- **Importar `.otio`.** Os cortes da sua linha do tempo entram no lugar dos detectados.
+- **Comparar dois quadros** lado a lado, com todas as medidas.
+- **Composição.** Simetria, linhas de fuga e peso visual sobre o quadro.
+- Harmonia da paleta e quadros parecidos entre os que você já salvou.
+- **Curva de tensão** do trecho, feita com o ritmo dos cortes, o som e o movimento.
+- **Assinatura do diretor** e **ficha do filme em PDF** no Caderno.
+- Vídeos de até 30 minutos, em vez de 3.
+- Um passeio curto pela ferramenta na primeira visita, e de novo no botão "?".
+
 ## 2.9.0 — 2027-01-01
 
 - **Refazer na Previs.** Leva o quadro, sem as tarjas pretas, para o lado do set da Previs, com a lente estimada e a proporção já ajustadas.

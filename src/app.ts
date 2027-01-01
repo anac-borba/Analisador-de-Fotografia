@@ -1,6 +1,7 @@
 import { fromOtio, readExr, criarConversao, toOtio, toEdl, addToProject, novoId, exposureStats, falseColor, zone, luma, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
 import { carregarDetector, escalaDoQuadro, distribuicao, ESCALAS, CORES_ESCALA, type Escala, type Rosto } from './escala';
 import { esc, imagem, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco, miniatura } from '../lumiere-ui/ui';
+import { criarTour } from '../lumiere-ui/tour';
 import { analyzePixels, detectCuts, histDiff, pixDiff } from './analise';
 import { criarLinhas } from './linhas';
 import { distancia, harmonia, impressao, pesoVisual, pontoDeFuga, simetria, type Harmonia } from './estrutura';
@@ -30,6 +31,11 @@ const LIMITE = 1800;
 const BASE_ROSTOS = new URL('./rostos/', location.href).href;
 
 iniciar({ ferramenta: 'analisador', titulo: { pt: 'Analisador de fotografia', en: 'Cinematography analyzer' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { atualizarTitulo(); montarExemplos(); if (ultima) mostrar(ultima); desenharRoteiro(); mostrarRitmo(); mostrarEstrutura(); mostrarLado(); atualizarRotulos(); linhasDaLente.mostrar(medindoLente); mostrarLente(); } });
+criarTour('analisador', [
+  { alvo: '#drop,#stage', pt: 'Solte aqui um quadro ou um vídeo de filme.', en: 'Drop a film frame or video here.' },
+  { alvo: '#exemplos', pt: 'Ou comece por um destes quadros.', en: 'Or start from one of these frames.' },
+  { alvo: '.instr,aside,#ar', pt: 'Proporção, composição, luz e paleta aparecem aqui, com a conta por trás de cada uma.', en: 'Aspect ratio, composition, light and palette show up here, with the math behind each one.' },
+]);
 
 function analisar(srcW: number, srcH: number, rostos: Rosto[] = []): Analise {
   const W = Math.min(320, srcW), H = Math.max(1, Math.round((srcH * W) / srcW));

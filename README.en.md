@@ -21,6 +21,17 @@ Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere
 
 Put two lines on parallel edges of the set and two more on edges at a right angle to them, such as the sides of a table. The tool works out the focal length on Full Frame and Super 35, with the range it may be in. In 200 random scenes with up to 1 pixel of error at each end, the median error was 1.2%. A test repeats it on a table rendered in Blender with a known lens. Real films are harder: frames may be cropped, lenses distort and anamorphics stretch the image.
 
+## New in 2.10
+
+- **Camera movement** for each shot in the video: static, pan, tilt, push-in or handheld.
+- **Import `.otio`.** Your timeline’s cuts replace the detected ones.
+- **Compare two frames** side by side, with every measurement.
+- **Composition.** Symmetry, vanishing lines and visual weight over the frame.
+- Palette harmony, and similar frames among those you have saved.
+- **Tension curve** for the clip, built from cutting pace, sound and movement.
+- **Director’s signature** and **film sheet as a PDF** in the Notebook.
+- Videos up to 30 minutes, instead of 3.
+
 ## New in 2.9
 
 - **Rebuild in Previs.** Takes the frame, without the black bars, next to the Previs set, with the estimated lens and aspect ratio already applied.

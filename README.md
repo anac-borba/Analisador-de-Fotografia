@@ -29,6 +29,17 @@ Bordas paralelas no mundo se aproximam na imagem, e o quanto elas se aproximam d
 
 Em 200 cenas sorteadas, com até 1 pixel de erro em cada ponta, o erro do meio foi de 1,2%, e em nove de cada dez ficou abaixo de 3,5%. Um teste refaz a conta numa mesa renderizada no Blender com lente conhecida. Num filme de verdade o erro é maior, porque o quadro pode ter sido cortado, a lente pode distorcer e as anamórficas esticam a imagem.
 
+## Novo na versão 2.10
+
+- **Movimento de câmera** de cada plano do vídeo: parada, panorâmica, tilt, aproximação ou câmera na mão.
+- **Importar `.otio`.** Os cortes da sua linha do tempo entram no lugar dos detectados.
+- **Comparar dois quadros** lado a lado, com todas as medidas.
+- **Composição.** Simetria, linhas de fuga e peso visual sobre o quadro.
+- Harmonia da paleta e quadros parecidos entre os que você já salvou.
+- **Curva de tensão** do trecho, feita com o ritmo dos cortes, o som e o movimento.
+- **Assinatura do diretor** e **ficha do filme em PDF** no Caderno.
+- Vídeos de até 30 minutos, em vez de 3.
+
 ## Novo na versão 2.9
 
 - **Refazer na Previs.** Leva o quadro, sem as tarjas pretas, para o lado do set da Previs, com a lente estimada e a proporção já ajustadas.
