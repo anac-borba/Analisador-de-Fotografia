@@ -21,6 +21,10 @@ Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere
 
 Put two lines on parallel edges of the set and two more on edges at a right angle to them, such as the sides of a table. The tool works out the focal length on Full Frame and Super 35, with the range it may be in. In 200 random scenes with up to 1 pixel of error at each end, the median error was 1.2%. A test repeats it on a table rendered in Blender with a known lens. Real films are harder: frames may be cropped, lenses distort and anamorphics stretch the image.
 
+## New in 2.9
+
+- **Rebuild in Previs.** Takes the frame, without the black bars, next to the Previs set, with the estimated lens and aspect ratio already applied.
+
 ## New in 2.3
 
 - False color and Ansel Adams zones over the frame, with the zone histogram, contrast and the share of crushed blacks and clipped whites.

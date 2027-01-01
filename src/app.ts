@@ -1,6 +1,6 @@
 import { readExr, criarConversao, toOtio, toEdl, addToProject, novoId, exposureStats, falseColor, zone, luma, rhythmStats, compareRhythm, analyzeAudio, silenceIn, type AnaliseDeAudio } from 'cor-cinema';
 import { carregarDetector, escalaDoQuadro, distribuicao, ESCALAS, CORES_ESCALA, type Escala, type Rosto } from './escala';
-import { esc, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco } from '../lumiere-ui/ui';
+import { esc, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco, miniatura } from '../lumiere-ui/ui';
 import { analyzePixels, detectCuts, histDiff, pixDiff } from './analise';
 import { criarLinhas } from './linhas';
 import { TEXTOS, traduzirAnalise } from './textos';
@@ -110,6 +110,17 @@ function mostrarLente() {
   $('lenteTexto').textContent = t('lenteFaixa', { a: Math.round(r.faixa[0]), b: Math.round(r.faixa[1]), h: Math.round(r.hfov) });
 }
 $('estimarLente').addEventListener('click', () => { medindoLente = !medindoLente; linhasDaLente.mostrar(medindoLente); $('ov').hidden = medindoLente; if (medindoLente) $('stage').scrollIntoView({ block: 'nearest' }); mostrarLente(); });
+
+$('refazerPlano').addEventListener('click', (e) => {
+  if (!ultima) { e.preventDefault(); return; }
+  const a = ultima.act, x = Math.round(a.x * view.width), y = Math.round(a.y * view.height), w = Math.max(1, Math.round(a.w * view.width)), h = Math.max(1, Math.round(a.h * view.height));
+  const corte = document.createElement('canvas');
+  corte.width = w; corte.height = h;
+  corte.getContext('2d')!.drawImage(view, x, y, w, h, 0, 0, w, h);
+  const lente = medindoLente && (linhasDaLente.mexidas() || tipo === 'exemplo') ? linhasDaLente.medir(view.width, view.height, a) : null;
+  try { localStorage.setItem('lumiere:refazer', JSON.stringify({ imagem: miniatura(corte, w, h, 960), proporcao: w / h, hfov: lente && typeof lente !== 'string' ? lente.hfov : null, quando: Date.now() })); }
+  catch { e.preventDefault(); avisar(t('refazerFalhou')); }
+});
 
 const analisarVisor = () => { linhasDaLente.recomecar(); $('stage').style.setProperty('--ar', String(view.width / view.height)); mostrar(analisar(view.width, view.height)); analisarExposicao(); mostrarLente(); };
 

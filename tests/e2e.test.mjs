@@ -38,6 +38,13 @@ test('estima a lente de uma mesa renderizada no Blender com 32 mm em Super 35', 
     if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO });
     const texto = await p.textContent('#lenteValor'), s35 = Number(texto.match(/(\d+) mm em Super 35/)[1]);
     assert.ok(Math.abs(s35 - 32) <= 1, texto);
+    const nova = p.context().waitForEvent('page');
+    await p.click('#refazerPlano');
+    await (await nova).close();
+    const passado = await p.evaluate(() => JSON.parse(localStorage.getItem('lumiere:refazer')));
+    assert.match(passado.imagem, /^data:image\/jpeg/);
+    assert.ok(Math.abs(passado.proporcao - 2.39) < 0.03, `proporção ${passado.proporcao}`);
+    assert.ok(Math.abs(passado.hfov - 42.5) < 2, `ângulo ${passado.hfov}`);
     await pontas.first().focus();
     for (let i = 0; i < 30; i++) await p.keyboard.press('Shift+ArrowUp');
     assert.notEqual(await p.textContent('#lenteValor'), texto);

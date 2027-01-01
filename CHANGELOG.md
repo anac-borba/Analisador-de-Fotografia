@@ -2,6 +2,11 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.9.0 — 2027-01-01
+
+- **Refazer na Previs.** Leva o quadro, sem as tarjas pretas, para o lado do set da Previs, com a lente estimada e a proporção já ajustadas.
+- Correção: o site guardado para uso sem internet agora se renova com qualquer arquivo que mude, não só com o código.
+
 ## 2.8.0 — 2027-01-01
 
 - Quatro exemplos de *A Carruagem Fantasma* (1921) embaixo do quadro, um deles em vídeo, para experimentar sem ter um arquivo.

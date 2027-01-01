@@ -29,6 +29,10 @@ Bordas paralelas no mundo se aproximam na imagem, e o quanto elas se aproximam d
 
 Em 200 cenas sorteadas, com até 1 pixel de erro em cada ponta, o erro do meio foi de 1,2%, e em nove de cada dez ficou abaixo de 3,5%. Um teste refaz a conta numa mesa renderizada no Blender com lente conhecida. Num filme de verdade o erro é maior, porque o quadro pode ter sido cortado, a lente pode distorcer e as anamórficas esticam a imagem.
 
+## Novo na versão 2.9
+
+- **Refazer na Previs.** Leva o quadro, sem as tarjas pretas, para o lado do set da Previs, com a lente estimada e a proporção já ajustadas.
+
 ## Novo na versão 2.3
 
 - Falsa cor e zonas de Ansel Adams sobre o quadro, com o histograma das zonas, o contraste e a porcentagem de pretos cortados e brancos estourados.

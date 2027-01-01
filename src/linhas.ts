@@ -4,7 +4,7 @@ const INICIO: Segmento[] = [[[0.282, 0.496], [0.478, 0.714]], [[0.513, 0.367], [
 
 /** As quatro linhas que a pessoa ajusta sobre o quadro, com o mouse, o dedo ou as setas do teclado. */
 export function criarLinhas(palco: HTMLElement, rotulo: (linha: number, ponta: number) => string, mudou: () => void) {
-  let linhas: Segmento[] = structuredClone(INICIO);
+  let linhas: Segmento[] = structuredClone(INICIO), mexidas = false;
   const camada = document.createElement('div');
   camada.id = 'linhasLente';
   camada.hidden = true;
@@ -14,7 +14,7 @@ export function criarLinhas(palco: HTMLElement, rotulo: (linha: number, ponta: n
     const b = document.createElement('button');
     b.type = 'button';
     b.className = i < 2 ? 'par1' : 'par2';
-    const mover = (x: number, y: number) => { linhas[i][k] = [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))]; desenhar(); mudou(); };
+    const mover = (x: number, y: number) => { linhas[i][k] = [Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))]; mexidas = true; desenhar(); mudou(); };
     b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); e.preventDefault(); b.focus(); });
     b.addEventListener('pointermove', (e) => {
       if (!b.hasPointerCapture(e.pointerId)) return;
@@ -39,7 +39,8 @@ export function criarLinhas(palco: HTMLElement, rotulo: (linha: number, ponta: n
   palco.append(camada);
   return {
     mostrar(sim: boolean) { camada.hidden = !sim; desenhar(); },
-    recomecar() { linhas = structuredClone(INICIO); desenhar(); },
+    recomecar() { linhas = structuredClone(INICIO); mexidas = false; desenhar(); },
+    mexidas: () => mexidas,
     /** `area` é a parte do quadro com imagem, sem as barras pretas: o centro da lente fica no meio dela. */
     medir(largura: number, altura: number, area: { x: number; y: number; w: number; h: number }): Lente | SemLente {
       const [a, b, c, d] = linhas.map((s) => s.map(([x, y]) => [x * largura, y * altura] as Ponto) as unknown as Segmento);
