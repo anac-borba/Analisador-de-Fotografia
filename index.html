@@ -29,8 +29,8 @@
   <div class="acts">
     <label class="botao"><span data-t="enviar"></span><input id="file" type="file" accept="image/*,video/*,.exr"></label>
     <button id="copy" type="button" data-t="copiar"></button>
-    <select id="filmeProjeto" aria-label="Filme"></select>
-    <select id="planoProjeto" aria-label="Plano"></select>
+    <select id="filmeProjeto" data-t-aria="seletorFilme"></select>
+    <select id="planoProjeto" data-t-aria="seletorPlano"></select>
     <button id="salvar" class="primario" type="button" disabled data-t="salvarProjeto"></button>
   </div>
 </div>
@@ -49,7 +49,7 @@
     </div>
     <div id="duracoes" aria-hidden="true"></div>
     <div class="ritmo-acoes">
-      <select id="compararCom" aria-label="Comparar"></select>
+      <select id="compararCom" data-t-aria="seletorComparar"></select>
       <span id="comparacao"></span>
       <button class="pequeno" id="detectarTodos" type="button" data-t="detectarTodos"></button>
     </div>

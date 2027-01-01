@@ -82,6 +82,7 @@ export const TEXTOS: Dicionario = {
   ritmoEpoca: { pt: 'Para comparar: em filmes de língua inglesa, o plano médio durava cerca de 10 s nos anos 1930 e 1940 e menos de 4 s depois de 2000 (Cutting e outros, 2011).', en: 'For comparison: in English-language films, the average shot lasted about 10 s in the 1930s and 1940s and less than 4 s after 2000 (Cutting et al., 2011).' },
   semComparar: { pt: 'Salve outros trechos no projeto para comparar o ritmo.', en: 'Save other clips to the project to compare the rhythm.' },
   lente: { pt: 'Lente', en: 'Lens' }, lenteEstimar: { pt: 'Estimar a lente', en: 'Estimate the lens' }, lenteFechar: { pt: 'Fechar as linhas', en: 'Hide the lines' },
+  seletorFilme: { pt: 'Filme', en: 'Film' }, seletorPlano: { pt: 'Plano', en: 'Shot' }, seletorComparar: { pt: 'Comparar com', en: 'Compare with' },
   refazerPlano: { pt: 'Refazer na Previs', en: 'Rebuild in Previs' }, refazerFalhou: { pt: 'O navegador não deixou passar o quadro para a Previs. Libere espaço do site e tente de novo.', en: 'The browser did not let the frame through to Previs. Free up site storage and try again.' },
   lenteDica: { pt: 'Precisa de uma mesa, janela ou construção vista de lado.', en: 'Needs a table, window or building seen at an angle.' },
   lenteValor: { pt: '{f} mm em Full Frame · {s} mm em Super 35', en: '{f} mm on Full Frame · {s} mm on Super 35' },

@@ -1,4 +1,4 @@
-# Photography analyzer
+# Cinematography analyzer
 
 [![Tests](https://github.com/anac-borba/Analisador-de-Fotografia/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Analisador-de-Fotografia/actions/workflows/testes.yml)
 

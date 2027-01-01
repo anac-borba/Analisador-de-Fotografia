@@ -167,3 +167,26 @@ test('caderno: cria o filme de exemplo, liga um quadro do Analisador e exporta',
     await b.close(); servidor.close();
   }
 });
+
+test('página de rotular: responde um quadro e vê o resultado, em português e em inglês', async () => {
+  const servidor = await servir('site');
+  const b = await abrirNavegador();
+  try {
+    for (const [locale, proximo, titulo, nada] of [['pt-BR', 'Ver resultado', '1 quadro, 1 filme', 'Não sei'], ['en-US', 'See results', '1 frame, 1 film', 'Not sure']]) {
+      const p = await b.newPage({ locale }), erros = [];
+      p.on('pageerror', (e) => erros.push(e.message));
+      await p.goto(`http://localhost:${servidor.address().port}/rotular.html`);
+      await p.evaluate(() => localStorage.clear());
+      await p.setInputFiles('#arqs', 'tests/fixtures/mesa-32mm.jpg');
+      await p.waitForSelector('#rot:visible', { timeout: 60000 });
+      await p.fill('#filme', 'Persona');
+      const botoes = p.locator('#form button', { hasText: nada });
+      for (let i = 0; i < await botoes.count(); i++) await botoes.nth(i).click();
+      assert.equal(await p.textContent('#prox'), proximo);
+      await p.click('#prox');
+      assert.equal(await p.textContent('#res h2'), titulo);
+      assert.deepEqual(erros, []);
+      await p.close();
+    }
+  } finally { await b.close(); servidor.close(); }
+});

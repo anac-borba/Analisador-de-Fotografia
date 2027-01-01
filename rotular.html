@@ -55,41 +55,42 @@ td b{font-size:17px}
 body.solta::after{content:"Solte os quadros aqui";position:fixed;inset:12px;border:2px dashed var(--ink);background:var(--bg);opacity:.94;display:grid;place-items:center;font-size:24px}
 @media(max-width:900px){header{padding-inline:18px}.acts{margin-left:0}#vazio{padding:0 18px;margin-top:5vh}#rot{grid-template-columns:minmax(0,1fr);padding:16px 18px}#quadro img{max-height:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html[lang=en] body.solta::after{content:"Drop the frames here"}
 </style>
 </head>
 <body>
 <header>
   <a class="marca" href="./">Lumière</a>
-  <h1>Rotular quadros</h1>
+  <h1 data-en="Label frames">Rotular quadros</h1>
   <div class="acts">
-    <label class="btn">Adicionar quadros<input id="arqs" type="file" accept="image/*" multiple></label>
-    <button id="ver">Ver resultado</button>
-    <button id="exp">Exportar rótulos</button>
-    <label class="btn">Importar rótulos<input id="imp" type="file" accept=".json,application/json"></label>
+    <label class="btn" data-en="Add frames">Adicionar quadros<input id="arqs" type="file" accept="image/*" multiple></label>
+    <button id="ver" data-en="See results">Ver resultado</button>
+    <button id="exp" data-en="Export labels">Exportar rótulos</button>
+    <label class="btn" data-en="Import labels">Importar rótulos<input id="imp" type="file" accept=".json,application/json"></label>
   </div>
 </header>
 
 <section id="vazio">
-  <h2>Solte aqui uns 50 quadros de filmes</h2>
-  <p>Você responde o que vê em cada um, e a página compara com o que o Analisador mediu. Ela só mostra a resposta dele no final, para não influenciar a sua.</p>
+  <h2 data-en="Drop about 50 film frames here">Solte aqui uns 50 quadros de filmes</h2>
+  <p data-en="You answer what you see in each one, and the page compares it with what the Analyzer measured. Its answer only shows up at the end, so it does not influence yours.">Você responde o que vê em cada um, e a página compara com o que o Analisador mediu. Ela só mostra a resposta dele no final, para não influenciar a sua.</p>
   <ul>
-    <li>Pegue no máximo 3 quadros por filme e misture claro e escuro, noite e dia, com e sem pessoas.</li>
-    <li>Escolha antes de testar no Analisador. Escolher os que ele acerta estraga a medida.</li>
-    <li>Quando ficar em dúvida, marque "Não sei". Isso não conta contra ninguém.</li>
+    <li data-en="Take at most 3 frames per film and mix bright and dark, night and day, with and without people.">Pegue no máximo 3 quadros por filme e misture claro e escuro, noite e dia, com e sem pessoas.</li>
+    <li data-en="Choose them before testing in the Analyzer. Picking the ones it gets right ruins the measurement.">Escolha antes de testar no Analisador. Escolher os que ele acerta estraga a medida.</li>
+    <li data-en="When in doubt, choose &quot;Not sure&quot;. It does not count against anyone.">Quando ficar em dúvida, marque "Não sei". Isso não conta contra ninguém.</li>
   </ul>
-  <p class="m">As imagens não saem do seu computador. As respostas ficam salvas neste navegador; para continuar depois, abra os mesmos arquivos de novo.</p>
+  <p class="m" data-en="The images never leave your computer. The answers are saved in this browser; to continue later, open the same files again.">As imagens não saem do seu computador. As respostas ficam salvas neste navegador; para continuar depois, abra os mesmos arquivos de novo.</p>
 </section>
 
 <section id="rot" hidden>
   <div>
-    <div id="quadro" tabindex="0" role="button" aria-label="Quadro. Clique no centro do sujeito principal"><img id="img" alt=""><span id="ponto" hidden></span></div>
-    <div id="nav"><button id="ant">Anterior</button><button id="prox" class="pri">Próximo</button><span class="m" id="cont" role="status"></span></div>
+    <div id="quadro" tabindex="0" role="button" aria-label="Quadro. Clique no centro do sujeito principal" data-en-aria="Frame. Click on the center of the main subject"><img id="img" alt=""><span id="ponto" hidden></span></div>
+    <div id="nav"><button id="ant" data-en="Previous">Anterior</button><button id="prox" class="pri" data-en="Next">Próximo</button><span class="m" id="cont" role="status"></span></div>
     <div id="fita"></div>
   </div>
   <form id="form" onsubmit="return false">
-    <fieldset><legend><label for="filme">Filme</label></legend><input id="filme" list="filmes" autocomplete="off" placeholder="Ex.: Amor à Flor da Pele"><datalist id="filmes"></datalist></fieldset>
-    <fieldset data-m="sujeito"><legend>Sujeito principal</legend><div class="m" style="margin-bottom:6px" id="sdica">Clique no quadro, no centro dele.</div><div class="ops"><button type="button" data-v="nenhum">Não tem um claro</button><button type="button" class="ns" data-v="">Não sei</button></div></fieldset>
-    <fieldset id="fluz"><legend>De onde vem a luz no sujeito</legend><div id="luz"></div><div class="ops" style="margin-top:6px"><button type="button" class="ns" id="luzns">Não sei</button></div></fieldset>
+    <fieldset><legend><label for="filme" data-en="Film">Filme</label></legend><input id="filme" list="filmes" autocomplete="off" placeholder="Ex.: Amor à Flor da Pele" data-en-placeholder="E.g. In the Mood for Love"><datalist id="filmes"></datalist></fieldset>
+    <fieldset data-m="sujeito"><legend data-en="Main subject">Sujeito principal</legend><div class="m" style="margin-bottom:6px" id="sdica" data-en="Click on the frame, at its center.">Clique no quadro, no centro dele.</div><div class="ops"><button type="button" data-v="nenhum" data-en="No clear one">Não tem um claro</button><button type="button" class="ns" data-v="" data-en="Not sure">Não sei</button></div></fieldset>
+    <fieldset id="fluz"><legend data-en="Where the light on the subject comes from">De onde vem a luz no sujeito</legend><div id="luz"></div><div class="ops" style="margin-top:6px"><button type="button" class="ns" id="luzns" data-en="Not sure">Não sei</button></div></fieldset>
     <div id="outros"></div>
   </form>
 </section>
@@ -100,26 +101,35 @@ body.solta::after{content:"Solte os quadros aqui";position:fixed;inset:12px;bord
 <script src="./rotular.js"></script>
 <script>'use strict';
 const $ = (i) => document.getElementById(i), A = Avaliacao, CHAVE = 'analisador-rotulos-v1';
+let idioma = null; try { idioma = localStorage.getItem('lumiere:idioma'); } catch { idioma = null; }
+const ingles = (idioma || (navigator.language.startsWith('pt') ? 'pt' : 'en')) === 'en', L = (pt, en) => (ingles ? en : pt);
+const MEDIDAS_EN = { sujeito: 'Subject', lado: 'Light side', altura: 'Light height', fundo: 'Background', chave: 'Key', tom: 'Tone', formato: 'Aspect ratio' };
+if (ingles) {
+  document.documentElement.lang = 'en'; document.title = 'Label frames · Cinematography analyzer';
+  document.querySelectorAll('[data-en]').forEach((e) => { e.firstChild.nodeValue = e.dataset.en; });
+  document.querySelectorAll('[data-en-aria]').forEach((e) => e.setAttribute('aria-label', e.dataset.enAria));
+  document.querySelectorAll('[data-en-placeholder]').forEach((e) => { e.placeholder = e.dataset.enPlaceholder; });
+}
 const PERG = [
-  ['fundo', 'Fundo, comparado ao sujeito', [['claro', 'Mais claro'], ['parecido', 'Parecido'], ['escuro', 'Mais escuro']]],
-  ['chave', 'Chave da imagem', [['baixa', 'Baixa (escura)'], ['media', 'Média'], ['alta', 'Alta (clara)']]],
-  ['tom', 'Tom', [['quente', 'Quente'], ['neutro', 'Neutro'], ['frio', 'Frio']]],
-  ['formato', 'Proporção da imagem, sem as barras', A.FORMATOS.map((f) => [f[0], f[0]])]
+  ['fundo', L('Fundo, comparado ao sujeito', 'Background, compared with the subject'), [['claro', L('Mais claro', 'Brighter')], ['parecido', L('Parecido', 'Similar')], ['escuro', L('Mais escuro', 'Darker')]]],
+  ['chave', L('Chave da imagem', 'Image key'), [['baixa', L('Baixa (escura)', 'Low (dark)')], ['media', L('Média', 'Medium')], ['alta', L('Alta (clara)', 'High (bright)')]]],
+  ['tom', L('Tom', 'Tone'), [['quente', L('Quente', 'Warm')], ['neutro', L('Neutro', 'Neutral')], ['frio', L('Frio', 'Cool')]]],
+  ['formato', L('Proporção da imagem, sem as barras', 'Aspect ratio, without the bars'), A.FORMATOS.map((f) => [f[0], L(f[0], f[0].replaceAll(',', '.').replace(' a ', ' to '))])]
 ];
 const TODAS = A.MEDIDAS.map((m) => m.id);
 let salvos = {}; try { salvos = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { /* sem armazenamento */ }
 let fila = [], pos = 0, avisoT;
 const avisa = (t) => { $('aviso').textContent = t; $('aviso').classList.add('on'); clearTimeout(avisoT); avisoT = setTimeout(() => $('aviso').classList.remove('on'), 3200); };
-const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(salvos)); } catch { avisa('Não consegui salvar neste navegador. Exporte os rótulos antes de sair.'); } };
+const grava = () => { try { localStorage.setItem(CHAVE, JSON.stringify(salvos)); } catch { avisa(L('Não consegui salvar neste navegador. Exporte os rótulos antes de sair.', 'Could not save in this browser. Export the labels before leaving.')); } };
 const completo = (s) => !!s && !!(s.filme || '').trim() && TODAS.every((m) => s.rotulo[m] !== undefined);
 
 /* ---------- Montagem ---------- */
 const op = (v, t, cls) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = t; if (cls) b.className = cls; return b; };
 for (const [id, titulo, ops] of PERG) {
   const f = document.createElement('fieldset'), l = document.createElement('legend'), d = document.createElement('div');
-  f.dataset.m = id; l.textContent = titulo; d.className = 'ops'; ops.forEach(([v, t]) => d.append(op(v, t))); d.append(op('', 'Não sei', 'ns')); f.append(l, d); $('outros').append(f);
+  f.dataset.m = id; l.textContent = titulo; d.className = 'ops'; ops.forEach(([v, t]) => d.append(op(v, t))); d.append(op('', L('Não sei', 'Not sure'), 'ns')); f.append(l, d); $('outros').append(f);
 }
-[['esquerda', 'cima', '↘', 'De cima, à esquerda'], ['nenhum', 'cima', '↓', 'De cima'], ['direita', 'cima', '↙', 'De cima, à direita'], ['esquerda', 'nenhuma', '→', 'Da esquerda'], ['nenhum', 'nenhuma', 'Frontal', 'Frontal ou uniforme'], ['direita', 'nenhuma', '←', 'Da direita'], ['esquerda', 'baixo', '↗', 'De baixo, à esquerda'], ['nenhum', 'baixo', '↑', 'De baixo'], ['direita', 'baixo', '↖', 'De baixo, à direita']]
+[['esquerda', 'cima', '↘', L('De cima, à esquerda', 'From above left')], ['nenhum', 'cima', '↓', L('De cima', 'From above')], ['direita', 'cima', '↙', L('De cima, à direita', 'From above right')], ['esquerda', 'nenhuma', '→', L('Da esquerda', 'From the left')], ['nenhum', 'nenhuma', 'Frontal', L('Frontal ou uniforme', 'Frontal or even')], ['direita', 'nenhuma', '←', L('Da direita', 'From the right')], ['esquerda', 'baixo', '↗', L('De baixo, à esquerda', 'From below left')], ['nenhum', 'baixo', '↑', L('De baixo', 'From below')], ['direita', 'baixo', '↖', L('De baixo, à direita', 'From below right')]]
   .forEach(([lado, altura, t, nome]) => { const b = op('', t, t.length > 1 ? 't' : ''); b.dataset.lado = lado; b.dataset.altura = altura; b.setAttribute('aria-label', nome); b.title = nome; b.onclick = () => responde({ lado, altura }); $('luz').append(b); });
 $('luzns').onclick = () => responde({ lado: null, altura: null });
 document.querySelectorAll('fieldset[data-m] button').forEach((b) => { b.onclick = () => responde({ [b.closest('fieldset').dataset.m]: b.dataset.v || null }); });
@@ -141,15 +151,15 @@ async function adiciona(arquivos) {
     fila.push({ id, url, mini: c.toDataURL('image/jpeg', 0.6) });
   }
   grava();
-  if (ruins) avisa(ruins + (ruins === 1 ? ' arquivo não abriu como imagem.' : ' arquivos não abriram como imagem.'));
+  if (ruins) avisa(ruins + (ruins === 1 ? L(' arquivo não abriu como imagem.', ' file did not open as an image.') : L(' arquivos não abriram como imagem.', ' files did not open as images.')));
   if (!fila.length) return;
   const i = fila.findIndex((q) => !completo(salvos[q.id])); pos = i < 0 ? 0 : i; montaFita(); mostra();
 }
 function montaFita() {
-  $('fita').replaceChildren(...fila.map((q, i) => { const b = document.createElement('button'); b.style.backgroundImage = `url(${q.mini})`; b.setAttribute('aria-label', 'Quadro ' + (i + 1)); b.onclick = () => { pos = i; mostra(); }; return b; }));
+  $('fita').replaceChildren(...fila.map((q, i) => { const b = document.createElement('button'); b.style.backgroundImage = `url(${q.mini})`; b.setAttribute('aria-label', L('Quadro ', 'Frame ') + (i + 1)); b.onclick = () => { pos = i; mostra(); }; return b; }));
 }
 function mostra() {
-  $('vazio').hidden = true; $('res').hidden = true; $('rot').hidden = false; $('ver').textContent = 'Ver resultado';
+  $('vazio').hidden = true; $('res').hidden = true; $('rot').hidden = false; $('ver').textContent = L('Ver resultado', 'See results');
   $('img').src = fila[pos].url; $('filme').value = salvos[fila[pos].id].filme;
   $('filmes').replaceChildren(...[...new Set(Object.values(salvos).map((s) => s.filme).filter(Boolean))].sort().map((f) => { const o = document.createElement('option'); o.value = f; return o; }));
   pinta(); $('fita').children[pos].scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -160,10 +170,10 @@ function pinta() {
   $('luz').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', r.lado === b.dataset.lado && r.altura === b.dataset.altura));
   $('luzns').setAttribute('aria-pressed', r.lado === null);
   const p = r.sujeito && r.sujeito !== 'nenhum' ? r.sujeito : null; $('ponto').hidden = !p; if (p) poePonto(p);
-  $('sdica').textContent = p ? 'Marcado. Clique de novo para mudar.' : 'Clique no quadro, no centro dele.';
+  $('sdica').textContent = p ? L('Marcado. Clique de novo para mudar.', 'Marked. Click again to change it.') : L('Clique no quadro, no centro dele.', 'Click on the frame, at its center.');
   const prontos = fila.filter((q) => completo(salvos[q.id])).length, falta = TODAS.filter((m) => r[m] === undefined).length + (s.filme.trim() ? 0 : 1);
-  $('cont').textContent = `Quadro ${pos + 1} de ${fila.length} · ${prontos} ${prontos === 1 ? 'pronto' : 'prontos'}` + (falta ? ` · ${falta === 1 ? 'falta 1 resposta' : 'faltam ' + falta + ' respostas'}` : ' · completo');
-  $('ant').disabled = pos === 0; $('prox').textContent = pos === fila.length - 1 ? 'Ver resultado' : 'Próximo';
+  $('cont').textContent = `${L('Quadro', 'Frame')} ${pos + 1} ${L('de', 'of')} ${fila.length} · ${prontos} ${prontos === 1 ? L('pronto', 'done') : L('prontos', 'done')}` + (falta ? ` · ${falta === 1 ? L('falta 1 resposta', '1 answer left') : L('faltam ' + falta + ' respostas', falta + ' answers left')}` : L(' · completo', ' · complete'));
+  $('ant').disabled = pos === 0; $('prox').textContent = pos === fila.length - 1 ? L('Ver resultado', 'See results') : L('Próximo', 'Next');
   [...$('fita').children].forEach((b, i) => { b.setAttribute('aria-current', i === pos); const ok = completo(salvos[fila[i].id]); b.innerHTML = ok ? '<span class="ok">✓</span>' : ''; });
 }
 function responde(v) { Object.assign(salvos[fila[pos].id].rotulo, v); grava(); pinta(); }
@@ -179,30 +189,30 @@ addEventListener('keydown', (e) => { if ($('rot').hidden || e.target.tagName ===
 /* ---------- Resultado ---------- */
 const prontos = () => Object.entries(salvos).filter(([, s]) => completo(s)).map(([id, s]) => ({ id, ...s }));
 function resultado() {
-  const it = prontos(), R = $('res'); $('vazio').hidden = true; $('rot').hidden = true; R.hidden = false; $('ver').textContent = fila.length ? 'Voltar aos quadros' : 'Voltar'; R.replaceChildren();
+  const it = prontos(), R = $('res'); $('vazio').hidden = true; $('rot').hidden = true; R.hidden = false; $('ver').textContent = fila.length ? L('Voltar aos quadros', 'Back to the frames') : L('Voltar', 'Back'); R.replaceChildren();
   const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
-  if (!it.length) { R.append(el('h2', 'Ainda não há quadros completos'), el('p', 'Um quadro conta quando tem o nome do filme e todas as respostas, mesmo que alguma seja "Não sei".', 'm')); return; }
+  if (!it.length) { R.append(el('h2', L('Ainda não há quadros completos', 'No complete frames yet')), el('p', L('Um quadro conta quando tem o nome do filme e todas as respostas, mesmo que alguma seja "Não sei".', 'A frame counts when it has the film title and every answer, even if one of them is "Not sure".'), 'm')); return; }
   const filmes = new Set(it.map((i) => i.filme.trim().toLowerCase())).size;
-  R.append(el('h2', `${it.length} ${it.length === 1 ? 'quadro' : 'quadros'}, ${filmes} ${filmes === 1 ? 'filme' : 'filmes'}`), el('p', 'O grupo de teste é o número para publicar. O de ajuste serve para melhorar o algoritmo: se você olhar os erros do teste para mexer nele, o número deixa de valer.', 'm'));
-  for (const [g, nome] of [['teste', 'Teste'], ['ajuste', 'Ajuste']]) {
-    const gi = it.filter((i) => A.grupo(i.filme) === g); R.append(el('h3', `${nome} · ${gi.length} ${gi.length === 1 ? 'quadro' : 'quadros'}`)); if (!gi.length) { R.append(el('p', 'Nenhum filme caiu neste grupo ainda.', 'm')); continue; }
-    const w = el('div', null, 'rol'), t = el('table'), h = el('tr'); ['Medida', 'Quadros', 'Acerto', 'Faixa provável', 'Chutando o mais comum'].forEach((x) => h.append(el('th', x))); t.append(h);
-    for (const m of A.medir(gi)) { const tr = el('tr'), b = el('td'); b.append(el('b', A.pc(m.acerto))); tr.append(el('td', m.nome), el('td', m.n), b, el('td', m.n ? A.pc(m.faixa[0]) + ' a ' + A.pc(m.faixa[1]) : '-'), el('td', A.pc(m.base))); t.append(tr); }
+  R.append(el('h2', `${it.length} ${it.length === 1 ? L('quadro', 'frame') : L('quadros', 'frames')}, ${filmes} ${filmes === 1 ? L('filme', 'film') : L('filmes', 'films')}`), el('p', L('O grupo de teste é o número para publicar. O de ajuste serve para melhorar o algoritmo: se você olhar os erros do teste para mexer nele, o número deixa de valer.', 'The test group is the number to publish. The tuning group is for improving the algorithm: if you use the test errors to change it, the number is no longer valid.'), 'm'));
+  for (const [g, nome] of [['teste', L('Teste', 'Test')], ['ajuste', L('Ajuste', 'Tuning')]]) {
+    const gi = it.filter((i) => A.grupo(i.filme) === g); R.append(el('h3', `${nome} · ${gi.length} ${gi.length === 1 ? L('quadro', 'frame') : L('quadros', 'frames')}`)); if (!gi.length) { R.append(el('p', L('Nenhum filme caiu neste grupo ainda.', 'No film has fallen into this group yet.'), 'm')); continue; }
+    const w = el('div', null, 'rol'), t = el('table'), h = el('tr'); [L('Medida', 'Measure'), L('Quadros', 'Frames'), L('Acerto', 'Accuracy'), L('Faixa provável', 'Likely range'), L('Chutando o mais comum', 'Guessing the most common')].forEach((x) => h.append(el('th', x))); t.append(h);
+    for (const m of A.medir(gi)) { const tr = el('tr'), b = el('td'); b.append(el('b', A.pc(m.acerto))); tr.append(el('td', L(m.nome, MEDIDAS_EN[m.id] ?? m.nome)), el('td', m.n), b, el('td', m.n ? A.pc(m.faixa[0]) + L(' a ', ' to ') + A.pc(m.faixa[1]) : '-'), el('td', A.pc(m.base))); t.append(tr); }
     w.append(t); R.append(w);
   }
-  const c = el('button', 'Copiar tabela do teste para o README'); c.onclick = async () => { try { await navigator.clipboard.writeText(A.tabela(it.filter((i) => A.grupo(i.filme) === 'teste'))); avisa('Tabela copiada.'); } catch { avisa('O navegador não deixou copiar.'); } }; R.append(c);
+  const c = el('button', L('Copiar tabela do teste para o README', 'Copy the test table for the README')); c.onclick = async () => { try { await navigator.clipboard.writeText(A.tabela(it.filter((i) => A.grupo(i.filme) === 'teste'))); avisa(L('Tabela copiada.', 'Table copied.')); } catch { avisa(L('O navegador não deixou copiar.', 'The browser did not allow copying.')); } }; R.append(c);
 }
-$('ver').onclick = () => { if ($('res').hidden) return resultado(); if (fila.length) mostra(); else { $('res').hidden = true; $('vazio').hidden = false; $('ver').textContent = 'Ver resultado'; } };
+$('ver').onclick = () => { if ($('res').hidden) return resultado(); if (fila.length) mostra(); else { $('res').hidden = true; $('vazio').hidden = false; $('ver').textContent = L('Ver resultado', 'See results'); } };
 
 /* ---------- Arquivos ---------- */
 $('arqs').onchange = (e) => { adiciona(e.target.files); e.target.value = ''; };
 $('exp').onclick = () => {
-  const it = prontos(); if (!it.length) return avisa('Complete pelo menos um quadro antes de exportar.');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ versao: 1, quadros: it }, null, 1)], { type: 'application/json' })); a.download = 'rotulos.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); avisa(it.length + (it.length === 1 ? ' quadro exportado.' : ' quadros exportados.'));
+  const it = prontos(); if (!it.length) return avisa(L('Complete pelo menos um quadro antes de exportar.', 'Complete at least one frame before exporting.'));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ versao: 1, quadros: it }, null, 1)], { type: 'application/json' })); a.download = 'rotulos.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); avisa(it.length + (it.length === 1 ? L(' quadro exportado.', ' frame exported.') : L(' quadros exportados.', ' frames exported.')));
 };
 $('imp').onchange = async (e) => {
-  try { const d = JSON.parse(await e.target.files[0].text()); if (d.versao !== 1 || !Array.isArray(d.quadros)) throw 0; d.quadros.forEach(({ id, filme, rotulo, pred }) => { salvos[id] = { filme, rotulo, pred: (salvos[id] || {}).pred || pred }; }); grava(); avisa(d.quadros.length + ' quadros importados.'); if (fila.length) { fila.forEach((q) => { salvos[q.id] = salvos[q.id] || { filme: '', rotulo: {} }; }); mostra(); } else resultado(); }
-  catch { avisa('Este arquivo não é um rotulos.json válido.'); } e.target.value = '';
+  try { const d = JSON.parse(await e.target.files[0].text()); if (d.versao !== 1 || !Array.isArray(d.quadros)) throw 0; d.quadros.forEach(({ id, filme, rotulo, pred }) => { salvos[id] = { filme, rotulo, pred: (salvos[id] || {}).pred || pred }; }); grava(); avisa(d.quadros.length + L(' quadros importados.', ' frames imported.')); if (fila.length) { fila.forEach((q) => { salvos[q.id] = salvos[q.id] || { filme: '', rotulo: {} }; }); mostra(); } else resultado(); }
+  catch { avisa(L('Este arquivo não é um rotulos.json válido.', 'This file is not a valid rotulos.json.')); } e.target.value = '';
 };
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('solta'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('solta'); });

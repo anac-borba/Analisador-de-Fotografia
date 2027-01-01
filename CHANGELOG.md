@@ -6,6 +6,7 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 - **Refazer na Previs.** Leva o quadro, sem as tarjas pretas, para o lado do set da Previs, com a lente estimada e a proporção já ajustadas.
 - Correção: o site guardado para uso sem internet agora se renova com qualquer arquivo que mude, não só com o código.
+- A página de rotular quadros também está em inglês.
 
 ## 2.8.0 — 2027-01-01
 
