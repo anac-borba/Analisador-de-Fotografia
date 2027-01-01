@@ -24,7 +24,7 @@ let duracao = 0;
 let audio: AnaliseDeAudio | null = null;
 const BASE_ROSTOS = new URL('./rostos/', location.href).href;
 
-iniciar({ ferramenta: 'analisador', titulo: { pt: 'Analisador de fotografia', en: 'Cinematography analyzer' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { atualizarTitulo(); if (ultima) mostrar(ultima); desenharRoteiro(); mostrarRitmo(); atualizarRotulos(); linhasDaLente.mostrar(medindoLente); mostrarLente(); } });
+iniciar({ ferramenta: 'analisador', titulo: { pt: 'Analisador de fotografia', en: 'Cinematography analyzer' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { atualizarTitulo(); montarExemplos(); if (ultima) mostrar(ultima); desenharRoteiro(); mostrarRitmo(); atualizarRotulos(); linhasDaLente.mostrar(medindoLente); mostrarLente(); } });
 
 function analisar(srcW: number, srcH: number, rostos: Rosto[] = []): Analise {
   const W = Math.min(320, srcW), H = Math.max(1, Math.round((srcH * W) / srcW));
@@ -118,9 +118,37 @@ function atualizarTitulo() {
   $('title').textContent = tipo === 'exemplo' ? t('quadroExemplo') : nomeArquivo;
 }
 
-async function desenharExemplo() {
+const EXEMPLOS = [
+  { capa: 'quadro', nome: 'exQuadro' }, { capa: 'lampiao', nome: 'exLampiao' }, { capa: 'moinho', nome: 'exMoinho' }, { capa: 'mar', nome: 'exMar', video: 'exemplos/mar.webm' },
+] as const;
+
+function montarExemplos() {
+  $('exemplos').setAttribute('aria-label', t('exemplos'));
+  $('exemplos').replaceChildren(...EXEMPLOS.map((e) => {
+    const b = document.createElement('button'), img = new Image();
+    b.type = 'button'; b.title = t(e.nome); b.setAttribute('aria-label', t(e.nome));
+    img.src = `exemplos/${e.capa}.jpg`; img.alt = ''; img.loading = 'lazy'; b.append(img);
+    b.onclick = () => ('video' in e ? abrirCena(e.video, t(e.nome)) : mostrarExemplo(e.capa));
+    return b;
+  }));
+}
+
+async function abrirCena(url: string, nome: string) {
+  const r = await fetch(url).catch(() => null);
+  if (!r?.ok) { $('srcnote').textContent = t('erroImagem'); return; }
+  await abrirVideo(new File([await r.blob()], `${nome}.webm`, { type: 'video/webm' }));
+  $('srcnote').textContent = t('notaExemplo');
+}
+
+function mostrarExemplo(capa: string) {
+  trabalho++; tipo = 'exemplo'; vid.pause();
+  $('video').classList.remove('on'); planos = []; coresAmostra = []; limparRostos(); $('escala').textContent = '—';
+  void desenharExemplo(capa);
+}
+
+async function desenharExemplo(capa = 'quadro') {
   const img = new Image();
-  img.src = 'exemplos/quadro.jpg';
+  img.src = `exemplos/${capa}.jpg`;
   await img.decode().catch(() => undefined);
   if (tipo !== 'exemplo') return;
   view.width = img.naturalWidth || 1280; view.height = img.naturalHeight || 720;
@@ -493,5 +521,6 @@ aoMudarProjeto((p) => {
   sel.value = p.planos.some((x) => x.id === atual) ? atual : '';
 });
 atualizarProjeto(obterProjeto());
+montarExemplos();
 await desenharExemplo();
 document.documentElement.dataset.pronto = idiomaAtual();

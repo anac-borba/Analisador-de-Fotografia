@@ -44,6 +44,10 @@ h1{margin:4px 0 0;font:650 26px/1.15 Archivo,sans-serif;font-stretch:86%}
 #palt{display:flex;font:400 14px var(--mono);color:var(--suave);margin-top:8px}
 #palt span{overflow:hidden;white-space:nowrap;padding-right:6px}
 .note{font-size:14.5px;color:var(--suave)}
+.exemplos{display:flex;gap:8px;margin-top:10px}
+.exemplos button{width:72px;height:50px;padding:0;border:0;border-radius:4px;overflow:hidden;background:none;opacity:.75;transition:opacity .2s}
+.exemplos button:hover,.exemplos button:focus-visible{opacity:1}
+.exemplos img{width:100%;height:100%;object-fit:cover;display:block}
 aside{display:flex;flex-direction:column;gap:16px}
 aside .note{margin:auto 0 0}
 #ldiag{width:100%;height:auto;display:block}
